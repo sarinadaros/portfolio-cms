@@ -9,8 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
 
     $int = fn (string $k, int $min, int $max) => max($min, min($max, (int) ($_POST[$k] ?? $defaults[$k])));
-    // Grösse in pt, z. B. 48 → «48pt»
-    $size = fn (mixed $in, string $default) => css_size(trim((string) $in) . 'pt', $default);
+    // Grösse mit Einheit, z. B. 48 → «48pt» (Schriften) oder 24 → «24px» (Abstände)
+    $size = fn (mixed $in, string $default, string $unit = 'pt') => css_size(trim((string) $in) . $unit, $default);
 
     $values = [];
     foreach (brand_colors() as $k => $label) {
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $values['type_styles'] = $styles;
 
     foreach (['space_s', 'space_m', 'space_l'] as $k) {
-        $values[$k] = $size($_POST[$k] ?? [], $defaults[$k]);
+        $values[$k] = $size($_POST[$k] ?? '', $defaults[$k], 'px');
     }
     $values['content_width'] = $int('content_width', 600, 2400);
     $values['text_width'] = $int('text_width', 400, 1200);
@@ -70,7 +70,7 @@ foreach (brand_colors() as $k => $label) {
     $colorNames[substr($k, 6)] = $label;
 }
 
-/** Eingabe für eine Grösse in pt, daneben grau die Umrechnung in px */
+/** Eingabe für eine Schriftgrösse in pt, daneben grau die Umrechnung in px */
 $sizeField = function (string $name, string $value, string $label) {
     ob_start(); ?>
     <div class="field">
@@ -83,6 +83,10 @@ $sizeField = function (string $name, string $value, string $label) {
     </div>
     <?php return ob_get_clean();
 };
+
+/** Eingabe für einen Abstand in px */
+$spaceField = fn (string $name, string $label) => '<label class="field"><span class="field__label">' . e($label) . ' (px)</span>'
+    . '<input type="number" name="' . e($name) . '" value="' . e((string) size_in_px((string) setting($name))) . '" min="0" max="2000" step="1" required></label>';
 
 /** Ein Textstil mit allen Feldern und Vorschau. $i = Platz im Formular (bei neuen Stilen «__i__») */
 $styleFieldset = function (string $key, array $st, string $i) use ($fonts, $colorNames, $sizeField) {
@@ -179,7 +183,7 @@ admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
   <section class="panel">
     <div class="panel__head">
       <h2>Textstile</h2>
-      <p class="hint">Wie Text Styles in Figma. Grössen in pt (1 pt = 1.333 px, der px-Wert steht grau daneben). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
+      <p class="hint">Speichern oben rechts oder mit <kbd>Cmd</kbd>+<kbd>S</kbd>. Wie Text Styles in Figma. Grössen in pt (1 pt = 1.333 px, der px-Wert steht grau daneben). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
     </div>
     <div data-styles>
       <?php foreach ($styles as $key => $st) echo $styleFieldset($key, $st, $key); ?>
@@ -196,9 +200,9 @@ admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
   <section class="panel">
     <div class="panel__head"><h2>Abstände und Breiten</h2></div>
     <div class="settings-grid">
-      <?= $sizeField('space_s', (string) $s['space_s'], 'Abstand klein') ?>
-      <?= $sizeField('space_m', (string) $s['space_m'], 'Abstand mittel') ?>
-      <?= $sizeField('space_l', (string) $s['space_l'], 'Abstand gross (zwischen Blöcken)') ?>
+      <?= $spaceField('space_s', 'Abstand klein') ?>
+      <?= $spaceField('space_m', 'Abstand mittel') ?>
+      <?= $spaceField('space_l', 'Abstand gross (zwischen Blöcken)') ?>
       <label class="field"><span class="field__label">Maximale Inhaltsbreite (px)</span><input type="number" name="content_width" value="<?= (int) $s['content_width'] ?>" min="600" max="2400" step="10"></label>
       <label class="field"><span class="field__label">Maximale Textbreite (px)</span><input type="number" name="text_width" value="<?= (int) $s['text_width'] ?>" min="400" max="1200" step="10"></label>
       <label class="field"><span class="field__label">Ecken-Rundung (px)</span><input type="number" name="radius" value="<?= (int) $s['radius'] ?>" min="0" max="40" step="1"></label>
@@ -227,10 +231,5 @@ admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
       </div>
     </div>
   </section>
-
-  <div class="sticky-save">
-    <button class="btn btn--primary" type="submit">Brand Guidelines speichern</button>
-    <span class="hint" style="margin:0">Änderungen siehst du nach dem Speichern auf der Website. Tipp: <kbd>Cmd</kbd>+<kbd>S</kbd> speichert auch.</span>
-  </div>
 </form>
 <?php admin_foot(['picker.js', 'settings.js', 'brand.js']);

@@ -34,9 +34,9 @@ function setting_defaults(): array
         'type_styles' => type_style_defaults(),
 
         // Brand Guidelines: Abstände und Breiten
-        'space_s' => '18pt',
-        'space_m' => '36pt',
-        'space_l' => '60pt',
+        'space_s' => '24px',
+        'space_m' => '48px',
+        'space_l' => '80px',
         'content_width' => 1360,
         'text_width' => 680,
         'radius' => 0,
@@ -189,13 +189,19 @@ function type_style_hints(): array
 }
 
 /**
- * Grösse prüfen: Zahl mit Einheit, z. B. «48pt». Eingegeben wird in pt;
- * px und rem sind erlaubt, damit ältere gespeicherte Werte weiter gelten.
+ * Grösse prüfen: Zahl mit Einheit, z. B. «48pt». Schriften werden in pt eingegeben, Abstände in px;
+ * rem ist erlaubt, damit ältere gespeicherte Werte weiter gelten.
  */
 function css_size(mixed $value, string $default): string
 {
     $value = str_replace(',', '.', trim((string) $value));
     return preg_match('/^\d{1,4}(\.\d{1,3})?(pt|px|rem)$/', $value) ? $value : $default;
+}
+
+/** Grösse in px umrechnen (1 pt = 1.333 px, 1 rem = 16 px), z. B. «18pt» → 24 */
+function size_in_px(string $value): float
+{
+    return round(size_in_pt($value) * 4 / 3, 2);
 }
 
 /** Grösse in pt umrechnen (1 px = 0.75 pt, 1 rem = 16 px = 12 pt), z. B. «64px» → 48 */

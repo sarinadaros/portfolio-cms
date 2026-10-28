@@ -84,7 +84,7 @@
 
   /* Ungespeicherte Änderungen */
   var dirty = false;
-  var saveButtons = document.querySelectorAll('[data-save], .sticky-save .btn--primary');
+  var saveButtons = document.querySelectorAll('[data-save]');
   function markDirty() {
     dirty = true;
     saveButtons.forEach(function (b) { b.classList.add('is-dirty'); });
