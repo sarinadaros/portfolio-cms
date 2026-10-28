@@ -140,6 +140,32 @@ function migrate(PDO $pdo): void
                 $update->execute([to_json($blocks), $row['id']]);
             }
         },
+        // Keine vorgefüllten Text-Blöcke: Beispieltexte vom ersten Start (und ein Testtext) entfernen.
+        // Nur Blöcke mit genau diesem Text, alles selbst Geschriebene bleibt.
+        4 => function (PDO $pdo): void {
+            $samples = [
+                '<p>Schreib mir eine E-Mail.</p>',
+                '<p>Name, Adresse, E-Mail</p>',
+                '<p>Datenschutzerklärung</p>',
+                '<p>hdshfjkasdhfjks</p>',
+                '<p>Worum geht es im Projekt? Was war deine Aufgabe?</p>',
+                '<p>…</p>',
+            ];
+            $isSample = fn ($b) => ($b['type'] ?? '') === 'text' && in_array($b['data']['html']['de'] ?? '', $samples, true);
+
+            foreach (['entries', 'templates'] as $table) {
+                $update = $pdo->prepare("UPDATE $table SET blocks = ? WHERE id = ?");
+                foreach ($pdo->query("SELECT id, blocks FROM $table")->fetchAll() as $row) {
+                    $blocks = json_decode_array($row['blocks']);
+                    $kept = array_values(array_filter($blocks, fn ($b) => !$isSample($b)));
+                    if (count($kept) !== count($blocks)) {
+                        $update->execute([to_json($kept), $row['id']]);
+                    }
+                }
+            }
+            // Vorlage «Seite: Text» ist danach leer und wird gelöscht
+            $pdo->exec("DELETE FROM templates WHERE name = 'Seite: Text' AND blocks = '[]'");
+        },
     ];
 
     foreach ($steps as $number => $step) {

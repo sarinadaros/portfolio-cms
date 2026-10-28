@@ -63,7 +63,7 @@ admin_head('Neue ' . ($type === 'page' ? 'Seite' : 'Projekt'), '');
     <div class="choice-grid">
       <label class="choice">
         <input type="radio" name="template" value="0" checked>
-        <span><strong>Leer</strong><small>Ohne Blöcke beginnen</small></span>
+        <span><strong>Leer</strong><small>Nur mit Einleitung beginnen</small></span>
       </label>
       <?php foreach ($templates as $tpl): ?>
         <?php $types = array_map(fn ($b) => block_label($b['type']), json_decode_array($tpl['blocks'])); ?>
