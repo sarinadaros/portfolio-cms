@@ -930,13 +930,8 @@ body.no-en .only-en {
   opacity: 0.4;
 }
 
-.block-card.is-collapsed .block-card__body,
-.block-card.is-collapsed .block-card__style {
+.block-card.is-collapsed .block-card__body {
   display: none;
-}
-
-.block-card__style {
-  padding: 0 1rem 1rem;
 }
 
 .item-list {
@@ -1006,6 +1001,7 @@ body.no-en .only-en {
 
 .block-card__tools {
   display: flex;
+  align-items: center;
   gap: 0.1rem;
 }
 
@@ -2268,4 +2264,50 @@ dialog::backdrop {
 .sidebar__menu button:hover,
 .sidebar__menu button:focus-visible {
   background: var(--a-bg);
+}
+
+/* «Gestaltung» oben rechts im Block: Knopf mit schwebendem Fenster */
+.style-pop {
+  position: relative;
+  margin-right: 0.25rem;
+}
+
+.style-pop__toggle {
+  list-style: none;
+  cursor: pointer;
+  font-size: 0.78rem;
+  color: var(--a-muted);
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.style-pop__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.style-pop__toggle:hover,
+.style-pop[open] .style-pop__toggle {
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+
+.style-pop__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.3rem);
+  z-index: 25;
+  width: 16rem;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--a-panel);
+  border: 1px solid var(--a-line-strong);
+  border-radius: 8px;
+  box-shadow: var(--a-shadow);
+  user-select: auto;
+}
+
+.style-pop__panel .field {
+  margin: 0;
 }

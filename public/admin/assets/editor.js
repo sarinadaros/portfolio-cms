@@ -858,6 +858,7 @@
       styleTag,
       summary,
       el('span', { class: 'block-card__tools' }, [
+        block.type !== 'spacer' ? styleBox(block) : null,
         el('button', {
           type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑',
           disabled: index === 0, onclick: function () { move(-1); }
@@ -895,16 +896,24 @@
     rerender();
     node.appendChild(head);
     node.appendChild(body);
-    if (block.type !== 'spacer') node.appendChild(styleBox(block));
     return node;
   }
 
-  /** «Gestaltung»: Hintergrund und Abstand, gleich für alle Blöcke */
+  /**
+   * «Gestaltung»: Hintergrund und Abstand, gleich für alle Blöcke.
+   * Knopf oben rechts im Block, öffnet ein kleines schwebendes Fenster (spart Platz im Block).
+   */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
     block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto' }, block.style || {});
     var s = block.style;
-    var opts = el('div', { class: 'opts' });
+    var opts = el('div', { class: 'style-pop__panel' });
+    var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
+    // «•» zeigt, dass etwas vom Standard abweicht
+    var mark = function () {
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto';
+      toggle.textContent = 'Gestaltung' + (changed ? ' •' : '');
+    };
     var fill = function () {
       opts.innerHTML = '';
       opts.appendChild(selectField(s, 'bg', 'Hintergrund', [
@@ -916,15 +925,12 @@
       if (s.bg !== 'none') {
         opts.appendChild(selectField(s, 'bg_mode', 'Form', [['band', 'Band (ganze Breite)'], ['box', 'Fläche (Inhaltsbreite)']]));
       }
-      opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions));
-      opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions));
+      opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions, mark));
+      opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions, mark));
+      mark();
     };
     fill();
-    var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto';
-    return el('details', { class: 'inline-details block-card__style', open: changed }, [
-      el('summary', { class: 'linkbtn', text: 'Gestaltung' + (changed ? ' •' : '') }),
-      opts
-    ]);
+    return el('details', { class: 'style-pop', 'data-close-outside': '' }, [toggle, opts]);
   }
 
   function render(focusId) {
