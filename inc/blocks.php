@@ -126,6 +126,9 @@ function normalize_block(string $type, array $d): array
 
         case 'text':
             return [
+                // Überschrift über dem Text (optional), Stil H2 («l») oder H3 («m»)
+                'heading' => clean_tr($d['heading'] ?? ''),
+                'heading_size' => pick($d['heading_size'] ?? '', ['l', 'm'], 'l'),
                 'html' => clean_tr($d['html'] ?? '', true),
                 'width' => pick($d['width'] ?? '', ['narrow', 'normal', 'wide'], 'normal'),
             ];
@@ -341,11 +344,18 @@ function render_block(array $block): string
             break;
 
         case 'text':
+            $heading = tr($d['heading'] ?? []);
             $html = tr($d['html'] ?? []);
-            if ($html === '') {
+            if ($heading === '' && $html === '') {
                 return '';
             }
-            $inner = '<div class="prose">' . $html . '</div>';
+            if ($heading !== '') {
+                $tag = heading_tag();
+                $inner = '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . e($heading) . '</' . $tag . '>';
+            }
+            if ($html !== '') {
+                $inner .= '<div class="prose">' . $html . '</div>';
+            }
             $width = $d['width'] ?? 'normal';
             break;
 

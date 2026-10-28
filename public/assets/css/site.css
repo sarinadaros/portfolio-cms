@@ -535,6 +535,11 @@ figcaption,
 /* 5. Blöcke ---------------------------------------------------------- */
 
 .heading--xl { max-width: 20ch; }
+
+/* Text-Block mit Überschrift: kleiner Abstand zwischen Titel und Text */
+.block--text .heading + .prose {
+  margin-top: 0.6em;
+}
 .align-center { text-align: center; margin-inline: auto; }
 
 .prose > * {

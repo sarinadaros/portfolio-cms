@@ -412,15 +412,20 @@
       summary: function (d) { return tr(d.text).de; }
     },
     text: {
-      label: 'Text', desc: 'Absätze, Links, Listen',
-      create: function () { return { html: { de: '', en: '' }, width: 'normal' }; },
+      label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
+      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, width: 'normal' }; },
       form: function (d) {
+        if (!d.heading_size) d.heading_size = 'l';
         return [
+          trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über dem Text' }),
           richField(d, 'html'),
-          el('div', { class: 'opts' }, [selectField(d, 'width', 'Breite', [['narrow', 'Schmal'], ['normal', 'Normal'], ['wide', 'Breit']])])
+          el('div', { class: 'opts' }, [
+            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2 (mittel)'], ['m', 'H3 (klein)']], refreshSummary),
+            selectField(d, 'width', 'Breite', [['narrow', 'Schmal'], ['normal', 'Normal'], ['wide', 'Breit']])
+          ])
         ];
       },
-      summary: function (d) { return stripHtml(tr(d.html).de); }
+      summary: function (d) { return tr(d.heading).de || stripHtml(tr(d.html).de); }
     },
     columns: {
       label: 'Spalten', desc: '2–3 Texte nebeneinander',
@@ -741,7 +746,7 @@
   var textStyles = {
     intro: 'Lead',
     heading: function (d) { return { xl: 'H1', l: 'H2', m: 'H3' }[d.size] || 'H2'; },
-    text: 'Body',
+    text: function (d) { return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + Body' : 'Body'; },
     columns: 'Body',
     image_text: 'Body',
     accordion: 'Body',
