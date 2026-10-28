@@ -18,7 +18,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Zu viele Versuche. Bitte warte 15 Minuten.';
     } else {
         $user = q('SELECT * FROM users WHERE email = ?', [$email])->fetch();
-        if ($user && password_verify($pass, $user['password_hash'])) {
+        // Auch ohne passenden Benutzer ein Passwort prüfen (Platzhalter), damit die Antwortzeit nichts verrät
+        $hash = $user ? $user['password_hash'] : '$2y$12$utci9WT6qCFTjkNzY7m5buOr63e2BmnujIECQ189xnFWEprAb82UO';
+        if (password_verify($pass, $hash) && $user) {
             clear_attempts();
             if (password_needs_rehash($user['password_hash'], PASSWORD_DEFAULT)) {
                 q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($pass, PASSWORD_DEFAULT), $user['id']]);

@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   var CMS = window.CMS || (window.CMS = {});
+  // Grundwerte (Adresse, CSRF-Token, Englisch an/aus) aus admin/_layout.php
+  var config = document.getElementById('cms-config');
+  if (config) Object.assign(CMS, JSON.parse(config.textContent));
 
   if (!CMS.en) document.body.classList.add('no-en');
 

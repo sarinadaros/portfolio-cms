@@ -24,15 +24,15 @@ function entry_get(int $id): ?array
 
 function entry_by_slug(string $type, string $slug, bool $drafts = false): ?array
 {
-    $sql = 'SELECT * FROM entries WHERE type = ? AND slug = ?' . ($drafts ? '' : " AND status = 'published'");
+    $sql = 'SELECT * FROM entries WHERE type = ? AND slug = ? AND deleted_at IS NULL' . ($drafts ? '' : " AND status = 'published'");
     $row = q($sql, [$type, $slug])->fetch();
     return $row ? entry_prepare($row) : null;
 }
 
-/** Alle Einträge einer Art, sortiert nach Position */
+/** Alle Einträge einer Art, sortiert nach Position (ohne Papierkorb) */
 function entries(string $type, bool $publishedOnly = true): array
 {
-    $sql = 'SELECT * FROM entries WHERE type = ?' . ($publishedOnly ? " AND status = 'published'" : '') . ' ORDER BY position, id';
+    $sql = 'SELECT * FROM entries WHERE type = ? AND deleted_at IS NULL' . ($publishedOnly ? " AND status = 'published'" : '') . ' ORDER BY position, id';
     return array_map('entry_prepare', q($sql, [$type])->fetchAll());
 }
 
@@ -58,6 +58,12 @@ function menu_pages(): array
 function footer_pages(): array
 {
     return array_values(array_filter(entries('page'), fn ($p) => $p['in_footer']));
+}
+
+/** Einträge im Papierkorb, zuletzt gelöschte zuerst */
+function trashed_entries(): array
+{
+    return array_map('entry_prepare', q('SELECT * FROM entries WHERE deleted_at IS NOT NULL ORDER BY deleted_at DESC')->fetchAll());
 }
 
 /* ---------- Kategorien ---------- */
@@ -115,7 +121,7 @@ function entry_cover(array $entry): ?array
     foreach ($entry['blocks'] as $block) {
         $d = $block['data'] ?? [];
         $id = (int) ($d['media_id'] ?? ($d['items'][0]['media_id'] ?? 0));
-        if (in_array($block['type'] ?? '', ['image', 'image_text', 'gallery'], true) && $id) {
+        if (in_array($block['type'] ?? '', ['image', 'image_text', 'gallery', 'hero'], true) && $id) {
             $m = media_get($id);
             if ($m && $m['kind'] === 'image') {
                 return $m;

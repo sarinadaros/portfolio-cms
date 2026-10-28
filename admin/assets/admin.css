@@ -941,8 +941,47 @@ body.no-en .only-en {
   opacity: 0.4;
 }
 
-.block-card.is-collapsed .block-card__body {
+.block-card.is-collapsed .block-card__body,
+.block-card.is-collapsed .block-card__style {
   display: none;
+}
+
+.block-card__style {
+  padding: 0 1rem 1rem;
+}
+
+.item-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item-list__item {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid var(--a-line);
+  border-radius: 8px;
+  background: var(--a-bg);
+}
+
+.item-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.buttons-edit {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.buttons-edit__item {
+  display: grid;
+  gap: 0.6rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--a-line);
 }
 
 .block-card__head {

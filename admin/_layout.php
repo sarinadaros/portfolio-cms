@@ -14,13 +14,11 @@ function admin_head(string $title, string $active = '', array $opts = []): void
 <meta name="robots" content="noindex, nofollow">
 <title><?= e($title) ?> · Admin</title>
 <link rel="stylesheet" href="<?= e(asset('admin/assets/admin.css')) ?>">
-<script>
-  window.CMS = {
-    base: <?= json_encode(base()) ?>,
-    csrf: <?= json_encode(session_status() === PHP_SESSION_ACTIVE ? csrf_token() : '') ?>,
-    en: <?= json_encode(en_enabled()) ?>
-  };
-</script>
+<script type="application/json" id="cms-config"><?= json_encode([
+    'base' => base(),
+    'csrf' => session_status() === PHP_SESSION_ACTIVE ? csrf_token() : '',
+    'en' => en_enabled(),
+], JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 </head>
 <body class="<?= $bare ? 'is-bare' : 'has-sidebar' ?>">
 <?php if (!$bare): ?>
@@ -92,6 +90,8 @@ function admin_sidebar(string $active): void
       <?= $link('categories', 'admin/categories.php', 'Kategorien') ?>
       <?= $link('templates', 'admin/templates.php', 'Vorlagen') ?>
       <?= $link('settings', 'admin/settings.php', 'Einstellungen') ?>
+      <?php $trashCount = (int) q('SELECT COUNT(*) FROM entries WHERE deleted_at IS NOT NULL')->fetchColumn(); ?>
+      <?= $link('trash', 'admin/trash.php', 'Papierkorb' . ($trashCount ? ' (' . $trashCount . ')' : '')) ?>
     </div>
   </nav>
   <form class="sidebar__foot" method="post" action="<?= e(url('admin/logout.php')) ?>">

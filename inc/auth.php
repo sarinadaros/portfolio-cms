@@ -39,6 +39,7 @@ function login_user(int $id): void
 {
     session_regenerate_id(true);
     $_SESSION['user_id'] = $id;
+    $_SESSION['last_seen'] = time();
 }
 
 function logout_user(): void

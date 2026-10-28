@@ -6,4 +6,7 @@
 return [
     // Lokal: Fehler anzeigen. Auf dem Server: false
     'debug' => true,
+
+    // Nur auf dem Server und nur kurz: erlaubt admin/setup.php, wenn noch kein Admin existiert
+    // 'allow_setup' => true,
 ];

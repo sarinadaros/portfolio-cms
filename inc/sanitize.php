@@ -107,6 +107,25 @@ function clean_html(string $html): string
     return trim($out);
 }
 
+/**
+ * Link-Adresse prüfen. Erlaubt: https://…, mailto:, tel:, /eigene-seite, #anker.
+ * «www.beispiel.ch» wird zu «https://www.beispiel.ch». Alles andere (z. B. javascript:) wird leer.
+ */
+function clean_url(mixed $url): string
+{
+    $url = trim(strip_tags((string) $url));
+    if ($url === '') {
+        return '';
+    }
+    if (preg_match('~^(https?://|mailto:|tel:|/(?!/)|#)~i', $url)) {
+        return mb_substr($url, 0, 500);
+    }
+    if (preg_match('~^[a-z0-9-]+(\.[a-z0-9-]+)+(/|$)~i', $url)) {
+        return mb_substr('https://' . $url, 0, 500);
+    }
+    return '';
+}
+
 /** Übersetzbares Textfeld ({de, en}) säubern */
 function clean_tr(mixed $value, bool $html = false): array
 {

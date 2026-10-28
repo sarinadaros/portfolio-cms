@@ -9,7 +9,10 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 
 - **Geschützter Admin-Bereich** mit Login (Passwort-Hash, CSRF-Schutz, Sperre nach 5 Fehlversuchen)
 - **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
-- **Baukasten mit Blöcken:** Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Abstand, Projektliste mit Filter
+- **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
+- **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern
+- **Baukasten mit Blöcken:** Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons / Links (1–3), Akkordeon, Fakten, Logos, Trennlinie, Abstand, Projektliste mit Filter
+- **Gestaltung pro Block:** Hintergrund (Fläche, Akzent, Dunkel) als Band über die ganze Breite oder als Fläche in Inhaltsbreite, Abstand oben und unten
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
@@ -103,7 +106,7 @@ Erst, wenn alles bereit ist:
    Bei späteren Updates `data/` und `uploads/` **nicht** überschreiben.
 3. Die Ordner `data/` und `uploads/` brauchen Schreibrechte (meist schon so).
 4. Im Admin unter **Einstellungen → Adresse der Website** `https://neu.sarinadaros.ch` eintragen.
-5. In `.htaccess` die zwei Zeilen für «immer HTTPS» einkommentieren.
+5. «Immer HTTPS» ist in `.htaccess` schon eingeschaltet – deshalb muss SSL (Schritt 1) aktiv sein.
 6. Testen: Login, Hochladen, Seiten, Handy.
 
 ### Wechsel auf sarinadaros.ch
@@ -119,7 +122,10 @@ Erst, wenn alles bereit ist:
 - Jedes Formular und jede Admin-Anfrage mit CSRF-Token
 - Alle Ausgaben mit `htmlspecialchars()`; formatierter Text wird beim Speichern auf erlaubte Tags reduziert
 - Uploads: Endung **und** Dateiinhalt werden geprüft, zufällige Dateinamen, in `uploads/` wird kein PHP ausgeführt
-- `data/` und `inc/` sind von aussen gesperrt
+- `data/` und `inc/` sind von aussen gesperrt, ebenso interne Dateien (`.md`, `.sqlite`, `.git` usw.)
+- Immer HTTPS (Weiterleitung und HSTS), Sicherheits-Header gegen Einbetten und Zugriff auf Kamera/Mikrofon
+- Content-Security-Policy: Skripte nur von der eigenen Website, Videos nur von YouTube/Vimeo
+- Admin: Abmeldung nach 4 Stunden ohne Aktivität, Login-Sperre nach 5 Fehlversuchen, Einrichtung auf dem Server gesperrt
 - Besucher bekommen keine Cookies; YouTube läuft über `youtube-nocookie.com`, Vimeo mit «Do not track»
 
 ## Learnings, Schwierigkeiten, Ressourcen

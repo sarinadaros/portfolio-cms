@@ -6,13 +6,15 @@ DirectoryIndex index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Später einschalten, wenn die Seite live ist: immer HTTPS
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Immer HTTPS (das SSL-Zertifikat muss bei Infomaniak eingeschaltet sein)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # Interne Ordner und Dateien sperren
   RewriteRule ^(data|inc)(/|$) - [F,L]
-  RewriteRule ^(config(\.local)?\.php|config\.local\.example\.php|router\.php|README\.md|\.user\.ini)$ - [F,L]
+  RewriteRule ^(config(\.local)?\.php|config\.local\.example\.php|router\.php|\.user\.ini)$ - [F,L]
+  RewriteRule \.(md|sqlite|sqlite3|db|sql|log|bak|ini|json|lock|sh)$ - [NC,F,L]
   RewriteRule (^|/)\. - [F,L]
   RewriteRule ^admin/_ - [F,L]
 
@@ -26,6 +28,11 @@ DirectoryIndex index.php
   Header always set X-Content-Type-Options "nosniff"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  # Browser merkt sich ein Jahr lang: diese Seite nur über HTTPS
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
 </IfModule>
 
 <IfModule mod_expires.c>

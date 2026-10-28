@@ -117,6 +117,10 @@ function migrate(PDO $pdo): void
             ");
             seed_content($pdo);
         },
+        // Papierkorb: gelöschte Seiten/Projekte bekommen ein Datum statt sofort zu verschwinden
+        2 => function (PDO $pdo): void {
+            $pdo->exec('ALTER TABLE entries ADD COLUMN deleted_at TEXT DEFAULT NULL');
+        },
     ];
 
     foreach ($steps as $number => $step) {

@@ -6,6 +6,13 @@ if (has_users()) {
     redirect(url('admin/login.php'));
 }
 
+// Auf dem Server nur, wenn in config.local.php 'allow_setup' => true steht (danach wieder entfernen)
+$isLocal = in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true);
+if (!$isLocal && empty($GLOBALS['config']['allow_setup'])) {
+    http_response_code(403);
+    exit('Die Einrichtung ist gesperrt.');
+}
+
 $error = '';
 $email = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

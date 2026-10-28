@@ -230,7 +230,7 @@ admin_head('Einstellungen', 'settings');
 
     <div class="preview-swatch" data-preview-box>
       <h3 data-pv-heading>Vorschau Überschrift</h3>
-      <p>Fliesstext in der gewählten Schrift mit einem <a href="#" onclick="return false">Link</a>.</p>
+      <p>Fliesstext in der gewählten Schrift mit einem <a href="#" data-pv-link>Link</a>.</p>
       <p data-pv-muted>Nebentext, z. B. Kategorien und Jahr</p>
     </div>
   </section>

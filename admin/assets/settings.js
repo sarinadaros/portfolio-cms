@@ -5,6 +5,11 @@
   var form = document.querySelector('[data-settings]');
   if (!form) return;
 
+  /* Link in der Vorschau führt nirgends hin */
+  form.querySelectorAll('[data-pv-link]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); });
+  });
+
   /* Farben: Farbfeld und Hex-Text synchron halten */
   form.querySelectorAll('[data-color-for]').forEach(function (picker) {
     var text = form.querySelector('[data-color="' + picker.getAttribute('data-color-for') + '"]');

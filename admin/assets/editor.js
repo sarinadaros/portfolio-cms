@@ -224,6 +224,44 @@
     return wrap;
   }
 
+  /**
+   * Liste von Einträgen (z. B. Fragen im Akkordeon): verschieben, entfernen, hinzufügen.
+   * fields(item, i) gibt die Formularfelder für einen Eintrag zurück.
+   */
+  function itemList(d, opts, rerender) {
+    var list = el('div', { class: 'item-list' });
+    d.items.forEach(function (item, i) {
+      var change = function (fn) { return function () { fn(); markDirty(); rerender(); }; };
+      list.appendChild(el('div', { class: 'item-list__item' }, [
+        el('div', { class: 'item-list__head' }, [
+          el('strong', { text: opts.label + ' ' + (i + 1) }),
+          el('span', { class: 'block-card__tools' }, [
+            el('button', { type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑', disabled: i === 0,
+              onclick: change(function () { d.items.splice(i - 1, 0, d.items.splice(i, 1)[0]); }) }),
+            el('button', { type: 'button', class: 'icon-btn', title: 'Nach unten', 'aria-label': 'Nach unten', text: '↓', disabled: i === d.items.length - 1,
+              onclick: change(function () { d.items.splice(i + 1, 0, d.items.splice(i, 1)[0]); }) }),
+            el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Entfernen', 'aria-label': 'Entfernen', text: '✕',
+              onclick: change(function () { d.items.splice(i, 1); }) })
+          ])
+        ])
+      ].concat(opts.fields(item, i))));
+    });
+    var add = d.items.length < opts.max && opts.create
+      ? el('button', { type: 'button', class: 'btn btn--small', text: '+ ' + opts.label, onclick: function () {
+        d.items.push(opts.create()); markDirty(); rerender();
+      } })
+      : null;
+    return [list, add];
+  }
+
+  /** Einfaches Adressfeld (Link) */
+  function urlField(obj, key, label) {
+    var input = el('input', { type: 'text', placeholder: 'https://… oder /kontakt' });
+    input.value = obj[key] || '';
+    input.addEventListener('input', function () { obj[key] = input.value.trim(); });
+    return el('label', { class: 'field' }, [el('span', { class: 'field__label', text: label }), input]);
+  }
+
   /** Alt-Text direkt hier bearbeiten – er wird in der Mediathek gespeichert und überall verwendet */
   function altField(m) {
     var wrap = el('div', { class: 'field', style: 'margin:.6rem 0 0' });
@@ -483,9 +521,122 @@
         ];
       },
       summary: function (d) { return d.filter ? 'mit Filter' : ''; }
+    },
+    buttons: {
+      label: 'Buttons / Links', desc: '1–3 Buttons, z. B. Kontakt',
+      create: function () { return { items: [{ label: { de: '', en: '' }, url: '', style: 'primary', new_tab: false }], align: 'left' }; },
+      form: function (d, rerender) {
+        var list = el('div', { class: 'buttons-edit' });
+        d.items.forEach(function (item, i) {
+          var url = el('input', { type: 'text', placeholder: 'https://… oder /kontakt oder mailto:name@…' });
+          url.value = item.url || '';
+          url.addEventListener('input', function () { item.url = url.value.trim(); });
+          list.appendChild(el('div', { class: 'buttons-edit__item' }, [
+            trField(item, 'label', 'Button ' + (i + 1) + ': Text', { placeholder: 'z. B. Kontakt aufnehmen' }),
+            el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse' }), url]),
+            el('div', { class: 'opts' }, [
+              selectField(item, 'style', 'Art', [['primary', 'Hauptbutton'], ['secondary', 'Nebenbutton']]),
+              checkField(item, 'new_tab', 'In neuem Tab öffnen'),
+              d.items.length > 1 ? el('button', { type: 'button', class: 'btn btn--small', text: 'Entfernen', onclick: function () {
+                d.items.splice(i, 1); markDirty(); rerender();
+              } }) : null
+            ])
+          ]));
+        });
+        return [
+          list,
+          el('div', { class: 'opts' }, [
+            selectField(d, 'align', 'Ausrichtung', [['left', 'Links'], ['center', 'Zentriert'], ['right', 'Rechts']]),
+            d.items.length < 3 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Button', onclick: function () {
+              d.items.push({ label: { de: '', en: '' }, url: '', style: 'secondary', new_tab: false }); markDirty(); rerender();
+            } }) : null
+          ]),
+          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /kontakt), Projekt: /projekt/kuerzel. Externe Seiten mit https://. Ein Button ohne Text oder Adresse wird nicht angezeigt.' })
+        ];
+      },
+      summary: function (d) { return d.items.map(function (b) { return tr(b.label).de; }).filter(Boolean).join(' · '); }
+    },
+    divider: {
+      label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
+      create: function () { return { width: 'wide' }; },
+      form: function (d) {
+        return [el('div', { class: 'opts' }, [selectField(d, 'width', 'Breite', widthOptions)])];
+      },
+      summary: function () { return ''; }
+    },
+    accordion: {
+      label: 'Akkordeon', desc: 'Aufklappbare Abschnitte, z. B. FAQ',
+      create: function () { return { items: [{ title: { de: '', en: '' }, html: { de: '', en: '' } }], open_first: false }; },
+      form: function (d, rerender) {
+        return itemList(d, {
+          label: 'Abschnitt', max: 30,
+          create: function () { return { title: { de: '', en: '' }, html: { de: '', en: '' } }; },
+          fields: function (item) {
+            return [trField(item, 'title', 'Titel (immer sichtbar)'), richField(item, 'html', 'Inhalt (aufgeklappt)')];
+          }
+        }, rerender).concat([checkField(d, 'open_first', 'Ersten Abschnitt offen anzeigen')]);
+      },
+      summary: function (d) { return d.items.length + ' Abschnitte'; }
+    },
+    facts: {
+      label: 'Fakten', desc: 'Zahlen oder Stichworte mit Beschreibung',
+      create: function () { return { items: [{ value: { de: '', en: '' }, label: { de: '', en: '' } }], columns: 3 }; },
+      form: function (d, rerender) {
+        return itemList(d, {
+          label: 'Fakt', max: 12,
+          create: function () { return { value: { de: '', en: '' }, label: { de: '', en: '' } }; },
+          fields: function (item) {
+            return [trField(item, 'value', 'Zahl / Stichwort', { placeholder: 'z. B. 120+' }), trField(item, 'label', 'Beschreibung', { placeholder: 'z. B. Projekte umgesetzt' })];
+          }
+        }, rerender).concat([el('div', { class: 'opts' }, [selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']])])]);
+      },
+      summary: function (d) { return d.items.map(function (f) { return tr(f.value).de; }).filter(Boolean).join(' · '); }
+    },
+    logos: {
+      label: 'Logos', desc: 'Kunden- oder Partnerlogos im Raster',
+      create: function () { return { items: [], columns: 4 }; },
+      form: function (d, rerender) {
+        var parts = itemList(d, {
+          label: 'Logo', max: 40,
+          fields: function (item) {
+            return [mediaField(item, 'media_id', 'image', '', { removable: false }), urlField(item, 'url', 'Link (optional)')];
+          }
+        }, rerender);
+        parts.push(el('button', { type: 'button', class: 'btn btn--small', text: '+ Logos aus Mediathek', onclick: function () {
+          CMS.pickMedia({ kind: 'image', multiple: true }).then(function (items) {
+            (items || []).forEach(function (m) { if (d.items.length < 40) d.items.push({ media_id: m.id, url: '' }); });
+            markDirty(); rerender();
+          });
+        } }));
+        parts.push(el('div', { class: 'opts' }, [selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']])]));
+        parts.push(el('p', { class: 'hint', text: 'Der Alt-Text (z. B. Firmenname) ist wichtig, damit auch Screenreader wissen, welches Logo das ist.' }));
+        return parts;
+      },
+      summary: function (d) { return d.items.length + ' Logos'; }
+    },
+    hero: {
+      label: 'Hero', desc: 'Grosses Bild/Video mit Titel darauf',
+      create: function () {
+        return { media_id: 0, video_id: 0, title: { de: '', en: '' }, text: { de: '', en: '' }, button_label: { de: '', en: '' }, button_url: '', height: 'large', align: 'left' };
+      },
+      form: function (d) {
+        return [
+          mediaField(d, 'media_id', 'image', 'Bild'),
+          mediaField(d, 'video_id', 'video', 'Video (optional, läuft stumm in Schleife – das Bild wird dann als Vorschaubild verwendet)', { alt: false }),
+          trField(d, 'title', 'Titel', { multiline: true, rows: 2 }),
+          trField(d, 'text', 'Text (optional)', { multiline: true, rows: 2 }),
+          trField(d, 'button_label', 'Button-Text (optional)', { placeholder: 'z. B. Projekte ansehen' }),
+          urlField(d, 'button_url', 'Button-Adresse'),
+          el('div', { class: 'opts' }, [
+            selectField(d, 'height', 'Höhe', [['auto', 'Wie das Bild'], ['large', 'Gross'], ['screen', 'Ganzer Bildschirm']]),
+            selectField(d, 'align', 'Text', [['left', 'Links'], ['center', 'Zentriert']])
+          ])
+        ];
+      },
+      summary: function (d) { return tr(d.title).de; }
     }
   };
-  var order = ['text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'spacer', 'projects'];
+  var order = ['text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
 
   /* ---------- Blockliste darstellen ---------- */
 
@@ -597,7 +748,31 @@
     rerender();
     node.appendChild(head);
     node.appendChild(body);
+    if (block.type !== 'spacer') node.appendChild(styleBox(block));
     return node;
+  }
+
+  /** «Gestaltung»: Hintergrund und Abstand, gleich für alle Blöcke */
+  var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
+  function styleBox(block) {
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto' }, block.style || {});
+    var s = block.style;
+    var opts = el('div', { class: 'opts' });
+    var fill = function () {
+      opts.innerHTML = '';
+      opts.appendChild(selectField(s, 'bg', 'Hintergrund', [['none', 'Keiner'], ['surface', 'Fläche'], ['accent', 'Akzentfarbe'], ['dark', 'Dunkel (Textfarbe)']], function () { fill(); markDirty(); }));
+      if (s.bg !== 'none') {
+        opts.appendChild(selectField(s, 'bg_mode', 'Form', [['band', 'Band (ganze Breite)'], ['box', 'Fläche (Inhaltsbreite)']]));
+      }
+      opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions));
+      opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions));
+    };
+    fill();
+    var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto';
+    return el('details', { class: 'inline-details block-card__style', open: changed }, [
+      el('summary', { class: 'linkbtn', text: 'Gestaltung' + (changed ? ' •' : '') }),
+      opts
+    ]);
   }
 
   function render(focusId) {
@@ -632,9 +807,12 @@
 
   render();
 
-  // Enter in einem Feld eines Blocks soll nicht sofort speichern
-  root.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' && e.target.tagName === 'INPUT') e.preventDefault();
+  // Enter in einem Feld eines Blocks soll nicht sofort speichern.
+  // In den übrigen Feldern (z. B. Titel) speichert Enter – und öffnet nicht die Vorschau.
+  form.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
+    e.preventDefault();
+    if (!root.contains(e.target) && saveBtn) saveBtn.click();
   });
 
   /* ---------- Titelbild ---------- */
@@ -679,8 +857,14 @@
   });
   if (saveBtn) saveBtn.addEventListener('click', function () { actionInput.value = 'save'; });
 
-  form.addEventListener('submit', function () {
+  form.addEventListener('submit', function (e) {
     blocksInput.value = JSON.stringify(blocks);
+    // Vorschau öffnet einen neuen Tab – die Änderungen sind dann noch nicht gespeichert
+    if (e.submitter && e.submitter.hasAttribute('data-preview')) {
+      var langInput = form.querySelector('[data-preview-lang]');
+      if (langInput) langInput.value = document.body.classList.contains('edit-en') ? 'en' : 'de';
+      return;
+    }
     dirty = false;
   });
 

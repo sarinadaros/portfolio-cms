@@ -26,6 +26,10 @@ if ($isTemplate) {
         flash('Eintrag nicht gefunden.', 'error');
         redirect(url('admin/'));
     }
+    if ($entry['deleted_at']) {
+        flash('«' . tr($entry['title'], 'de') . '» liegt im Papierkorb. Zum Bearbeiten zuerst wiederherstellen.', 'warn');
+        redirect(url('admin/trash.php'));
+    }
 }
 $type = $entry['type'];
 $isHome = !$isTemplate && $type === 'page' && $entry['slug'] === 'home';
@@ -56,8 +60,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             flash('Die Startseite kann nicht gelöscht werden.', 'error');
             redirect(url($self));
         }
-        q('DELETE FROM entries WHERE id = ?', [$id]);
-        flash('«' . tr($entry['title'], 'de') . '» wurde gelöscht.');
+        q('UPDATE entries SET deleted_at = ? WHERE id = ?', [now(), $id]);
+        flash('«' . tr($entry['title'], 'de') . '» liegt jetzt im Papierkorb.');
         redirect(url('admin/'));
     }
 
@@ -155,7 +159,8 @@ $val = fn (array $arr, string $l) => e($arr[$l] ?? '');
 
 $actions = '';
 if (!$isTemplate) {
-    $actions .= '<a class="btn btn--ghost" href="' . e(entry_url($entry, 'de')) . '" target="_blank" rel="noopener">Vorschau ↗</a>';
+    // Vorschau zeigt auch ungespeicherte Änderungen (admin/preview.php), ohne zu speichern
+    $actions .= '<button class="btn btn--ghost" type="submit" form="editor-form" formaction="' . e(url('admin/preview.php?id=' . $id)) . '" formtarget="_blank" data-preview>Vorschau ↗</button>';
 }
 $actions .= '<button class="btn btn--primary" type="submit" form="editor-form" data-save>Speichern</button>';
 
@@ -165,6 +170,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
   <?= csrf_field() ?>
   <input type="hidden" name="action" value="save" data-action>
   <input type="hidden" name="blocks" value="" data-blocks-input>
+  <input type="hidden" name="preview_lang" value="de" data-preview-lang>
 
   <div class="editor__main">
     <?php if ($en): ?>
@@ -294,7 +300,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <button type="submit" class="linkbtn" data-submit-action="duplicate">Duplizieren</button>
       <?php endif; ?>
       <?php if (!$isHome): ?>
-        <button type="submit" class="linkbtn linkbtn--danger" data-submit-action="delete" data-confirm="<?= e($label) ?> wirklich löschen? Das kann nicht rückgängig gemacht werden.">Löschen</button>
+        <button type="submit" class="linkbtn linkbtn--danger" data-submit-action="delete" data-confirm="<?= e($label) ?> in den Papierkorb verschieben? Auf der Website ist der Eintrag dann nicht mehr sichtbar.">In den Papierkorb</button>
       <?php endif; ?>
     </section>
   </aside>

@@ -10,6 +10,9 @@ $action = (string) ($_GET['action'] ?? '');
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($isPost) {
     csrf_check();
+} elseif (!in_array($action, ['media_list', 'media_usage'], true)) {
+    // Alles, was etwas verändert, nur per POST (mit CSRF-Prüfung)
+    json_out(['error' => 'Nur per POST erlaubt.'], 405);
 }
 
 // Bei sehr grossen Uploads verwirft PHP alles – dann ist $_POST leer

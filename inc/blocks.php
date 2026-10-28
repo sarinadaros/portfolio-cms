@@ -15,7 +15,7 @@ declare(strict_types=1);
 
 function block_types(): array
 {
-    return ['heading', 'text', 'columns', 'image', 'image_text', 'video', 'gallery', 'quote', 'spacer', 'projects'];
+    return ['heading', 'text', 'columns', 'image', 'image_text', 'video', 'gallery', 'quote', 'spacer', 'projects', 'buttons', 'divider', 'accordion', 'facts', 'logos', 'hero'];
 }
 
 function pick(mixed $value, array $allowed, string $default): string
@@ -35,9 +35,42 @@ function normalize_blocks(mixed $raw): array
             continue;
         }
         $id = preg_replace('/[^a-z0-9]/i', '', (string) ($block['id'] ?? '')) ?: bin2hex(random_bytes(4));
-        $out[] = ['id' => substr($id, 0, 16), 'type' => $block['type'], 'data' => normalize_block($block['type'], (array) ($block['data'] ?? []))];
+        $out[] = [
+            'id' => substr($id, 0, 16),
+            'type' => $block['type'],
+            'data' => normalize_block($block['type'], (array) ($block['data'] ?? [])),
+            'style' => normalize_block_style((array) ($block['style'] ?? [])),
+        ];
     }
     return $out;
+}
+
+/** Gestaltung, die jeder Block hat: Hintergrund und Abstand oben/unten */
+function normalize_block_style(array $s): array
+{
+    return [
+        'bg' => pick($s['bg'] ?? '', ['none', 'surface', 'accent', 'dark'], 'none'),
+        'bg_mode' => pick($s['bg_mode'] ?? '', ['band', 'box'], 'band'),
+        'pt' => pick($s['pt'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
+        'pb' => pick($s['pb'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
+    ];
+}
+
+/** CSS-Klassen für die Gestaltung eines Blocks */
+function block_style_classes(array $s): string
+{
+    $s = normalize_block_style($s);
+    $classes = '';
+    if ($s['bg'] !== 'none') {
+        $classes .= ' has-bg bg-' . $s['bg'] . ' bg-' . $s['bg_mode'];
+    }
+    if ($s['pt'] !== 'auto') {
+        $classes .= ' pt-' . $s['pt'];
+    }
+    if ($s['pb'] !== 'auto') {
+        $classes .= ' pb-' . $s['pb'];
+    }
+    return $classes;
 }
 
 function normalize_block(string $type, array $d): array
@@ -104,6 +137,54 @@ function normalize_block(string $type, array $d): array
                 'filter' => !empty($d['filter']),
                 'category' => (int) ($d['category'] ?? 0),
                 'limit' => max(0, (int) ($d['limit'] ?? 0)),
+            ];
+        case 'buttons':
+            $items = [];
+            foreach (array_slice(array_values((array) ($d['items'] ?? [])), 0, 3) as $item) {
+                $items[] = [
+                    'label' => clean_tr($item['label'] ?? ''),
+                    'url' => clean_url($item['url'] ?? ''),
+                    'style' => pick($item['style'] ?? '', ['primary', 'secondary'], 'primary'),
+                    'new_tab' => !empty($item['new_tab']),
+                ];
+            }
+            return [
+                'items' => $items,
+                'align' => pick($d['align'] ?? '', ['left', 'center', 'right'], 'left'),
+            ];
+        case 'divider':
+            return ['width' => pick($d['width'] ?? '', ['normal', 'wide', 'full'], 'wide')];
+        case 'accordion':
+            $items = [];
+            foreach (array_slice(array_values((array) ($d['items'] ?? [])), 0, 30) as $item) {
+                $items[] = ['title' => clean_tr($item['title'] ?? ''), 'html' => clean_tr($item['html'] ?? '', true)];
+            }
+            return ['items' => $items, 'open_first' => !empty($d['open_first'])];
+        case 'facts':
+            $items = [];
+            foreach (array_slice(array_values((array) ($d['items'] ?? [])), 0, 12) as $item) {
+                $items[] = ['value' => clean_tr($item['value'] ?? ''), 'label' => clean_tr($item['label'] ?? '')];
+            }
+            return ['items' => $items, 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3)))];
+        case 'logos':
+            $items = [];
+            foreach (array_slice(array_values((array) ($d['items'] ?? [])), 0, 40) as $item) {
+                $mid = (int) ($item['media_id'] ?? 0);
+                if ($mid > 0) {
+                    $items[] = ['media_id' => $mid, 'url' => clean_url($item['url'] ?? '')];
+                }
+            }
+            return ['items' => $items, 'columns' => max(2, min(6, (int) ($d['columns'] ?? 4)))];
+        case 'hero':
+            return [
+                'media_id' => (int) ($d['media_id'] ?? 0),
+                'video_id' => (int) ($d['video_id'] ?? 0),
+                'title' => clean_tr($d['title'] ?? ''),
+                'text' => clean_tr($d['text'] ?? ''),
+                'button_label' => clean_tr($d['button_label'] ?? ''),
+                'button_url' => clean_url($d['button_url'] ?? ''),
+                'height' => pick($d['height'] ?? '', ['auto', 'large', 'screen'], 'large'),
+                'align' => pick($d['align'] ?? '', ['left', 'center'], 'left'),
             ];
     }
     return [];
@@ -229,6 +310,85 @@ function render_block(array $block): string
         case 'spacer':
             return '<div class="spacer spacer--' . e($d['size'] ?? 'm') . '" aria-hidden="true"></div>';
 
+        case 'buttons':
+            foreach ($d['items'] ?? [] as $item) {
+                $label = tr($item['label'] ?? []);
+                if ($label === '' || ($item['url'] ?? '') === '') {
+                    continue;
+                }
+                $inner .= '<a class="button button--' . e($item['style']) . '" href="' . e($item['url']) . '"'
+                    . (!empty($item['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '') . '>' . e($label) . '</a>';
+            }
+            if ($inner === '') {
+                return '';
+            }
+            $inner = '<div class="buttons align-' . e($d['align'] ?? 'left') . '">' . $inner . '</div>';
+            break;
+
+        case 'divider':
+            $width = $d['width'] ?? 'wide';
+            $inner = '<hr class="divider">';
+            break;
+
+        case 'accordion':
+            foreach ($d['items'] ?? [] as $i => $item) {
+                $title = tr($item['title'] ?? []);
+                if ($title === '') {
+                    continue;
+                }
+                $open = $i === 0 && !empty($d['open_first']) ? ' open' : '';
+                $inner .= '<details class="accordion__item"' . $open . '><summary class="accordion__title">' . e($title) . '</summary>'
+                    . '<div class="accordion__content prose">' . tr($item['html'] ?? []) . '</div></details>';
+            }
+            if ($inner === '') {
+                return '';
+            }
+            $inner = '<div class="accordion">' . $inner . '</div>';
+            break;
+
+        case 'facts':
+            foreach ($d['items'] ?? [] as $item) {
+                $value = tr($item['value'] ?? []);
+                $label = tr($item['label'] ?? []);
+                if ($value === '' && $label === '') {
+                    continue;
+                }
+                $inner .= '<div class="facts__item"><dt class="facts__value">' . e($value) . '</dt>'
+                    . '<dd class="facts__label">' . e($label) . '</dd></div>';
+            }
+            if ($inner === '') {
+                return '';
+            }
+            $inner = '<dl class="facts facts--cols-' . (int) ($d['columns'] ?? 3) . '">' . $inner . '</dl>';
+            $width = 'wide';
+            break;
+
+        case 'logos':
+            foreach ($d['items'] ?? [] as $item) {
+                $m = media_get((int) ($item['media_id'] ?? 0));
+                if (!$m || $m['kind'] !== 'image') {
+                    continue;
+                }
+                $img = img_tag($m, '200px', '', 'logos__img');
+                $inner .= '<li class="logos__item">'
+                    . (($item['url'] ?? '') !== '' ? '<a href="' . e($item['url']) . '" target="_blank" rel="noopener noreferrer">' . $img . '</a>' : $img)
+                    . '</li>';
+            }
+            if ($inner === '') {
+                return '';
+            }
+            $inner = '<ul class="logos logos--cols-' . (int) ($d['columns'] ?? 4) . '">' . $inner . '</ul>';
+            $width = 'wide';
+            break;
+
+        case 'hero':
+            $inner = render_hero($d);
+            if ($inner === '') {
+                return '';
+            }
+            $width = 'full';
+            break;
+
         case 'projects':
             $inner = render_project_grid($d);
             $width = 'wide';
@@ -238,7 +398,49 @@ function render_block(array $block): string
             return '';
     }
 
-    return '<section class="block block--' . e($type) . ' w-' . e($width) . '" data-reveal>' . $inner . '</section>';
+    $classes = 'block block--' . $type . ' w-' . $width . block_style_classes($block['style'] ?? []);
+    return '<section class="' . e($classes) . '" data-reveal>' . $inner . '</section>';
+}
+
+/** Hero: Bild oder Video über die ganze Breite, darauf Titel, Text und Button */
+function render_hero(array $d): string
+{
+    $image = media_get((int) ($d['media_id'] ?? 0));
+    $image = $image && $image['kind'] === 'image' ? $image : null;
+    $video = media_get((int) ($d['video_id'] ?? 0));
+    $video = $video && $video['kind'] === 'video' ? $video : null;
+    $title = tr($d['title'] ?? []);
+    $text = tr($d['text'] ?? []);
+    $button = tr($d['button_label'] ?? []);
+    if (!$image && !$video && $title === '') {
+        return '';
+    }
+
+    $media = '';
+    if ($video) {
+        $media = '<video class="hero-block__video" src="' . e($video['url']) . '" autoplay muted loop playsinline'
+            . ($image ? ' poster="' . e(media_src($image, 2400)) . '"' : '') . '></video>';
+    } elseif ($image) {
+        $media = img_tag($image, '100vw', '', 'hero-block__img', false);
+    }
+
+    $content = '';
+    if ($title !== '') {
+        $tag = !empty($GLOBALS['need_h1']) ? 'h1' : 'h2';
+        $GLOBALS['need_h1'] = false;
+        $content .= '<' . $tag . ' class="hero-block__title">' . nl2br(e($title)) . '</' . $tag . '>';
+    }
+    if ($text !== '') {
+        $content .= '<p class="hero-block__text">' . nl2br(e($text)) . '</p>';
+    }
+    if ($button !== '' && ($d['button_url'] ?? '') !== '') {
+        $content .= '<a class="button button--primary hero-block__button" href="' . e($d['button_url']) . '">' . e($button) . '</a>';
+    }
+
+    return '<div class="hero-block hero-block--' . e($d['height'] ?? 'large') . ' align-' . e($d['align'] ?? 'left') . '">'
+        . ($media !== '' ? '<div class="hero-block__media">' . $media . '</div>' : '')
+        . ($content !== '' ? '<div class="hero-block__content">' . $content . '</div>' : '')
+        . '</div>';
 }
 
 /** YouTube-/Vimeo-Adresse in eine Einbettung umwandeln */
@@ -352,6 +554,12 @@ function block_label(string $type): string
         'quote' => 'Zitat',
         'spacer' => 'Abstand',
         'projects' => 'Projektliste',
+        'buttons' => 'Buttons / Links',
+        'divider' => 'Trennlinie',
+        'accordion' => 'Akkordeon',
+        'facts' => 'Fakten',
+        'logos' => 'Logos',
+        'hero' => 'Hero',
     ][$type] ?? $type;
 }
 
@@ -361,7 +569,7 @@ function blocks_media_ids(array $blocks): array
     $ids = [];
     foreach ($blocks as $b) {
         $d = $b['data'] ?? [];
-        foreach (['media_id', 'poster_id'] as $k) {
+        foreach (['media_id', 'poster_id', 'video_id'] as $k) {
             if (!empty($d[$k])) {
                 $ids[] = (int) $d[$k];
             }

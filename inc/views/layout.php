@@ -114,7 +114,8 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 
 <?php if ($admin): ?>
   <div class="admin-bar">
-    <?php if ($entry && $entry['status'] !== 'published'): ?><span class="admin-bar__draft">Entwurf – nur für dich sichtbar</span><?php endif; ?>
+    <?php if (!empty($preview)): ?><span class="admin-bar__draft">Vorschau – noch nicht gespeichert</span>
+    <?php elseif ($entry && $entry['status'] !== 'published'): ?><span class="admin-bar__draft">Entwurf – nur für dich sichtbar</span><?php endif; ?>
     <?php if ($entry): ?><a href="<?= e(url('admin/edit.php?id=' . $entry['id'])) ?>">Bearbeiten</a><?php endif; ?>
     <a href="<?= e(url('admin/')) ?>">Admin</a>
   </div>
