@@ -55,6 +55,8 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 
 **Corporate Design Manual** (`public/admin/brand.php`): Farben in `brand_colors()`, Grundstile h1, h2, h3, lead, body, caption in `type_style_defaults()`, eigene Stile dazu über `type_styles()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`). Grundstile wendet `site.css` unter «Textstile» an, eigene Stile bekommen die Klasse `.t-kürzel` direkt aus `design.php`.
 
+**Testimonials:** Tabelle `testimonials` (Migration 5), Funktionen `testimonials()` / `testimonial_get()` in `inc/content.php`, Verwaltung in `public/admin/testimonials.php`, Ausgabe über den Block «Testimonial» (`render_testimonials()` in `inc/blocks.php`).
+
 **Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 
 ## Sicherheit (immer einhalten)

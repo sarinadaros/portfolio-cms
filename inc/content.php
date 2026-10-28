@@ -176,6 +176,33 @@ function menu_links(): array
     return $links;
 }
 
+/* ---------- Testimonials ---------- */
+
+/** Datenbankzeile in ein praktisches Array umwandeln */
+function testimonial_prepare(array $row): array
+{
+    $row['id'] = (int) $row['id'];
+    $row['quote'] = json_decode_array($row['quote']);
+    $row['role'] = json_decode_array($row['role']);
+    $row['media_id'] = (int) ($row['media_id'] ?? 0);
+    $row['entry_id'] = (int) ($row['entry_id'] ?? 0);
+    $row['show_on_home'] = (bool) $row['show_on_home'];
+    return $row;
+}
+
+/** Alle Testimonials in der gewählten Reihenfolge. Mit $homeOnly nur die mit «Auf Home zeigen». */
+function testimonials(bool $homeOnly = false): array
+{
+    $sql = 'SELECT * FROM testimonials' . ($homeOnly ? ' WHERE show_on_home = 1' : '') . ' ORDER BY position, id';
+    return array_map('testimonial_prepare', q($sql)->fetchAll());
+}
+
+function testimonial_get(int $id): ?array
+{
+    $row = q('SELECT * FROM testimonials WHERE id = ?', [$id])->fetch();
+    return $row ? testimonial_prepare($row) : null;
+}
+
 /* ---------- Footer ---------- */
 
 /** Blöcke des Footers (gelten für alle Seiten), nur erlaubte Block-Typen */

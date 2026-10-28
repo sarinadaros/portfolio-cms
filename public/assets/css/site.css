@@ -699,6 +699,51 @@ figcaption,
   }
 }
 
+/* Block «Testimonial» – Grundgerüst, Gestaltung folgt */
+.testimonials {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: var(--space-m);
+}
+
+.testimonial {
+  margin: 0;
+}
+
+.testimonial__quote {
+  margin: 0;
+}
+
+.testimonial__quote p {
+  margin: 0;
+}
+
+.testimonial__author {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: var(--space-s);
+}
+
+.testimonial__img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.testimonial__text {
+  display: grid;
+}
+
+.testimonial__name {
+  font-weight: 600;
+}
+
+.testimonial__details {
+  color: var(--muted);
+}
+
 /* 6. Projektraster und Filter ---------------------------------------- */
 
 .filter {

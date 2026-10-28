@@ -35,6 +35,7 @@ function block_labels(): array
         'accordion' => 'Akkordeon',
         'facts' => 'Fakten',
         'logos' => 'Logos',
+        'testimonial' => 'Testimonial',
         'hero' => 'Hero',
     ];
 }
@@ -255,6 +256,13 @@ function normalize_block(string $type, array $d): array
                 }
             }
             return ['items' => $items, 'columns' => max(2, min(6, (int) ($d['columns'] ?? 4)))];
+
+        case 'testimonial':
+            // Ein bestimmtes Testimonial oder alle mit «Auf Home zeigen»
+            return [
+                'mode' => pick($d['mode'] ?? '', ['single', 'home'], 'single'),
+                'testimonial_id' => (int) ($d['testimonial_id'] ?? 0),
+            ];
 
         case 'hero':
             return [
@@ -518,6 +526,20 @@ function render_block(array $block): string
             $width = 'wide';
             break;
 
+        case 'testimonial':
+            if (($d['mode'] ?? 'single') === 'home') {
+                $list = testimonials(true);
+            } else {
+                $one = testimonial_get((int) ($d['testimonial_id'] ?? 0));
+                $list = $one ? [$one] : [];
+            }
+            $inner = render_testimonials($list);
+            if ($inner === '') {
+                return '';
+            }
+            $width = 'wide';
+            break;
+
         case 'hero':
             $inner = render_hero($d);
             if ($inner === '') {
@@ -567,6 +589,37 @@ function render_gallery(array $d, string $blockId): string
             . '</a>';
     }
     return $html . '</div>';
+}
+
+/** Testimonials: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */
+function render_testimonials(array $list): string
+{
+    $html = '';
+    foreach ($list as $t) {
+        $quote = tr($t['quote']);
+        if ($quote === '') {
+            continue;
+        }
+        $image = media_get($t['media_id'], 'image');
+        $details = implode(', ', array_filter([tr($t['role']), $t['company']], fn ($v) => $v !== ''));
+        $project = $t['entry_id'] ? entry_get($t['entry_id']) : null;
+        $projectLink = $project && $project['status'] === 'published' && !$project['deleted_at']
+            ? '<a class="testimonial__project" href="' . e(entry_url($project)) . '">' . e(t('to_project')) . ' →</a>'
+            : '';
+
+        $html .= '<figure class="testimonial">'
+            . '<blockquote class="testimonial__quote t-lead"><p>' . nl2br(e($quote)) . '</p></blockquote>'
+            . '<figcaption class="testimonial__author">'
+            . ($image ? img_tag($image, '96px', $t['name'], 'testimonial__img') : '')
+            . '<span class="testimonial__text">'
+            . ($t['name'] !== '' ? '<span class="testimonial__name">' . e($t['name']) . '</span>' : '')
+            . ($details !== '' ? '<span class="testimonial__details">' . e($details) . '</span>' : '')
+            . $projectLink
+            . '</span>'
+            . '</figcaption>'
+            . '</figure>';
+    }
+    return $html !== '' ? '<div class="testimonials">' . $html . '</div>' : '';
 }
 
 /** Hero: Bild oder Video über die ganze Breite, darauf Titel, Text und Button */

@@ -166,6 +166,24 @@ function migrate(PDO $pdo): void
             // Vorlage «Seite: Text» ist danach leer und wird gelöscht
             $pdo->exec("DELETE FROM templates WHERE name = 'Seite: Text' AND blocks = '[]'");
         },
+        // Testimonials: eigene Inhalte (Zitat, Name, Rolle, Firma, Bild, Projekt), im Block «Testimonial» auswählbar
+        5 => function (PDO $pdo): void {
+            $pdo->exec("
+                CREATE TABLE testimonials (
+                    id INTEGER PRIMARY KEY,
+                    quote TEXT NOT NULL DEFAULT '{}',
+                    name TEXT NOT NULL DEFAULT '',
+                    role TEXT NOT NULL DEFAULT '{}',
+                    company TEXT NOT NULL DEFAULT '',
+                    media_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+                    entry_id INTEGER REFERENCES entries(id) ON DELETE SET NULL,
+                    show_on_home INTEGER NOT NULL DEFAULT 0,
+                    position INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+            ");
+        },
     ];
 
     foreach ($steps as $number => $step) {

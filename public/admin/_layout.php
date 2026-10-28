@@ -117,6 +117,7 @@ function admin_sidebar(string $active): void
       <?= $link('footer', 'admin/footer.php', 'Footer') ?>
       <?= $link('brand', 'admin/brand.php', 'Corporate Design Manual') ?>
       <?= $link('media', 'admin/media.php', 'Mediathek') ?>
+      <?= $link('testimonials', 'admin/testimonials.php', 'Testimonials') ?>
       <?= $link('categories', 'admin/categories.php', 'Kategorien') ?>
       <?= $link('templates', 'admin/templates.php', 'Vorlagen') ?>
       <?= $link('settings', 'admin/settings.php', 'Einstellungen') ?>

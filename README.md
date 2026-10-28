@@ -17,6 +17,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
+- **Testimonials** als eigener Inhaltstyp (eigene Tabelle): Zitat, Name, Rolle, Firma, Bild, zugehöriges Projekt, «Auf Home zeigen». Im Baukasten mit dem Block «Testimonial» einsetzen: ein bestimmtes oder alle für Home markierten
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
 - **Footer:** eigene Admin-Seite, aus Blöcken aufgebaut wie eine Seite (Text, Spalten, Bild, Buttons, Links, Copyright, Trennlinie, Abstand); gilt für alle Seiten und Projekte
 - **Header:** eigene Admin-Seite. Im Editor jeder Seite steht der Header oben als gesperrter Block (nur ansehen, bearbeitet wird er unter «Header»). Menüpunkte zu Seiten, Projekten oder externen Links hinzufügen, mit ↑ ↓ sortieren, entfernen; eigener Text pro Punkt möglich. Entwürfe erscheinen nicht. Auf dem Handy automatisch Burger-Menü

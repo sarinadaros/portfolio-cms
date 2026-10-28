@@ -134,7 +134,9 @@ function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', s
     }
     // Das erste Bild im Inhalt ist meist das grösste sichtbare (für Google «LCP»):
     // sofort und bevorzugt laden. Alle weiteren erst beim Hinscrollen.
-    if (empty($GLOBALS['first_image_done']) && $class !== 'logo__img') {
+    // Kleine Bilder (Logo, Logos-Block, Porträt im Testimonial) zählen nicht
+    $small = in_array($class, ['logo__img', 'logos__img', 'testimonial__img'], true);
+    if (empty($GLOBALS['first_image_done']) && !$small) {
         $GLOBALS['first_image_done'] = true;
         $attrs['fetchpriority'] = 'high';
     } elseif ($lazy) {
@@ -324,6 +326,9 @@ function media_usage(int $id): array
             $used[] = ['id' => 0, 'title' => 'Einstellungen', 'type' => 'settings'];
             break;
         }
+    }
+    foreach (q('SELECT name FROM testimonials WHERE media_id = ?', [$id])->fetchAll() as $row) {
+        $used[] = ['id' => 0, 'title' => 'Testimonial: ' . $row['name'], 'type' => 'settings'];
     }
     $fonts = array_column(type_styles(), 'font');
     if ((int) setting('logo_id') === $id || in_array('media:' . $id, $fonts, true)) {

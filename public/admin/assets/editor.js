@@ -621,6 +621,32 @@
       },
       summary: function (d) { return '© ' + (tr(d.name).de || 'Name der Website'); }
     },
+    testimonial: {
+      label: 'Testimonial', desc: 'Stimme einer Kundin oder eines Kunden',
+      create: function () { return { mode: 'single', testimonial_id: 0 }; },
+      form: function (d, rerender) {
+        var list = data.testimonials || [];
+        var parts = [selectField(d, 'mode', 'Anzeigen', [
+          ['single', 'Ein bestimmtes Testimonial'],
+          ['home', 'Alle mit «Auf Home zeigen»']
+        ], rerender)];
+        if (d.mode === 'single') {
+          if (!list.length) {
+            parts.push(el('p', { class: 'hint', text: 'Noch keine Testimonials. Lege sie zuerst links unter «Testimonials» an.' }));
+          } else {
+            if (!d.testimonial_id) d.testimonial_id = list[0].id;
+            parts.push(selectField(d, 'testimonial_id', 'Testimonial', list.map(function (t) { return [t.id, t.name]; }), refreshSummary));
+          }
+        }
+        parts.push(el('p', { class: 'hint', text: 'Testimonials bearbeitest du links unter «Testimonials». Änderungen gelten überall.' }));
+        return parts;
+      },
+      summary: function (d) {
+        if (d.mode === 'home') return 'Alle mit «Auf Home zeigen»';
+        var found = (data.testimonials || []).filter(function (t) { return t.id === Number(d.testimonial_id); })[0];
+        return found ? found.name : '';
+      }
+    },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
       create: function () { return { width: 'wide' }; },
@@ -712,7 +738,7 @@
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
-    'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'
+    'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
@@ -732,6 +758,7 @@
     accordion: 'Body',
     links: 'Body',
     quote: 'H2',
+    testimonial: 'Lead',
     hero: 'H1 / H2',
     image: 'Caption',
     video: 'Caption',

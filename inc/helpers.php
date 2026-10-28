@@ -201,6 +201,7 @@ function t(string $key): string
         'categories' => ['de' => 'Kategorie', 'en' => 'Category'],
         'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
         'play_video' => ['de' => 'Video abspielen', 'en' => 'Play video'],
+        'to_project' => ['de' => 'Zum Projekt', 'en' => 'View project'],
         'skip' => ['de' => 'Zum Inhalt springen', 'en' => 'Skip to content'],
     ];
     return $strings[$key][lang()] ?? $strings[$key]['de'] ?? $key;
