@@ -1151,14 +1151,15 @@ body.no-en .only-en {
   top: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
-  width: min(460px, 92vw);
+  width: min(820px, 92vw);
   background: #fff;
   border: 1px solid var(--a-line);
   border-radius: 10px;
   box-shadow: 0 10px 40px rgb(0 0 0 / 0.14);
   padding: 0.5rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 4 Bausteine pro Zeile, auf kleineren Bildschirmen weniger (siehe unten) */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0.25rem;
 }
 
@@ -1188,6 +1189,12 @@ body.no-en .only-en {
   text-align: center;
   color: var(--a-muted);
   padding: 2rem 1rem 0;
+}
+
+@media (max-width: 1100px) {
+  .block-menu {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 /* Text mit Formatierung */
