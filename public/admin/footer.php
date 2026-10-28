@@ -5,7 +5,13 @@ require_login();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    save_settings(['footer_blocks' => footer_blocks_from_form((string) ($_POST['blocks'] ?? '[]'))]);
+    $blocks = footer_blocks_from_form((string) ($_POST['blocks'] ?? ''));
+    if ($blocks === null) {
+        // Schutz: ohne gültige Block-Liste nichts speichern
+        flash('Nicht gespeichert: Der Editor hat die Blöcke nicht mitgeschickt. Bitte Seite neu laden und nochmals versuchen.', 'error');
+        redirect(url('admin/footer.php'));
+    }
+    save_settings(['footer_blocks' => $blocks]);
     flash('Footer gespeichert.');
     redirect(url('admin/footer.php'));
 }

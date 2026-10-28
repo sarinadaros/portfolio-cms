@@ -116,9 +116,12 @@ function menu_items_from_form(array $rows): array
 }
 
 /** Footer-Blöcke aus dem Formular der Seite «Footer»: nur erlaubte Block-Typen */
-function footer_blocks_from_form(string $json): array
+function footer_blocks_from_form(string $json): ?array
 {
-    $blocks = normalize_blocks(json_decode($json, true));
+    $blocks = blocks_from_form($json);
+    if ($blocks === null) {
+        return null; // Block-Liste fehlt oder ist kaputt
+    }
     return array_values(array_filter($blocks, fn ($b) => in_array($b['type'], footer_block_types(), true)));
 }
 

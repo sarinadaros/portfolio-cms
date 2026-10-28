@@ -40,7 +40,12 @@ $self = $isTemplate ? 'admin/edit.php?template=' . $id : 'admin/edit.php?id=' . 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = (string) ($_POST['action'] ?? 'save');
-    $blocks = normalize_blocks(json_decode((string) ($_POST['blocks'] ?? '[]'), true));
+    $blocks = blocks_from_form($_POST['blocks'] ?? null);
+    if ($blocks === null && $action !== 'delete') {
+        // Schutz: ohne gültige Block-Liste nichts speichern, damit keine Blöcke verloren gehen
+        flash('Nicht gespeichert: Der Editor hat die Blöcke nicht mitgeschickt. Bitte Seite neu laden und nochmals versuchen.', 'error');
+        redirect(url($self));
+    }
     $layout = pick($_POST['layout'] ?? '', ['standard', 'hero', 'minimal'], 'standard');
 
     if ($isTemplate) {

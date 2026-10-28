@@ -58,6 +58,17 @@ function block_label(string $type): string
 
 /* ---------- Prüfen vor dem Speichern ---------- */
 
+/**
+ * Block-Liste aus dem Editor-Formular lesen. Gibt null zurück, wenn sie fehlt oder kaputt ist
+ * (z. B. weil das Editor-Skript nicht geladen hat). Dann darf nicht gespeichert werden,
+ * sonst wären alle Blöcke der Seite weg.
+ */
+function blocks_from_form(mixed $json): ?array
+{
+    $raw = is_string($json) ? json_decode($json, true) : null;
+    return is_array($raw) ? normalize_blocks($raw) : null;
+}
+
 function normalize_blocks(mixed $raw): array
 {
     if (!is_array($raw)) {

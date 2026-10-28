@@ -25,7 +25,7 @@ if ($part === 'header' || $part === 'footer') {
         $GLOBALS['setting_preview']['menu_items'] = menu_items_from_form((array) ($_POST['menu'] ?? []));
         $GLOBALS['setting_preview']['header_sticky'] = !empty($_POST['header_sticky']);
     } else {
-        $GLOBALS['setting_preview']['footer_blocks'] = footer_blocks_from_form((string) ($_POST['blocks'] ?? '[]'));
+        $GLOBALS['setting_preview']['footer_blocks'] = footer_blocks_from_form((string) ($_POST['blocks'] ?? '[]')) ?? [];
     }
     set_lang('de');
     $entry = entry_by_slug('page', 'home', true);
@@ -42,7 +42,7 @@ if (!$entry) {
 // Felder aus dem Formular übernehmen – gleich geprüft wie beim Speichern
 $title = clean_tr($_POST['title'] ?? []);
 $entry['title'] = $title['de'] !== '' ? $title : $entry['title'];
-$entry['blocks'] = normalize_blocks(json_decode((string) ($_POST['blocks'] ?? '[]'), true));
+$entry['blocks'] = blocks_from_form($_POST['blocks'] ?? null) ?? $entry['blocks'];
 $entry['layout'] = pick($_POST['layout'] ?? '', ['standard', 'hero', 'minimal'], 'standard');
 $entry['cover_id'] = (int) ($_POST['cover_id'] ?? 0);
 $entry['show_title'] = !empty($_POST['show_title']) ? 1 : 0;
