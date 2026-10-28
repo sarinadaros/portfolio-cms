@@ -379,7 +379,7 @@ function entry_cover(array $entry): ?array
         return $cover;
     }
     foreach ($entry['blocks'] as $block) {
-        if (!in_array($block['type'] ?? '', ['image', 'image_text', 'gallery', 'hero'], true)) {
+        if (!in_array($block['type'] ?? '', ['image', 'image_text', 'gallery'], true)) {
             continue;
         }
         $d = $block['data'] ?? [];

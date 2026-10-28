@@ -701,38 +701,12 @@
         return parts;
       },
       summary: function (d) { return d.items.length + ' Logos'; }
-    },
-    hero: {
-      label: 'Hero', desc: 'Grosses Bild/Video mit Titel darauf',
-      create: function () {
-        return {
-          media_id: 0, video_id: 0,
-          title: { de: '', en: '' }, text: { de: '', en: '' },
-          button_label: { de: '', en: '' }, button_url: '',
-          height: 'large', align: 'left'
-        };
-      },
-      form: function (d) {
-        return [
-          mediaField(d, 'media_id', 'image', 'Bild'),
-          mediaField(d, 'video_id', 'video', 'Video (optional, läuft stumm in Schleife – das Bild wird dann als Vorschaubild verwendet)', { alt: false }),
-          trField(d, 'title', 'Titel', { multiline: true, rows: 2 }),
-          trField(d, 'text', 'Text (optional)', { multiline: true, rows: 2 }),
-          trField(d, 'button_label', 'Button-Text (optional)', { placeholder: 'z. B. Projekte ansehen' }),
-          urlField(d, 'button_url', 'Button-Adresse'),
-          el('div', { class: 'opts' }, [
-            selectField(d, 'height', 'Höhe', [['auto', 'Wie das Bild'], ['large', 'Gross'], ['screen', 'Ganzer Bildschirm']]),
-            selectField(d, 'align', 'Text', [['left', 'Links'], ['center', 'Zentriert']])
-          ])
-        ];
-      },
-      summary: function (d) { return tr(d.title).de; }
     }
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
-    'hero', 'buttons', 'links', 'accordion', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
+    'buttons', 'links', 'accordion', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
@@ -753,7 +727,6 @@
     links: 'Body',
     quote: 'H2',
     testimonial: 'Lead',
-    hero: 'H1 / H2',
     image: 'Caption',
     video: 'Caption',
     gallery: 'Caption',
@@ -868,13 +841,28 @@
           e.currentTarget.textContent = collapsed[block.id] ? '▸' : '▾';
         } }),
         el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Block löschen', 'aria-label': 'Block löschen', text: '✕', onclick: function () {
-          if (!confirm('Block «' + def.label + '» löschen?')) return;
-          blocks.splice(index, 1);
-          markDirty();
-          render();
+          // Nachfrage direkt im Block statt als Browser-Fenster
+          confirmBar.hidden = false;
+          confirmBar.querySelector('[data-cancel]').focus();
         } })
       ])
     ]);
+
+    // Leiste «Wirklich löschen?» unter der Kopfzeile, erscheint nach Klick auf ✕
+    var confirmBar = el('div', { class: 'block-card__confirm', role: 'alert', hidden: true }, [
+      el('span', { text: 'Block «' + def.label + '» wirklich löschen?' }),
+      el('button', { type: 'button', class: 'btn btn--small btn--danger', text: 'Löschen', onclick: function () {
+        blocks.splice(index, 1);
+        markDirty();
+        render();
+      } }),
+      el('button', { type: 'button', class: 'btn btn--small btn--ghost', text: 'Abbrechen', 'data-cancel': '', onclick: function () {
+        confirmBar.hidden = true;
+      } })
+    ]);
+    confirmBar.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); confirmBar.hidden = true; }
+    });
 
     var rerender = function () {
       body.innerHTML = '';
@@ -883,6 +871,7 @@
     };
     rerender();
     node.appendChild(head);
+    node.appendChild(confirmBar);
     node.appendChild(body);
     return node;
   }

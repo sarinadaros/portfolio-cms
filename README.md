@@ -12,10 +12,10 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
 - **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
 - **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern
-- **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons (1–3), Links (Liste, z. B. Social Media), Copyright (nur Footer, Jahr automatisch), Akkordeon, Logos, Trennlinie, Abstand, Projektliste mit Filter
+- **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (mit optionaler Überschrift H2/H3; fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Buttons (1–3), Links (Liste, z. B. Social Media), Copyright (nur Footer, Jahr automatisch), Akkordeon, Logos, Trennlinie, Abstand, Projektliste mit Filter
 - **Gestaltung pro Block:** Hintergrund (Fläche, Akzent, Dunkel) als Band über die ganze Breite oder als Fläche in Inhaltsbreite, Abstand oben und unten
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
-- **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
+- **Layouts:** Projekte mit Standard (Titel, dann Titelbild), grossem Titelbild oben oder ohne Titelbild; Seiten ohne oder mit grossem Titelbild oben
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
 - **Testimonials** als Block im Baukasten: Zitat, Name, Rolle, Firma, Bild und zugehöriges Projekt direkt im Block; Link «Zum Projekt», sobald das Projekt online ist
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website

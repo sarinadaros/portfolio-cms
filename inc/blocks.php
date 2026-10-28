@@ -35,7 +35,6 @@ function block_labels(): array
         'accordion' => 'Akkordeon',
         'logos' => 'Logos',
         'testimonial' => 'Testimonial',
-        'hero' => 'Hero',
     ];
 }
 
@@ -260,17 +259,6 @@ function normalize_block(string $type, array $d): array
                 'entry_id' => (int) ($d['entry_id'] ?? 0),
             ];
 
-        case 'hero':
-            return [
-                'media_id' => (int) ($d['media_id'] ?? 0),
-                'video_id' => (int) ($d['video_id'] ?? 0),
-                'title' => clean_tr($d['title'] ?? ''),
-                'text' => clean_tr($d['text'] ?? ''),
-                'button_label' => clean_tr($d['button_label'] ?? ''),
-                'button_url' => clean_url($d['button_url'] ?? ''),
-                'height' => pick($d['height'] ?? '', ['auto', 'large', 'screen'], 'large'),
-                'align' => pick($d['align'] ?? '', ['left', 'center'], 'left'),
-            ];
     }
     return [];
 }
@@ -518,14 +506,6 @@ function render_block(array $block): string
             $width = 'normal';
             break;
 
-        case 'hero':
-            $inner = render_hero($d);
-            if ($inner === '') {
-                return '';
-            }
-            $width = 'full';
-            break;
-
         case 'projects':
             $inner = render_project_grid($d);
             $width = 'wide';
@@ -598,44 +578,6 @@ function render_testimonial(array $d): string
         . '</span>'
         . '</figcaption>'
         . '</figure>';
-}
-
-/** Hero: Bild oder Video über die ganze Breite, darauf Titel, Text und Button */
-function render_hero(array $d): string
-{
-    $image = media_get((int) ($d['media_id'] ?? 0), 'image');
-    $video = media_get((int) ($d['video_id'] ?? 0), 'video');
-    $title = tr($d['title'] ?? []);
-    $text = tr($d['text'] ?? []);
-    $button = tr($d['button_label'] ?? []);
-    if (!$image && !$video && $title === '') {
-        return '';
-    }
-
-    $media = '';
-    if ($video) {
-        $poster = $image ? ' poster="' . e(media_src($image, 2400)) . '"' : '';
-        $media = '<video class="hero-block__video" src="' . e($video['url']) . '" autoplay muted loop playsinline' . $poster . '></video>';
-    } elseif ($image) {
-        $media = img_tag($image, '100vw', '', 'hero-block__img', false);
-    }
-
-    $content = '';
-    if ($title !== '') {
-        $tag = heading_tag();
-        $content .= '<' . $tag . ' class="hero-block__title">' . nl2br(e($title)) . '</' . $tag . '>';
-    }
-    if ($text !== '') {
-        $content .= '<p class="hero-block__text">' . nl2br(e($text)) . '</p>';
-    }
-    if ($button !== '' && ($d['button_url'] ?? '') !== '') {
-        $content .= '<a class="button button--primary hero-block__button" href="' . e($d['button_url']) . '">' . e($button) . '</a>';
-    }
-
-    return '<div class="hero-block hero-block--' . e($d['height'] ?? 'large') . ' align-' . e($d['align'] ?? 'left') . '">'
-        . ($media !== '' ? '<div class="hero-block__media">' . $media . '</div>' : '')
-        . ($content !== '' ? '<div class="hero-block__content">' . $content . '</div>' : '')
-        . '</div>';
 }
 
 /** YouTube-/Vimeo-Adresse in eine Einbettung umwandeln (YouTube ohne Cookies, Vimeo mit «Do not track») */

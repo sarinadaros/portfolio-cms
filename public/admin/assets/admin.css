@@ -2311,3 +2311,25 @@ dialog::backdrop {
 .style-pop__panel .field {
   margin: 0;
 }
+
+/* Nachfrage «Wirklich löschen?» direkt im Block */
+.block-card__confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--a-danger-soft);
+  color: var(--a-danger);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.block-card__confirm span {
+  margin-right: auto;
+}
+
+.block-card__confirm[hidden] {
+  display: none;
+}
