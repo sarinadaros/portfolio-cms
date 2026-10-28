@@ -1,7 +1,11 @@
 {
-  "files.exclude": { "uploads/sizes": true },
-  "search.exclude": { "uploads": true, "data": true, "assets/js/vendor": true },
+  "files.exclude": { "public/uploads/sizes": true },
+  "search.exclude": { "public/uploads": true, "data": true, "public/assets/js/vendor": true },
   "editor.tabSize": 4,
   "[css]": { "editor.tabSize": 2 },
-  "[javascript]": { "editor.tabSize": 2 }
+  "[javascript]": { "editor.tabSize": 2 },
+  "git.enableSmartCommit": true,
+  "git.suggestSmartCommit": false,
+  "git.postCommitCommand": "sync",
+  "git.confirmSync": false
 }

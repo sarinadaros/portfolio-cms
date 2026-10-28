@@ -7,7 +7,7 @@
  *   /kuerzel          Seite
  *   /en/...           dasselbe auf Englisch (wenn eingeschaltet)
  */
-require __DIR__ . '/inc/bootstrap.php';
+require dirname(__DIR__) . '/inc/bootstrap.php';
 
 $path = (string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 $path = rawurldecode($path);

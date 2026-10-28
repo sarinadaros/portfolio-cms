@@ -291,7 +291,7 @@ admin_head('Einstellungen', 'settings');
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="backup">
     <button class="btn" type="submit">Datenbank herunterladen</button>
-    <span class="hint" style="margin:0">Enthält alle Texte und Einstellungen. Bilder und Videos liegen im Ordner <code>uploads/</code> – diesen separat sichern.</span>
+    <span class="hint" style="margin:0">Enthält alle Texte und Einstellungen. Bilder und Videos liegen im Ordner <code>public/uploads/</code> – diesen separat sichern.</span>
   </form>
 </section>
 </div>

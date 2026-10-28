@@ -141,7 +141,7 @@ function media_store_upload(array $file, ?int $folderId = null): array
         throw new RuntimeException('Der Inhalt der Datei passt nicht zur Endung .' . $ext . ' (' . $mime . ').');
     }
 
-    $dir = ROOT . '/uploads';
+    $dir = PUBLIC_ROOT . '/uploads';
     if (!is_dir($dir . '/sizes')) {
         mkdir($dir . '/sizes', 0775, true);
     }
@@ -234,7 +234,7 @@ function make_variants(string $path, string $mime, int $width): array
             imagesavealpha($dst, true);
         }
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $w, $nh, $width, $h);
-        $out = ROOT . '/uploads/' . variant_name(basename($path), $w);
+        $out = PUBLIC_ROOT . '/uploads/' . variant_name(basename($path), $w);
         $ok = match ($mime) {
             'image/jpeg' => imagejpeg($dst, $out, 82),
             'image/png' => imagepng($dst, $out, 7),
@@ -255,9 +255,9 @@ function media_delete(int $id): void
     if (!$m) {
         return;
     }
-    @unlink(ROOT . '/uploads/' . $m['filename']);
+    @unlink(PUBLIC_ROOT . '/uploads/' . $m['filename']);
     foreach ($m['variants'] as $w) {
-        @unlink(ROOT . '/uploads/' . variant_name($m['filename'], (int) $w));
+        @unlink(PUBLIC_ROOT . '/uploads/' . variant_name($m['filename'], (int) $w));
     }
     q('DELETE FROM media WHERE id = ?', [$id]);
 }

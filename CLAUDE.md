@@ -26,18 +26,24 @@ Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf e
 - **Kein Framework, keine Build-Tools, kein npm** im Projekt. Reines PHP, HTML, CSS und Vanilla JavaScript.
 - **Datenbank:** SQLite in `data/cms.sqlite`, Zugriff über `db()` und `q()` in `inc/db.php`.
 - **Datenbank-Änderungen nur über Migrationen** in `inc/db.php`: neuen Schritt unten anhängen (nächste Nummer), bestehende Schritte nie ändern. Bestehende Inhalte müssen erhalten bleiben.
-- **Externe Bibliotheken** nur lokal einbinden (wie Lenis in `assets/js/vendor/`), keine CDNs (Datenschutz).
+- **Externe Bibliotheken** nur lokal einbinden (wie Lenis in `public/assets/js/vendor/`), keine CDNs (Datenschutz).
 - Besucher bekommen **keine Cookies**.
 
 ## Aufbau
 
-- `index.php` – Eingang für alle öffentlichen Seiten (Adressen auswerten)
+Nur `public/` ist per URL erreichbar (Webroot). Code, Datenbank und Config liegen ausserhalb.
+Pfade im Code: `ROOT` = Projektordner, `PUBLIC_ROOT` = `public/`.
+
+- `public/index.php` – Eingang für alle öffentlichen Seiten (Adressen auswerten)
+- `public/assets/css/site.css`, `public/assets/js/site.js` – Design und Skript der Website
+- `public/admin/` – Admin-Bereich; `public/admin/assets/` – Admin-CSS und -JavaScript
+- `public/uploads/` – hochgeladene Dateien
+- `public/.htaccess` – für den echten Server; `.htaccess` im Projektordner sperrt alles (Sicherheitsnetz)
 - `inc/` – Logik (Datenbank, Login, Blöcke, Medien, Einstellungen, Hilfsfunktionen)
 - `inc/views/` – Vorlagen der Website (Layout, Seite, Projekt, 404)
 - `inc/views/design.php` – Design-Einstellungen aus dem Admin als CSS-Variablen
-- `assets/css/site.css`, `assets/js/site.js` – Design und Skript der Website
-- `admin/` – Admin-Bereich; `admin/assets/` – Admin-CSS und -JavaScript
-- `router.php` – nur für den lokalen Server; `.htaccess` – für den echten Server
+- `data/` – Datenbank; `config.php` – Technik-Einstellungen
+- `router.php` – nur für den lokalen Server
 
 Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gespeichert. Ausgabe mit `tr()`, feste Texte mit `t()`.
 
@@ -45,9 +51,9 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 1. `inc/blocks.php` → `block_types()` und `block_label()`
 2. `inc/blocks.php` → `normalize_block()` (Felder prüfen)
 3. `inc/blocks.php` → `render_block()` (HTML ausgeben)
-4. `admin/assets/editor.js` → in `defs` und `order` eintragen
+4. `public/admin/assets/editor.js` → in `defs` und `order` eintragen
 
-**Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `admin/settings.php`, speichern im POST-Teil von `admin/settings.php`.
+**Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 
 ## Sicherheit (immer einhalten)
 
@@ -59,7 +65,7 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 
 ## Nicht anfassen
 
-- `data/` (meine Datenbank) und `uploads/` (meine Bilder/Videos): nichts löschen, nichts verändern.
+- `data/` (meine Datenbank) und `public/uploads/` (meine Bilder/Videos): nichts löschen, nichts verändern.
 - `config.local.php` (persönliche Einstellungen, nicht auf GitHub).
 - Keine Passwörter, Schlüssel oder persönlichen Daten in den Code schreiben.
 

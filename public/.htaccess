@@ -1,5 +1,7 @@
 # Apache (z. B. Infomaniak): schöne Adressen und Schutz
+# Die Domain muss auf den Ordner public/ zeigen.
 
+Require all granted
 Options -Indexes
 DirectoryIndex index.php
 
@@ -11,9 +13,7 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
-  # Interne Ordner und Dateien sperren
-  RewriteRule ^(data|inc)(/|$) - [F,L]
-  RewriteRule ^(config(\.local)?\.php|config\.local\.example\.php|router\.php|\.user\.ini)$ - [F,L]
+  # Interne Dateien sperren (Code, Datenbank und Config liegen ausserhalb von public/)
   RewriteRule \.(md|sqlite|sqlite3|db|sql|log|bak|ini|json|lock|sh)$ - [NC,F,L]
   RewriteRule (^|/)\. - [F,L]
   RewriteRule ^admin/_ - [F,L]

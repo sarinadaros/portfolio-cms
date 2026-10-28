@@ -26,7 +26,7 @@ function base(): string
         return $base = rtrim((string) $configured, '/');
     }
     $doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
-    $root = realpath(ROOT) ?: ROOT;
+    $root = realpath(PUBLIC_ROOT) ?: PUBLIC_ROOT;
     $base = '';
     if ($doc !== '' && str_starts_with($root, $doc)) {
         $base = str_replace('\\', '/', substr($root, strlen($doc)));
@@ -42,7 +42,7 @@ function url(string $path = ''): string
 /** Datei aus /assets mit Versionsnummer (damit der Browser Änderungen sofort lädt) */
 function asset(string $path): string
 {
-    $file = ROOT . '/' . ltrim($path, '/');
+    $file = PUBLIC_ROOT . '/' . ltrim($path, '/');
     $v = is_file($file) ? filemtime($file) : 0;
     return url($path) . '?v=' . $v;
 }

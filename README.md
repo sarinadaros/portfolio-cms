@@ -39,18 +39,24 @@ Datenbank-Änderungen laufen über Migrationen (`PRAGMA user_version` in `inc/db
 
 ## Ordnerstruktur
 
+Nur der Ordner `public/` ist im Internet erreichbar. Code, Datenbank und Config liegen daneben,
+damit man sie nicht per Adresse aufrufen kann.
+
 ```
-index.php              Eingang für alle öffentlichen Seiten (Adressen auswerten)
-router.php             nur lokal: ersetzt .htaccess beim PHP-Testserver
-config.php             technische Grundeinstellungen
-inc/                   Logik: Datenbank, Login, Blöcke, Medien, Einstellungen
-inc/views/             Vorlagen der Website (Layout, Seite, Projekt, 404)
-assets/css/site.css    Design der Website (nutzt Variablen aus den Einstellungen)
-assets/js/site.js      Menü, Filter, Lightbox, Scrollen
-admin/                 Admin-Bereich (Übersicht, Editor, Mediathek, Kategorien, Vorlagen, Einstellungen)
-data/                  Datenbank (nicht öffentlich, nicht auf GitHub)
-uploads/               hochgeladene Dateien (nicht auf GitHub)
-.vscode/               Startbefehl für VS Code
+public/                      ÖFFENTLICH (die Domain zeigt auf diesen Ordner)
+  index.php                  Eingang für alle öffentlichen Seiten (Adressen auswerten)
+  assets/css/site.css        Design der Website (nutzt Variablen aus den Einstellungen)
+  assets/js/site.js          Menü, Filter, Lightbox, Scrollen
+  admin/                     Admin-Bereich (Übersicht, Editor, Mediathek, Kategorien, Vorlagen, Einstellungen)
+  uploads/                   hochgeladene Dateien (nicht auf GitHub)
+  .htaccess                  schöne Adressen, HTTPS, Sperren
+inc/                         Logik: Datenbank, Login, Blöcke, Medien, Einstellungen
+inc/views/                   Vorlagen der Website (Layout, Seite, Projekt, 404)
+data/                        Datenbank (nicht auf GitHub)
+config.php                   technische Grundeinstellungen
+router.php                   nur lokal: ersetzt .htaccess beim PHP-Testserver
+.htaccess                    Sicherheitsnetz: sperrt alles ausserhalb von public/
+.vscode/                     Startbefehl für VS Code
 ```
 
 ## Lokal testen mit VS Code
@@ -78,14 +84,14 @@ Stoppen: im Terminal-Fenster `Ctrl+C`.
 Ohne VS Code-Task geht es auch direkt im Terminal (im Ordner `portfolio-cms`):
 
 ```bash
-php -d upload_max_filesize=256M -d post_max_size=260M -S localhost:8000 router.php
+php -d upload_max_filesize=256M -d post_max_size=260M -S localhost:8000 -t public router.php
 ```
 
 Tipp: `config.local.example.php` kopieren, Kopie `config.local.php` nennen. Dann siehst du lokal PHP-Fehler direkt im Browser.
 
 ### Neu beginnen
 
-Server stoppen, `data/cms.sqlite` sowie die Dateien in `uploads/` löschen, Server wieder starten.
+Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` löschen, Server wieder starten.
 
 ## Erste Schritte im Admin
 
@@ -101,17 +107,20 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `uploads/` löschen, Serv
 Erst, wenn alles bereit ist:
 
 1. Im Infomaniak-Manager eine **Subdomain** anlegen, z. B. `neu.sarinadaros.ch`, und **SSL** (Let's Encrypt) aktivieren. PHP-Version 8.1 oder höher wählen.
-2. Alle Dateien per **SFTP** (z. B. Cyberduck/FileZilla) in den Ordner der Subdomain hochladen.
-   Inhalte von lokal mitnehmen: `data/cms.sqlite` und den Ordner `uploads/` ebenfalls hochladen.
-   Bei späteren Updates `data/` und `uploads/` **nicht** überschreiben.
-3. Die Ordner `data/` und `uploads/` brauchen Schreibrechte (meist schon so).
+2. Den ganzen Projektordner per **SFTP** (z. B. Cyberduck/FileZilla) hochladen, z. B. nach `/sites/neu.sarinadaros.ch/`.
+   Im Infomaniak-Manager den **Zielordner** der Subdomain auf den Unterordner `public` setzen
+   (also `/sites/neu.sarinadaros.ch/public`). So sind `inc/`, `data/` und `config.php` nicht per Adresse erreichbar.
+   Inhalte von lokal mitnehmen: `data/cms.sqlite` und den Ordner `public/uploads/` ebenfalls hochladen.
+   Bei späteren Updates `data/` und `public/uploads/` **nicht** überschreiben.
+   Nicht hochladen: `.git/`, `.vscode/`, `config.local.php` (auf dem Server bei Bedarf eine eigene anlegen).
+3. Die Ordner `data/` und `public/uploads/` brauchen Schreibrechte (meist schon so).
 4. Im Admin unter **Einstellungen → Adresse der Website** `https://neu.sarinadaros.ch` eintragen.
 5. «Immer HTTPS» ist in `.htaccess` schon eingeschaltet – deshalb muss SSL (Schritt 1) aktiv sein.
 6. Testen: Login, Hochladen, Seiten, Handy.
 
 ### Wechsel auf sarinadaros.ch
 
-1. Im Infomaniak-Manager die Hauptdomain auf den Ordner der neuen Website zeigen lassen (oder die Dateien in den Ordner der Hauptdomain kopieren). Vorher die alte WordPress-Seite sichern.
+1. Im Infomaniak-Manager die Hauptdomain auf den Ordner `public` der neuen Website zeigen lassen. Vorher die alte WordPress-Seite sichern.
 2. **Einstellungen → Adresse der Website** auf `https://sarinadaros.ch` ändern.
 3. **Einstellungen → Suchmaschinen:** «vor Google verstecken» ausschalten.
 4. Optional: alte WordPress-Adressen per Weiterleitung in `.htaccess` auf die neuen Projekte umleiten.
@@ -122,7 +131,7 @@ Erst, wenn alles bereit ist:
 - Jedes Formular und jede Admin-Anfrage mit CSRF-Token
 - Alle Ausgaben mit `htmlspecialchars()`; formatierter Text wird beim Speichern auf erlaubte Tags reduziert
 - Uploads: Endung **und** Dateiinhalt werden geprüft, zufällige Dateinamen, in `uploads/` wird kein PHP ausgeführt
-- `data/` und `inc/` sind von aussen gesperrt, ebenso interne Dateien (`.md`, `.sqlite`, `.git` usw.)
+- Nur `public/` ist öffentlich; Code, Datenbank und Config liegen ausserhalb. Zusätzlich sind interne Dateien (`.md`, `.sqlite`, `.git` usw.) gesperrt
 - Immer HTTPS (Weiterleitung und HSTS), Sicherheits-Header gegen Einbetten und Zugriff auf Kamera/Mikrofon
 - Content-Security-Policy: Skripte nur von der eigenen Website, Videos nur von YouTube/Vimeo
 - Admin: Abmeldung nach 4 Stunden ohne Aktivität, Login-Sperre nach 5 Fehlversuchen, Einrichtung auf dem Server gesperrt

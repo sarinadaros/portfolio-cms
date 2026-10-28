@@ -1,7 +1,7 @@
 <?php
 /** Wird von jeder Admin-Seite zuerst geladen */
 const ADMIN = true;
-require dirname(__DIR__) . '/inc/bootstrap.php';
+require dirname(__DIR__, 2) . '/inc/bootstrap.php';
 require __DIR__ . '/_layout.php';
 
 header('X-Frame-Options: SAMEORIGIN');

@@ -1,0 +1,3 @@
+# Sicherheitsnetz: Die Domain soll auf den Ordner public/ zeigen, nicht hierher.
+# Falls doch, ist hier alles gesperrt (Code, Datenbank, Config). public/.htaccess gibt nur public/ frei.
+Require all denied

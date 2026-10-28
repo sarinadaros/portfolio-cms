@@ -5,12 +5,12 @@ config.local.php
 data/*
 !data/.gitkeep
 !data/.htaccess
-uploads/*
-!uploads/.gitkeep
-!uploads/.htaccess
-!uploads/sizes/
-uploads/sizes/*
-!uploads/sizes/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+!public/uploads/.htaccess
+!public/uploads/sizes/
+public/uploads/sizes/*
+!public/uploads/sizes/.gitkeep
 
 .DS_Store
 Thumbs.db

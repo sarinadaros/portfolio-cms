@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
 
-define('ROOT', dirname(__DIR__));
+define('ROOT', dirname(__DIR__));          // Projektordner (Code, Datenbank, Config)
+define('PUBLIC_ROOT', ROOT . '/public');    // öffentlicher Ordner (per URL erreichbar)
 $GLOBALS['config'] = require ROOT . '/config.php';
 
 error_reporting(E_ALL);

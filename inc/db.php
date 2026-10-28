@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 /**
  * Datenbank: eine einzige Datei (data/cms.sqlite).
- * Backup = diese Datei + der Ordner uploads/ kopieren.
+ * Backup = diese Datei + der Ordner public/uploads/ kopieren.
  */
 function db(): PDO
 {
