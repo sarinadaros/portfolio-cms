@@ -9,11 +9,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
 
     $int = fn (string $k, int $min, int $max) => max($min, min($max, (int) ($_POST[$k] ?? $defaults[$k])));
-    // Grösse aus Zahl + Einheit zusammensetzen, z. B. [num => 64, unit => px] → «64px»
-    $size = fn (mixed $in, string $default) => css_size(
-        trim((string) (((array) $in)['num'] ?? '')) . ((((array) $in)['unit'] ?? '') === 'rem' ? 'rem' : 'px'),
-        $default
-    );
+    // Grösse in pt, z. B. 48 → «48pt»
+    $size = fn (mixed $in, string $default) => css_size(trim((string) $in) . 'pt', $default);
 
     $values = [];
     foreach (brand_colors() as $k => $label) {
@@ -73,21 +70,15 @@ foreach (brand_colors() as $k => $label) {
     $colorNames[substr($k, 6)] = $label;
 }
 
-/** Eingabe für eine Grösse: Zahl + px/rem, daneben die Umrechnung in pt */
+/** Eingabe für eine Grösse in pt, daneben grau die Umrechnung in px */
 $sizeField = function (string $name, string $value, string $label) {
-    preg_match('/^([\d.]+)(px|rem)$/', $value, $m);
-    $num = $m[1] ?? '';
-    $unit = $m[2] ?? 'px';
     ob_start(); ?>
     <div class="field">
       <span class="field__label"><?= e($label) ?></span>
       <span class="size-field" data-size-field>
-        <input type="number" name="<?= e($name) ?>[num]" value="<?= e($num) ?>" min="0" max="2000" step="any" required aria-label="<?= e($label) ?>">
-        <select name="<?= e($name) ?>[unit]" aria-label="Einheit">
-          <option value="px" <?= $unit === 'px' ? 'selected' : '' ?>>px</option>
-          <option value="rem" <?= $unit === 'rem' ? 'selected' : '' ?>>rem</option>
-        </select>
-        <output class="size-field__pt" data-pt></output>
+        <input type="number" name="<?= e($name) ?>" value="<?= e((string) size_in_pt($value)) ?>" min="0" max="1500" step="any" required aria-label="<?= e($label) ?> in pt">
+        <span class="size-field__unit">pt</span>
+        <output class="size-field__px" data-px></output>
       </span>
     </div>
     <?php return ob_get_clean();
@@ -188,7 +179,7 @@ admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
   <section class="panel">
     <div class="panel__head">
       <h2>Textstile</h2>
-      <p class="hint">Wie Text Styles in Figma. 1 rem = 16 px. Die Angabe in pt dient nur zur Orientierung (1 px = 0.75 pt). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
+      <p class="hint">Wie Text Styles in Figma. Grössen in pt (1 pt = 1.333 px, der px-Wert steht grau daneben). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
     </div>
     <div data-styles>
       <?php foreach ($styles as $key => $st) echo $styleFieldset($key, $st, $key); ?>

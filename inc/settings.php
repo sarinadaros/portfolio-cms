@@ -34,13 +34,16 @@ function setting_defaults(): array
         'type_styles' => type_style_defaults(),
 
         // Brand Guidelines: Abstände und Breiten
-        'space_s' => '24px',
-        'space_m' => '48px',
-        'space_l' => '80px',
+        'space_s' => '18pt',
+        'space_m' => '36pt',
+        'space_l' => '60pt',
         'content_width' => 1360,
         'text_width' => 680,
         'radius' => 0,
         'mobile_breakpoint' => 768,
+
+        // Header & Menü: null = noch nie gespeichert (dann gelten die alten Häkchen «Im Hauptmenü»)
+        'menu_items' => null,
 
         // Darstellung
         'grid_columns' => 2,
@@ -150,7 +153,7 @@ function brand_colors(): array
  * Die sechs Grundstile (wie Text Styles in Figma). Sie gelten für h1, h2, h3, Fliesstext usw.
  * und können nicht gelöscht werden. Eigene Stile kommen in den Brand Guidelines dazu.
  *
- * size/size_m = Grösse Desktop/Mobile (px oder rem), line_height und letter_spacing in % (wie in Figma),
+ * size/size_m = Grösse Desktop/Mobile in pt, line_height und letter_spacing in % (wie in Figma),
  * color = Name einer Farbe aus brand_colors() ohne «color_», z. B. 'text'.
  */
 function type_style_defaults(): array
@@ -160,12 +163,12 @@ function type_style_defaults(): array
         'line_height' => $lh, 'letter_spacing' => $ls, 'color' => $color,
     ];
     return [
-        'h1' => $style('H1', '64px', '40px', 600, 110, -1),
-        'h2' => $style('H2', '40px', '30px', 600, 115, -1),
-        'h3' => $style('H3', '28px', '22px', 600, 125, 0),
-        'lead' => $style('Lead', '22px', '19px', 400, 145, 0),
-        'body' => $style('Body', '18px', '17px', 400, 155, 0),
-        'caption' => $style('Caption', '14px', '13px', 400, 140, 0, 'muted'),
+        'h1' => $style('H1', '48pt', '30pt', 600, 110, -1),
+        'h2' => $style('H2', '30pt', '22.5pt', 600, 115, -1),
+        'h3' => $style('H3', '21pt', '16.5pt', 600, 125, 0),
+        'lead' => $style('Lead', '16.5pt', '14.25pt', 400, 145, 0),
+        'body' => $style('Body', '13.5pt', '12.75pt', 400, 155, 0),
+        'caption' => $style('Caption', '10.5pt', '9.75pt', 400, 140, 0, 'muted'),
     ];
 }
 
@@ -182,11 +185,24 @@ function type_style_hints(): array
     ];
 }
 
-/** Grösse prüfen: Zahl mit px oder rem, z. B. «64px» oder «1.5rem» */
+/**
+ * Grösse prüfen: Zahl mit Einheit, z. B. «48pt». Eingegeben wird in pt;
+ * px und rem sind erlaubt, damit ältere gespeicherte Werte weiter gelten.
+ */
 function css_size(mixed $value, string $default): string
 {
     $value = str_replace(',', '.', trim((string) $value));
-    return preg_match('/^\d{1,4}(\.\d{1,3})?(px|rem)$/', $value) ? $value : $default;
+    return preg_match('/^\d{1,4}(\.\d{1,3})?(pt|px|rem)$/', $value) ? $value : $default;
+}
+
+/** Grösse in pt umrechnen (1 px = 0.75 pt, 1 rem = 16 px = 12 pt), z. B. «64px» → 48 */
+function size_in_pt(string $value): float
+{
+    if (!preg_match('/^([\d.]+)(pt|px|rem)$/', $value, $m)) {
+        return 0;
+    }
+    $factor = ['pt' => 1, 'px' => 0.75, 'rem' => 12][$m[2]];
+    return round((float) $m[1] * $factor, 2);
 }
 
 /** Einen Textstil prüfen; fehlende oder falsche Werte durch den Standard ersetzen */

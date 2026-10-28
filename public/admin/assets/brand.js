@@ -1,6 +1,6 @@
 /*
  * Brand Guidelines:
- *  - Umrechnung der Grössen in pt (1 rem = 16 px, 1 px = 0.75 pt)
+ *  - Umrechnung der Grössen von pt in px (1 pt = 1.333 px)
  *  - Live-Vorschau jedes Textstils
  *  - eigene Stile hinzufügen und löschen
  *  - Speichern: Punkt am Button bei ungespeicherten Änderungen, Cmd+S, Warnung beim Verlassen
@@ -15,16 +15,15 @@
   var addButton = form.querySelector('[data-style-add]');
   var MAX_CUSTOM = 20;
 
-  /* Grösse eines Feldes in px, z. B. 2 rem → 32 */
+  /* Grösse eines Feldes in px, z. B. 48 pt → 64 px */
   function sizePx(wrap) {
-    var num = Number(wrap.querySelector('input').value);
-    return num * (wrap.querySelector('select').value === 'rem' ? 16 : 1);
+    return Number(wrap.querySelector('input').value) * 4 / 3;
   }
 
-  /* pt-Angabe neben jedem Grössenfeld */
-  function updatePt(wrap) {
+  /* px-Angabe neben jedem Grössenfeld */
+  function updatePx(wrap) {
     var empty = wrap.querySelector('input').value === '';
-    wrap.querySelector('[data-pt]').textContent = empty ? '' : '= ' + Math.round(sizePx(wrap) * 0.75 * 10) / 10 + ' pt';
+    wrap.querySelector('[data-px]').textContent = empty ? '' : '= ' + Math.round(sizePx(wrap) * 10) / 10 + ' px';
   }
 
   /* Aktueller Wert einer Farbe aus dem Farb-Bereich oben, z. B. 'text' → '#1c1c1c' */
@@ -50,7 +49,7 @@
   }
 
   function updateAll() {
-    form.querySelectorAll('[data-size-field]').forEach(updatePt);
+    form.querySelectorAll('[data-size-field]').forEach(updatePx);
     form.querySelectorAll('[data-style]').forEach(updatePreview);
     var customCount = list.querySelectorAll('[data-style-name]').length;
     addButton.hidden = customCount >= MAX_CUSTOM;

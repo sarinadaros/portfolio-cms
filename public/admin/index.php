@@ -7,14 +7,15 @@ $pages = entries('page', false);
 $projects = entries('project', false);
 $map = entry_category_map();
 $cats = categories_all();
+$inMenu = array_column(menu_items(), 'entry_id');
 
-$row = function (array $e) use ($map, $cats): string {
+$row = function (array $e) use ($map, $cats, $inMenu): string {
     $title = tr($e['title'], 'de') ?: '(ohne Titel)';
     $catNames = implode(', ', array_map(fn ($id) => tr($cats[$id]['name'] ?? [], 'de'), $map[$e['id']] ?? []));
     $flags = [];
     if ($e['type'] === 'page') {
         if ($e['slug'] === 'home') $flags[] = 'Startseite';
-        if ($e['in_menu']) $flags[] = 'Menü';
+        if (in_array($e['id'], $inMenu, true)) $flags[] = 'Menü';
         if ($e['in_footer']) $flags[] = 'Footer';
     } elseif ($catNames !== '') {
         $flags[] = $catNames;
@@ -48,7 +49,7 @@ admin_head('Übersicht', 'overview');
   <section class="panel">
     <div class="panel__head">
       <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
-      <p class="hint">Ziehen ändert die Reihenfolge im Menü.</p>
+      <p class="hint">Ziehen ändert die Reihenfolge, z. B. im Footer. Das Menü stellst du unter «Header &amp; Menü» zusammen.</p>
     </div>
     <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
   </section>

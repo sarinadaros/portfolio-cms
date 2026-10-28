@@ -65,10 +65,79 @@ function entry_title(array $entry): string
     return $title !== '' ? $title : '(ohne Titel)';
 }
 
-/** Veröffentlichte Seiten mit Häkchen «Im Menü» (ohne Startseite) */
-function menu_pages(): array
+/* ---------- Header & Menü ---------- */
+
+/**
+ * Menüpunkt prüfen. Ziel ist ein Eintrag (Seite/Projekt) oder ein externer Link:
+ * ['target' => 'entry', 'entry_id' => 5, 'label' => {de, en}, 'url' => '', 'new_tab' => false]
+ */
+function normalize_menu_item(array $in): ?array
 {
-    return array_values(array_filter(entries('page'), fn ($p) => $p['in_menu'] && $p['slug'] !== 'home'));
+    $item = [
+        'target' => ($in['target'] ?? '') === 'url' ? 'url' : 'entry',
+        'entry_id' => (int) ($in['entry_id'] ?? 0),
+        'url' => clean_url($in['url'] ?? ''),
+        'label' => clean_tr($in['label'] ?? ''),
+        'new_tab' => !empty($in['new_tab']),
+    ];
+    if ($item['target'] === 'url') {
+        $item['entry_id'] = 0;
+        return $item['url'] !== '' ? $item : null;
+    }
+    $item['url'] = '';
+    $item['new_tab'] = false;
+    return entry_get($item['entry_id']) ? $item : null;
+}
+
+/** Alle Menüpunkte (für den Admin), in der gespeicherten Reihenfolge */
+function menu_items(): array
+{
+    $saved = setting('menu_items');
+    if (!is_array($saved)) {
+        // Noch nie gespeichert: Seiten mit dem früheren Häkchen «Im Hauptmenü» übernehmen
+        $saved = [];
+        foreach (entries('page', false) as $page) {
+            if ($page['in_menu'] && $page['slug'] !== 'home') {
+                $saved[] = ['target' => 'entry', 'entry_id' => $page['id']];
+            }
+        }
+    }
+    $items = [];
+    foreach (array_slice($saved, 0, 20) as $in) {
+        $item = normalize_menu_item((array) $in);
+        if ($item) {
+            $items[] = $item;
+        }
+    }
+    return $items;
+}
+
+/**
+ * Menü für die Website: [href, label, entry_id, slug, new_tab].
+ * Entwürfe und Gelöschtes fallen weg, damit es keine kaputten Links gibt.
+ */
+function menu_links(): array
+{
+    $links = [];
+    foreach (menu_items() as $item) {
+        $label = tr($item['label']);
+        if ($item['target'] === 'url') {
+            $links[] = [
+                'href' => $item['url'], 'label' => $label !== '' ? $label : $item['url'],
+                'entry_id' => 0, 'slug' => '', 'new_tab' => $item['new_tab'],
+            ];
+            continue;
+        }
+        $entry = entry_get($item['entry_id']);
+        if (!$entry || $entry['status'] !== 'published' || $entry['deleted_at']) {
+            continue;
+        }
+        $links[] = [
+            'href' => entry_url($entry), 'label' => $label !== '' ? $label : entry_title($entry),
+            'entry_id' => $entry['id'], 'slug' => $entry['type'] === 'page' ? $entry['slug'] : '', 'new_tab' => false,
+        ];
+    }
+    return $links;
 }
 
 /** Veröffentlichte Seiten mit Häkchen «Im Footer» */

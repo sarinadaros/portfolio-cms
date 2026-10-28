@@ -113,10 +113,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
 
     q('UPDATE entries SET slug = ?, title = ?, seo = ?, meta = ?, blocks = ?, layout = ?, cover_id = ?, status = ?,
-        show_title = ?, in_menu = ?, in_footer = ?, updated_at = ?, published_at = ? WHERE id = ?', [
+        show_title = ?, in_footer = ?, updated_at = ?, published_at = ? WHERE id = ?', [
         $slug, to_json($title), to_json($seo), to_json($meta), to_json($blocks), $layout,
         ((int) ($_POST['cover_id'] ?? 0)) ?: null, $status,
-        !empty($_POST['show_title']) ? 1 : 0, !empty($_POST['in_menu']) && !$isHome ? 1 : 0, !empty($_POST['in_footer']) ? 1 : 0,
+        !empty($_POST['show_title']) ? 1 : 0, !empty($_POST['in_footer']) ? 1 : 0,
         now(), $publishedAt, $id,
     ]);
 
@@ -269,11 +269,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
     <?php if (!$isTemplate && $type === 'page'): ?>
       <section class="side-box">
         <h2>Navigation</h2>
-        <?php if (!$isHome): ?>
-          <label class="check"><input type="checkbox" name="in_menu" value="1" <?= $entry['in_menu'] ? 'checked' : '' ?>> Im Hauptmenü</label>
-        <?php else: ?>
-          <p class="hint">Die Startseite erreichst du über das Logo.</p>
-        <?php endif; ?>
+        <p class="hint">Das Hauptmenü stellst du unter <a href="<?= e(url('admin/menu.php')) ?>">Header &amp; Menü</a> zusammen.</p>
         <label class="check"><input type="checkbox" name="in_footer" value="1" <?= $entry['in_footer'] ? 'checked' : '' ?>> Im Footer (z. B. Impressum)</label>
       </section>
     <?php endif; ?>

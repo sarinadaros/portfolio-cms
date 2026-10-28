@@ -67,9 +67,14 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 
     <nav class="site-nav" id="site-nav" data-nav>
       <ul>
-        <?php foreach (menu_pages() as $p): ?>
-          <?php $active = $entry && ($entry['id'] === $p['id'] || ($entry['type'] === 'project' && $p['slug'] === 'projekte')); ?>
-          <li><a href="<?= e(entry_url($p)) ?>"<?= $active ? ' aria-current="page"' : '' ?>><?= e(entry_title($p)) ?></a></li>
+        <?php foreach (menu_links() as $link): ?>
+          <?php
+          // Aktiv: die aktuelle Seite – bei Projekten auch der Menüpunkt «Projekte»
+          $active = $entry && ($entry['id'] === $link['entry_id'] || ($entry['type'] === 'project' && $link['slug'] === 'projekte'));
+          $attrs = $active ? ' aria-current="page"' : '';
+          $attrs .= $link['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '';
+          ?>
+          <li><a href="<?= e($link['href']) ?>"<?= $attrs ?>><?= e($link['label']) ?></a></li>
         <?php endforeach; ?>
       </ul>
       <?php if (en_enabled()): ?>

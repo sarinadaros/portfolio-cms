@@ -1983,11 +1983,11 @@ dialog::backdrop {
   width: 5.5rem;
 }
 
-.size-field select {
-  width: auto;
+.size-field__unit {
+  font-size: 0.85rem;
 }
 
-.size-field__pt {
+.size-field__px {
   font-size: 0.8rem;
   color: var(--a-muted);
   white-space: nowrap;
@@ -2014,4 +2014,41 @@ dialog::backdrop {
   padding: 1rem;
   border-radius: 6px;
   overflow-wrap: anywhere;
+}
+
+/* Header & Menü ------------------------------------------------------- */
+
+.menu-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.menu-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  border: 1px solid var(--a-line);
+  border-radius: 8px;
+  padding: 1rem 1rem 0;
+}
+
+.menu-item__fields {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 0 1rem;
+  align-items: end;
+}
+
+.menu-item__fields .check {
+  margin-bottom: 1rem;
+}
+
+.menu-item__actions {
+  display: flex;
+  gap: 0.25rem;
+  padding-top: 1.3rem;
 }
