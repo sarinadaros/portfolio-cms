@@ -1,0 +1,82 @@
+# CLAUDE.md – Portfolio-CMS
+
+Projektregeln für Claude Code. Bitte vor jeder Arbeit lesen.
+
+## Worum es geht
+
+Eigenes, schlankes CMS für mein Portfolio (sarinadaros.ch), ohne WordPress.
+Projekt im Modul Interaktive Medien 5 an der FHGR. Abgabe: 09.01.2027
+(öffentliches GitHub-Repository mit Code und README, Projekt online auf einer Subdomain).
+
+Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf einem Mac.
+
+## Wie du mit mir arbeitest
+
+- **Antworte auf Deutsch**, kurz und direkt. Menüs, Buttons und Einstellungen von Programmen auf Englisch nennen (z. B. **Source Control**, **Commit**).
+- **Kleine Schritte:** eine Änderung nach der anderen. Danach sagen, wie ich sie im Browser teste.
+- **Das Design entscheide ich.** Bei Gestaltungsfragen (Farben, Abstände, Schriften, Animationen) zuerst fragen oder 2–3 Varianten kurz beschreiben, nicht einfach selbst festlegen.
+- **Vor grösseren Änderungen** (mehrere Dateien, neue Funktion, Datenbank) kurz den Plan in 2–4 Sätzen erklären und auf mein OK warten.
+- **Einfach halten.** Lieber weniger Code als clevere Lösungen. Ich will den Code später in der README erklären können.
+- Erkläre am Schluss in 1–3 Sätzen, **was** du geändert hast und **wo** (Dateiname).
+- Wenn etwas nicht geht oder du unsicher bist: sag es offen.
+
+## Technik (nicht ändern ohne Rückfrage)
+
+- **PHP 8.1 kompatibel.** Lokal läuft PHP 8.4, der Server (Infomaniak) aber 8.1. Keine Funktionen aus PHP 8.2+ verwenden (z. B. keine `readonly`-Klassen, keine DNF-Typen, kein `json_validate()`, keine typisierten Klassenkonstanten).
+- **Kein Framework, keine Build-Tools, kein npm** im Projekt. Reines PHP, HTML, CSS und Vanilla JavaScript.
+- **Datenbank:** SQLite in `data/cms.sqlite`, Zugriff über `db()` und `q()` in `inc/db.php`.
+- **Datenbank-Änderungen nur über Migrationen** in `inc/db.php`: neuen Schritt unten anhängen (nächste Nummer), bestehende Schritte nie ändern. Bestehende Inhalte müssen erhalten bleiben.
+- **Externe Bibliotheken** nur lokal einbinden (wie Lenis in `assets/js/vendor/`), keine CDNs (Datenschutz).
+- Besucher bekommen **keine Cookies**.
+
+## Aufbau
+
+- `index.php` – Eingang für alle öffentlichen Seiten (Adressen auswerten)
+- `inc/` – Logik (Datenbank, Login, Blöcke, Medien, Einstellungen, Hilfsfunktionen)
+- `inc/views/` – Vorlagen der Website (Layout, Seite, Projekt, 404)
+- `inc/views/design.php` – Design-Einstellungen aus dem Admin als CSS-Variablen
+- `assets/css/site.css`, `assets/js/site.js` – Design und Skript der Website
+- `admin/` – Admin-Bereich; `admin/assets/` – Admin-CSS und -JavaScript
+- `router.php` – nur für den lokalen Server; `.htaccess` – für den echten Server
+
+Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gespeichert. Ausgabe mit `tr()`, feste Texte mit `t()`.
+
+**Neuen Block-Typ hinzufügen** (alle vier Stellen):
+1. `inc/blocks.php` → `block_types()` und `block_label()`
+2. `inc/blocks.php` → `normalize_block()` (Felder prüfen)
+3. `inc/blocks.php` → `render_block()` (HTML ausgeben)
+4. `admin/assets/editor.js` → in `defs` und `order` eintragen
+
+**Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `admin/settings.php`, speichern im POST-Teil von `admin/settings.php`.
+
+## Sicherheit (immer einhalten)
+
+- Jede Ausgabe mit `e()` escapen. Formatierten Text vor dem Speichern mit `clean_html()` / `clean_tr()` säubern.
+- Jedes Formular mit `csrf_field()`, jede POST-Verarbeitung mit `csrf_check()`.
+- Admin-Seiten beginnen mit `require __DIR__ . '/_init.php';` und `require_login();`.
+- SQL nur mit Platzhaltern (`q('… WHERE id = ?', [$id])`), nie Werte direkt in SQL einsetzen.
+- Uploads nur über `media_store_upload()`.
+
+## Nicht anfassen
+
+- `data/` (meine Datenbank) und `uploads/` (meine Bilder/Videos): nichts löschen, nichts verändern.
+- `config.local.php` (persönliche Einstellungen, nicht auf GitHub).
+- Keine Passwörter, Schlüssel oder persönlichen Daten in den Code schreiben.
+
+## Testen
+
+- Server läuft in VS Code über **Terminal → Run Task… → CMS starten** (http://localhost:8000, Admin: /admin/).
+- Nach PHP-Änderungen: `php -l datei.php` für jede geänderte Datei.
+- Sag mir, welche Seite ich im Browser neu laden und was ich anschauen soll (auch in der Handy-Ansicht, wenn das Layout betroffen ist).
+
+## Git und GitHub
+
+- Das Repository bleibt **privat**, bis das Projekt fertig ist. Nicht öffentlich machen.
+- **Nicht selbst committen oder pushen.** Ich mache das in VS Code (**Source Control → Commit → Sync Changes**), nachdem ich die Änderung getestet habe.
+- Schlag mir am Ende einer Änderung eine kurze Commit-Nachricht auf Deutsch vor, z. B. «Projektkarten: Titel beim Hover über dem Bild».
+
+## README
+
+- Die `README.md` ist Teil der Abgabe (Kurzbeschreibung, Learnings, Schwierigkeiten, Ressourcen).
+- Wenn eine Änderung eine Funktion hinzufügt oder die Bedienung ändert, die README im passenden Abschnitt kurz anpassen.
+- Den Abschnitt «Learnings, Schwierigkeiten, Ressourcen» schreibe ich selbst. Du darfst mir Stichworte vorschlagen, aber nicht selbst ausfüllen.
