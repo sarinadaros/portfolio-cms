@@ -1,5 +1,5 @@
 <?php
-/** Einstellungen: Texte, Design, Sprachen, Footer, Suchmaschinen, Konto, Backup */
+/** Einstellungen: Texte, Darstellung, Sprachen, Footer, Suchmaschinen, Konto, Backup (Design: brand.php) */
 require __DIR__ . '/_init.php';
 require_login();
 
@@ -41,7 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $str = fn (string $k, int $max = 200) => mb_substr(trim(strip_tags((string) ($_POST[$k] ?? ''))), 0, $max);
     $int = fn (string $k, int $min, int $max) => max($min, min($max, (int) ($_POST[$k] ?? $defaults[$k])));
-    $color = fn (string $k) => preg_match('/^#[0-9a-f]{6}$/i', (string) ($_POST[$k] ?? '')) ? strtolower($_POST[$k]) : $defaults[$k];
     $choice = fn (string $k, array $allowed) => in_array((string) ($_POST[$k] ?? ''), $allowed, true) ? (string) $_POST[$k] : $defaults[$k];
 
     $siteUrl = trim((string) ($_POST['site_url'] ?? ''));
@@ -68,27 +67,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'tagline' => clean_tr($_POST['tagline'] ?? []),
         'meta_description' => clean_tr($_POST['meta_description'] ?? []),
         'contact_email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '',
-        'logo_id' => (int) ($_POST['logo_id'] ?? 0),
         'favicon_id' => (int) ($_POST['favicon_id'] ?? 0),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'english_enabled' => !empty($_POST['english_enabled']),
         'noindex' => !empty($_POST['noindex']),
-        'color_bg' => $color('color_bg'),
-        'color_surface' => $color('color_surface'),
-        'color_text' => $color('color_text'),
-        'color_muted' => $color('color_muted'),
-        'color_accent' => $color('color_accent'),
-        'font_body' => $choice('font_body', array_keys(font_stacks())),
-        'font_heading' => $choice('font_heading', array_keys(font_stacks())),
-        'font_body_id' => (int) ($_POST['font_body_id'] ?? 0),
-        'font_heading_id' => (int) ($_POST['font_heading_id'] ?? 0),
-        'font_size' => $int('font_size', 14, 24),
-        'heading_scale' => $choice('heading_scale', ['small', 'medium', 'large']),
-        'heading_weight' => $int('heading_weight', 300, 900),
-        'radius' => $int('radius', 0, 40),
-        'content_width' => $int('content_width', 800, 2400),
-        'text_width' => $int('text_width', 400, 1000),
-        'spacing' => $choice('spacing', ['small', 'medium', 'large']),
         'grid_columns' => $int('grid_columns', 1, 4),
         'card_ratio' => $choice('card_ratio', ['4/3', '3/2', '16/9', '1/1', '3/4']),
         'header_sticky' => !empty($_POST['header_sticky']),
@@ -151,69 +133,18 @@ admin_head('Einstellungen', 'settings');
   </section>
 
   <section class="panel">
-    <div class="panel__head"><h2>Logo und Icons</h2></div>
+    <div class="panel__head"><h2>Icons</h2><p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Brand Guidelines</a> ein.</p></div>
     <div class="settings-grid">
-      <?= $mediaPick('logo_id', 'Logo (statt Text)', 'image', 'PNG mit transparentem Hintergrund oder WebP.') ?>
       <?= $mediaPick('favicon_id', 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
       <?= $mediaPick('share_image_id', 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
     </div>
   </section>
 
-  <section class="panel" id="design">
-    <div class="panel__head">
-      <h2>Design</h2>
-      <div class="row">
-        <span class="hint" style="margin:0">Vorlagen:</span>
-        <button type="button" class="btn btn--small" data-preset='{"color_bg":"#f4f2ee","color_surface":"#e9e6e0","color_text":"#1c1c1c","color_muted":"#6b6b6b","color_accent":"#c24d2c"}'>Hell</button>
-        <button type="button" class="btn btn--small" data-preset='{"color_bg":"#2a2e37","color_surface":"#343944","color_text":"#f4efe6","color_muted":"#a9a59c","color_accent":"#f2daac"}'>Dunkel / Sand</button>
-        <button type="button" class="btn btn--small" data-preset='{"color_bg":"#ffffff","color_surface":"#f0f0f0","color_text":"#000000","color_muted":"#6f6f6f","color_accent":"#0040ff"}'>Kontrast</button>
-      </div>
-    </div>
+  <section class="panel" id="darstellung">
+    <div class="panel__head"><h2>Darstellung</h2><p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Brand Guidelines</a> ein.</p></div>
 
-    <h3 class="field__label">Farben</h3>
+    <h3 class="field__label">Projektliste</h3>
     <div class="settings-grid">
-      <?php foreach (['color_bg' => 'Hintergrund', 'color_surface' => 'Flächen (Platzhalter hinter Bildern)', 'color_text' => 'Text', 'color_muted' => 'Nebentext', 'color_accent' => 'Akzent (Links, Hover)'] as $k => $l): ?>
-        <label class="field">
-          <span class="field__label"><?= e($l) ?></span>
-          <span class="color-field">
-            <input type="color" value="<?= $v($k) ?>" data-color-for="<?= $k ?>" aria-label="<?= e($l) ?> wählen">
-            <input type="text" name="<?= $k ?>" value="<?= $v($k) ?>" pattern="#[0-9a-fA-F]{6}" data-color="<?= $k ?>">
-          </span>
-        </label>
-      <?php endforeach; ?>
-    </div>
-
-    <h3 class="field__label" style="margin-top:.5rem">Schrift</h3>
-    <div class="settings-grid">
-      <?php foreach (['body' => 'Fliesstext', 'heading' => 'Überschriften'] as $k => $l): ?>
-        <div>
-          <label class="field"><span class="field__label">Schrift <?= e($l) ?></span>
-            <select name="font_<?= $k ?>" data-font-select="<?= $k ?>">
-              <?php foreach (font_stacks() as $fk => $f): ?><option value="<?= $fk ?>" <?= $sel('font_' . $k, $fk) ?>><?= e($f['label']) ?></option><?php endforeach; ?>
-            </select>
-          </label>
-          <div data-font-custom="<?= $k ?>" <?= $s['font_' . $k] === 'custom' ? '' : 'hidden' ?>>
-            <?= $mediaPick('font_' . $k . '_id', 'Schriftdatei (.woff2)', 'font', 'Lade die Datei in der Mediathek hoch. Achte auf die Lizenz für Websites.') ?>
-          </div>
-        </div>
-      <?php endforeach; ?>
-      <label class="field"><span class="field__label">Textgrösse: <output data-out="font_size"><?= (int) $s['font_size'] ?></output> px</span><input type="range" name="font_size" min="14" max="24" value="<?= (int) $s['font_size'] ?>" data-range="font_size"></label>
-      <label class="field"><span class="field__label">Grösse der Überschriften</span>
-        <select name="heading_scale"><option value="small" <?= $sel('heading_scale', 'small') ?>>Zurückhaltend</option><option value="medium" <?= $sel('heading_scale', 'medium') ?>>Mittel</option><option value="large" <?= $sel('heading_scale', 'large') ?>>Gross</option></select>
-      </label>
-      <label class="field"><span class="field__label">Stärke der Überschriften</span>
-        <select name="heading_weight"><?php foreach ([300 => 'Leicht', 400 => 'Normal', 500 => 'Medium', 600 => 'Halbfett', 700 => 'Fett', 800 => 'Extrafett'] as $w => $l): ?><option value="<?= $w ?>" <?= $sel('heading_weight', $w) ?>><?= $l ?></option><?php endforeach; ?></select>
-      </label>
-    </div>
-
-    <h3 class="field__label" style="margin-top:.5rem">Layout</h3>
-    <div class="settings-grid">
-      <label class="field"><span class="field__label">Maximale Breite: <output data-out="content_width"><?= (int) $s['content_width'] ?></output> px</span><input type="range" name="content_width" min="900" max="2000" step="20" value="<?= (int) $s['content_width'] ?>" data-range="content_width"></label>
-      <label class="field"><span class="field__label">Textbreite: <output data-out="text_width"><?= (int) $s['text_width'] ?></output> px</span><input type="range" name="text_width" min="480" max="900" step="10" value="<?= (int) $s['text_width'] ?>" data-range="text_width"></label>
-      <label class="field"><span class="field__label">Ecken-Rundung: <output data-out="radius"><?= (int) $s['radius'] ?></output> px</span><input type="range" name="radius" min="0" max="32" value="<?= (int) $s['radius'] ?>" data-range="radius"></label>
-      <label class="field"><span class="field__label">Abstand zwischen Blöcken</span>
-        <select name="spacing"><option value="small" <?= $sel('spacing', 'small') ?>>Kompakt</option><option value="medium" <?= $sel('spacing', 'medium') ?>>Mittel</option><option value="large" <?= $sel('spacing', 'large') ?>>Grosszügig</option></select>
-      </label>
       <label class="field"><span class="field__label">Projektliste: Spalten</span>
         <select name="grid_columns"><?php foreach ([1, 2, 3, 4] as $n): ?><option value="<?= $n ?>" <?= $sel('grid_columns', $n) ?>><?= $n ?></option><?php endforeach; ?></select>
       </label>
@@ -227,12 +158,6 @@ admin_head('Einstellungen', 'settings');
     <label class="check"><input type="checkbox" name="animations" value="1" <?= $chk('animations') ?>> Inhalte beim Scrollen sanft einblenden</label>
     <label class="check"><input type="checkbox" name="header_sticky" value="1" <?= $chk('header_sticky') ?>> Kopfzeile bleibt oben (verschwindet beim Runterscrollen)</label>
     <p class="hint">Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, sieht automatisch keine Animationen.</p>
-
-    <div class="preview-swatch" data-preview-box>
-      <h3 data-pv-heading>Vorschau Überschrift</h3>
-      <p>Fliesstext in der gewählten Schrift mit einem <a href="#" data-pv-link>Link</a>.</p>
-      <p data-pv-muted>Nebentext, z. B. Kategorien und Jahr</p>
-    </div>
   </section>
 
   <section class="panel">
@@ -269,7 +194,7 @@ admin_head('Einstellungen', 'settings');
 
   <div class="sticky-save">
     <button class="btn btn--primary" type="submit">Einstellungen speichern</button>
-    <span class="hint" style="margin:0">Änderungen am Design siehst du nach dem Speichern auf der Website.</span>
+    
   </div>
 </form>
 

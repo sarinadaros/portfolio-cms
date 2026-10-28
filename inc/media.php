@@ -275,11 +275,15 @@ function media_usage(int $id): array
             $used[] = ['id' => (int) $row['id'], 'title' => $title, 'type' => $row['type']];
         }
     }
-    foreach (['logo_id', 'favicon_id', 'share_image_id', 'font_body_id', 'font_heading_id'] as $key) {
+    foreach (['favicon_id', 'share_image_id'] as $key) {
         if ((int) setting($key) === $id) {
             $used[] = ['id' => 0, 'title' => 'Einstellungen', 'type' => 'settings'];
             break;
         }
+    }
+    $fonts = array_column(type_styles(), 'font');
+    if ((int) setting('logo_id') === $id || in_array('media:' . $id, $fonts, true)) {
+        $used[] = ['id' => 0, 'title' => 'Brand Guidelines', 'type' => 'settings'];
     }
     return $used;
 }

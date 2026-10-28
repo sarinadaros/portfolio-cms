@@ -1,50 +1,67 @@
 <?php
 /*
- * Design-Werte aus den Einstellungen als CSS-Variablen.
- * Das eigentliche Design steht in assets/css/site.css und nutzt diese Variablen.
+ * Brand Guidelines und Einstellungen als CSS-Variablen.
+ * Das eigentliche Design steht in public/assets/css/site.css und nutzt diese Variablen.
+ * Textstil «h1» ergibt z. B. --h1-font, --h1-size, --h1-weight, --h1-lh, --h1-ls, --h1-color.
  */
-$fonts = font_stacks();
-$fontFace = '';
-$fontCss = function (string $which) use ($fonts, &$fontFace): string {
-    $choice = (string) setting('font_' . $which, 'system');
-    if ($choice === 'custom') {
-        $m = media_get((int) setting('font_' . $which . '_id'));
-        if ($m && $m['kind'] === 'font') {
-            $name = 'Custom' . ucfirst($which);
-            $format = str_ends_with($m['filename'], '.woff2') ? 'woff2' : 'woff';
-            $fontFace .= '@font-face{font-family:"' . $name . '";src:url("' . $m['url'] . '") format("' . $format . '");font-display:swap;font-weight:100 900;}';
-            return '"' . $name . '", ' . $fonts['system']['css'];
-        }
-        $choice = 'system';
-    }
-    return $fonts[$choice]['css'] ?? $fonts['system']['css'];
-};
-$color = fn (string $key) => preg_match('/^#[0-9a-f]{3,8}$/i', (string) setting($key)) ? setting($key) : setting_defaults()[$key];
+$defaults = setting_defaults();
 
-$scale = ['small' => ['1.5rem', '2rem', '2.6rem', '4vw'], 'medium' => ['1.6rem', '2.2rem', '3rem', '5.5vw'], 'large' => ['1.8rem', '2.6rem', '3.6rem', '7vw']][setting('heading_scale', 'medium')] ?? ['1.6rem', '2.2rem', '3rem', '5.5vw'];
-$space = ['small' => '3rem', 'medium' => '5rem', 'large' => '8rem'][setting('spacing', 'medium')] ?? '5rem';
+// Schriften: eingebaute als Schriftstapel, hochgeladene zusätzlich mit @font-face
+$fontFace = '';
+$fontCss = function (string $choice) use (&$fontFace): string {
+    $stacks = font_stacks();
+    if (preg_match('/^media:(\d+)$/', $choice, $m)) {
+        $file = media_get((int) $m[1]);
+        if ($file && $file['kind'] === 'font') {
+            $name = 'Font' . (int) $file['id'];
+            $format = str_ends_with($file['filename'], '.woff2') ? 'woff2' : 'woff';
+            if (!str_contains($fontFace, '"' . $name . '"')) {
+                $fontFace .= '@font-face{font-family:"' . $name . '";src:url("' . e($file['url']) . '") format("' . $format . '");font-display:swap;font-weight:100 900;}' . "\n";
+            }
+            return '"' . $name . '", ' . $stacks['system']['css'];
+        }
+    }
+    return $stacks[$choice]['css'] ?? $stacks['system']['css'];
+};
+$color = fn (string $key) => preg_match('/^#[0-9a-f]{3,8}$/i', (string) setting($key)) ? setting($key) : $defaults[$key];
+$size = fn (string $key) => css_size(setting($key), $defaults[$key]);
+
+$styles = type_styles();
+$breakpoint = max(320, min(1400, (int) setting('mobile_breakpoint', 768)));
 $ratio = in_array(setting('card_ratio'), ['4/3', '3/2', '16/9', '1/1', '3/4', 'auto'], true) ? setting('card_ratio') : '4/3';
+
+$vars = '';
+foreach ($styles as $key => $st) {
+    $vars .= "  --$key-font: " . $fontCss($st['font']) . ";\n"
+        . "  --$key-size: {$st['size']};\n"
+        . "  --$key-weight: {$st['weight']};\n"
+        . "  --$key-lh: {$st['line_height']}%;\n"
+        . "  --$key-ls: " . ($st['letter_spacing'] / 100) . "em;\n"
+        . "  --$key-color: var(--{$st['color']});\n";
+}
 ?>
 <style>
 <?= $fontFace ?>
 :root {
-  --bg: <?= e($color('color_bg')) ?>;
-  --surface: <?= e($color('color_surface')) ?>;
-  --text: <?= e($color('color_text')) ?>;
-  --muted: <?= e($color('color_muted')) ?>;
-  --accent: <?= e($color('color_accent')) ?>;
-  --font-body: <?= $fontCss('body') ?>;
-  --font-heading: <?= $fontCss('heading') ?>;
-  --font-size: <?= max(14, min(24, (int) setting('font_size', 18))) ?>px;
-  --heading-weight: <?= (int) setting('heading_weight', 600) ?>;
-  --h-m: <?= $scale[0] ?>;
-  --h-l: <?= $scale[1] ?>;
-  --h-xl: clamp(<?= $scale[2] ?>, <?= $scale[3] ?>, <?= str_replace('rem', '', $scale[2]) * 2 ?>rem);
+<?php foreach (brand_colors() as $key => $label): ?>
+  --<?= substr($key, 6) ?>: <?= e($color($key)) ?>;
+<?php endforeach; ?>
+<?= $vars ?>
+  --space-s: <?= $size('space_s') ?>;
+  --space-m: <?= $size('space_m') ?>;
+  --space-l: <?= $size('space_l') ?>;
   --radius: <?= max(0, min(40, (int) setting('radius', 0))) ?>px;
-  --content-width: <?= max(800, min(2400, (int) setting('content_width', 1360))) ?>px;
-  --text-width: <?= max(400, min(1000, (int) setting('text_width', 680))) ?>px;
-  --space-block: <?= $space ?>;
+  --content-width: <?= max(600, min(2400, (int) setting('content_width', 1360))) ?>px;
+  --text-width: <?= max(400, min(1200, (int) setting('text_width', 680))) ?>px;
   --grid-columns: <?= max(1, min(4, (int) setting('grid_columns', 2))) ?>;
   --card-ratio: <?= $ratio ?>;
+}
+/* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen */
+@media (max-width: <?= $breakpoint ?>px) {
+  :root {
+<?php foreach ($styles as $key => $st): ?>
+    --<?= $key ?>-size: <?= $st['size_m'] ?>;
+<?php endforeach; ?>
+  }
 }
 </style>

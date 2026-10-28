@@ -25,7 +25,6 @@
 }
 
 html {
-  font-size: var(--font-size);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -33,9 +32,12 @@ html {
 body {
   margin: 0;
   background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-body);
-  line-height: 1.55;
+  color: var(--body-color);
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  line-height: var(--body-lh);
+  letter-spacing: var(--body-ls);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-wrap: break-word;
@@ -76,11 +78,74 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: var(--font-heading);
-  font-weight: var(--heading-weight);
-  line-height: 1.12;
-  letter-spacing: -0.01em;
   margin: 0;
+}
+
+/* Textstile aus den Brand Guidelines (Variablen siehe inc/views/design.php).
+   Die Klassen t-… lassen sich auch auf andere Elemente setzen. */
+
+h1,
+.t-h1,
+.heading--xl {
+  font-family: var(--h1-font);
+  font-size: var(--h1-size);
+  font-weight: var(--h1-weight);
+  line-height: var(--h1-lh);
+  letter-spacing: var(--h1-ls);
+  color: var(--h1-color);
+}
+
+h2,
+.t-h2,
+.heading--l {
+  font-family: var(--h2-font);
+  font-size: var(--h2-size);
+  font-weight: var(--h2-weight);
+  line-height: var(--h2-lh);
+  letter-spacing: var(--h2-ls);
+  color: var(--h2-color);
+}
+
+h3,
+h4,
+.t-h3,
+.heading--m {
+  font-family: var(--h3-font);
+  font-size: var(--h3-size);
+  font-weight: var(--h3-weight);
+  line-height: var(--h3-lh);
+  letter-spacing: var(--h3-ls);
+  color: var(--h3-color);
+}
+
+.t-lead,
+.entry-intro {
+  font-family: var(--lead-font);
+  font-size: var(--lead-size);
+  font-weight: var(--lead-weight);
+  line-height: var(--lead-lh);
+  letter-spacing: var(--lead-ls);
+  color: var(--lead-color);
+}
+
+.t-body {
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  font-weight: var(--body-weight);
+  line-height: var(--body-lh);
+  letter-spacing: var(--body-ls);
+  color: var(--body-color);
+}
+
+small,
+figcaption,
+.t-small {
+  font-family: var(--small-font);
+  font-size: var(--small-size);
+  font-weight: var(--small-weight);
+  line-height: var(--small-lh);
+  letter-spacing: var(--small-ls);
+  color: var(--small-color);
 }
 
 .sr-only {
@@ -118,7 +183,7 @@ h4 {
 
 .site-main {
   flex: 1;
-  padding-bottom: var(--space-block);
+  padding-bottom: var(--space-l);
 }
 
 .w-narrow,
@@ -153,22 +218,22 @@ h4 {
 }
 
 .block {
-  margin-top: var(--space-block);
+  margin-top: var(--space-l);
 }
 
 .block + .block {
-  margin-top: calc(var(--space-block) * 0.6);
+  margin-top: var(--space-m);
 }
 
 /* Abstand oben/unten pro Block (im Editor unter «Gestaltung») */
 .block.pt-0 { margin-top: 0; }
-.block.pt-s { margin-top: calc(var(--space-block) * 0.3); }
-.block.pt-m { margin-top: calc(var(--space-block) * 0.6); }
-.block.pt-l { margin-top: var(--space-block); }
+.block.pt-s { margin-top: var(--space-s); }
+.block.pt-m { margin-top: var(--space-m); }
+.block.pt-l { margin-top: var(--space-l); }
 .block.pb-0 { margin-bottom: 0; }
-.block.pb-s { margin-bottom: calc(var(--space-block) * 0.3); }
-.block.pb-m { margin-bottom: calc(var(--space-block) * 0.6); }
-.block.pb-l { margin-bottom: var(--space-block); }
+.block.pb-s { margin-bottom: var(--space-s); }
+.block.pb-m { margin-bottom: var(--space-m); }
+.block.pb-l { margin-bottom: var(--space-l); }
 /* Ist unten ein Abstand gewählt, gilt dieser (der nächste Block fügt keinen eigenen hinzu) */
 .block[class*="pb-"] + .block:not([class*="pt-"]) { margin-top: 0; }
 
@@ -181,7 +246,7 @@ h4 {
 
 .has-bg {
   position: relative;
-  padding-block: calc(var(--space-block) * 0.6);
+  padding-block: var(--space-m);
 }
 
 /* Band: Farbe von Bildschirmrand zu Bildschirmrand */
@@ -270,8 +335,8 @@ h4 {
 }
 
 .logo {
-  font-family: var(--font-heading);
-  font-weight: var(--heading-weight);
+  font-family: var(--h2-font);
+  font-weight: var(--h2-weight);
   text-decoration: none;
   font-size: 1.05rem;
   justify-self: start;
@@ -393,9 +458,9 @@ h4 {
   }
 
   .site-nav ul a {
-    font-family: var(--font-heading);
-    font-weight: var(--heading-weight);
-    font-size: var(--h-l);
+    font-family: var(--h2-font);
+    font-weight: var(--h2-weight);
+    font-size: var(--h2-size);
   }
 
   .lang-switch {
@@ -414,13 +479,10 @@ h4 {
 }
 
 .entry-title {
-  font-size: var(--h-xl);
   max-width: 18ch;
 }
 
 .entry-intro {
-  font-size: 1.25rem;
-  line-height: 1.45;
   max-width: 38ch;
   margin: 1.5rem 0 0;
 }
@@ -472,9 +534,7 @@ h4 {
 
 /* 5. Blöcke ---------------------------------------------------------- */
 
-.heading--m { font-size: var(--h-m); }
-.heading--l { font-size: var(--h-l); }
-.heading--xl { font-size: var(--h-xl); max-width: 20ch; }
+.heading--xl { max-width: 20ch; }
 .align-center { text-align: center; margin-inline: auto; }
 
 .prose > * {
@@ -483,10 +543,6 @@ h4 {
 
 .prose > * + * {
   margin-top: 1em;
-}
-
-.prose h3 {
-  font-size: var(--h-m);
 }
 
 .prose h4 {
@@ -537,8 +593,6 @@ h4 {
 }
 
 .media figcaption {
-  color: var(--muted);
-  font-size: 0.85rem;
   margin-top: 0.75rem;
 }
 
@@ -616,8 +670,8 @@ h4 {
 }
 
 .quote p {
-  font-family: var(--font-heading);
-  font-size: var(--h-l);
+  font-family: var(--h2-font);
+  font-size: var(--h2-size);
   line-height: 1.25;
   margin: 0;
 }
@@ -740,7 +794,7 @@ h4 {
 }
 
 .next-project {
-  margin-top: calc(var(--space-block) * 1.5);
+  margin-top: calc(var(--space-l) * 1.5);
 }
 
 .next-project a {
@@ -757,9 +811,9 @@ h4 {
 }
 
 .next-project__title {
-  font-family: var(--font-heading);
-  font-weight: var(--heading-weight);
-  font-size: var(--h-l);
+  font-family: var(--h2-font);
+  font-weight: var(--h2-weight);
+  font-size: var(--h2-size);
 }
 
 .link-arrow {
@@ -811,8 +865,6 @@ h4 {
 }
 
 .lightbox__figure figcaption {
-  color: var(--muted);
-  font-size: 0.9rem;
   margin-top: 0.75rem;
   text-align: center;
 }

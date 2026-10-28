@@ -17,7 +17,8 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
-- **Anpassbares Design** im Admin: Farben (mit Vorlagen), Schriften (auch eigene .woff2), Textgrösse, Rundungen, Breiten, Abstände, Spalten und Bildformat der Projektliste, Animationen
+- **Brand Guidelines:** das Design-System an einem Ort. 7 Farben (Primär, Sekundär, Hintergrund, Text, Akzent, Fläche, Nebentext), 6 Textstile (Überschrift gross/mittel/klein, Einleitung, Fliesstext, Bildunterschrift) mit Schrift, Grösse Desktop und Mobile (px oder rem, mit pt-Umrechnung), Schriftschnitt, Zeilenhöhe, Laufweite und Farbe. Dazu Abstände S/M/L, Breiten, Ecken-Rundung, Mobile-Breite und Logo. Alles wird als CSS-Variablen ausgegeben (`inc/views/design.php`)
+- **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste, Animationen
 - **Flüssiges Scrolling:** Lenis, sanftes Einblenden beim Scrollen, Kopfzeile verschwindet beim Runterscrollen. Respektiert «Bewegung reduzieren»
 - **Responsive** von Handy bis grossem Bildschirm, auch im Admin
 - **Mehrsprachig (optional):** Englisch in den Einstellungen einschalten; fehlende Übersetzungen zeigen Deutsch
@@ -95,12 +96,13 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` lösche
 
 ## Erste Schritte im Admin
 
-1. **Einstellungen:** Name, Farben, Schrift, Footer-Links
-2. **Kategorien** prüfen (Grafikdesign, Motion Design, Video, Social Media sind angelegt)
-3. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
-4. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
-5. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
-6. Reihenfolge der Projekte und Menüpunkte in der **Übersicht** per Ziehen
+1. **Brand Guidelines:** Farben, Textstile, Abstände, Logo
+2. **Einstellungen:** Name, Footer-Links
+3. **Kategorien** prüfen (Grafikdesign, Motion Design, Video, Social Media sind angelegt)
+4. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
+5. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
+6. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
+7. Reihenfolge der Projekte und Menüpunkte in der **Übersicht** per Ziehen
 
 ## Später online stellen (Infomaniak)
 

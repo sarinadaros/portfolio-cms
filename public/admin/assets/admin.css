@@ -1966,3 +1966,43 @@ dialog::backdrop {
     width: 100%;
   }
 }
+
+/* Brand Guidelines ---------------------------------------------------- */
+
+.type-style {
+  border: 1px solid var(--a-line);
+  border-radius: 8px;
+  padding: 1rem 1rem 0;
+  margin: 0 0 1rem;
+}
+
+.type-style legend {
+  font-weight: 600;
+  padding: 0 0.4rem;
+}
+
+.type-style__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+  gap: 0 1rem;
+}
+
+.size-field {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.size-field input {
+  width: 5.5rem;
+}
+
+.size-field select {
+  width: auto;
+}
+
+.size-field__pt {
+  font-size: 0.8rem;
+  color: var(--a-muted);
+  white-space: nowrap;
+}

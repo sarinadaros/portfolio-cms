@@ -53,6 +53,8 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 3. `inc/blocks.php` → `render_block()` (HTML ausgeben)
 4. `public/admin/assets/editor.js` → in `defs` und `order` eintragen
 
+**Brand Guidelines** (`public/admin/brand.php`): Farben in `brand_colors()`, Textstile in `type_style_names()` / `type_style_defaults()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`), angewendet in `site.css` unter «Textstile».
+
 **Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 
 ## Sicherheit (immer einhalten)
