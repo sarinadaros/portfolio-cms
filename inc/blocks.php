@@ -33,7 +33,6 @@ function block_labels(): array
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
         'accordion' => 'Akkordeon',
-        'logos' => 'Logos',
         'testimonial' => 'Testimonial',
     ];
 }
@@ -237,16 +236,6 @@ function normalize_block(string $type, array $d): array
                 ];
             }
             return ['items' => $items, 'open_first' => !empty($d['open_first'])];
-
-        case 'logos':
-            $items = [];
-            foreach (block_items($d, 40) as $item) {
-                $mediaId = (int) ($item['media_id'] ?? 0);
-                if ($mediaId > 0) {
-                    $items[] = ['media_id' => $mediaId, 'url' => clean_url($item['url'] ?? '')];
-                }
-            }
-            return ['items' => $items, 'columns' => max(2, min(6, (int) ($d['columns'] ?? 4)))];
 
         case 'testimonial':
             // Stimme einer Kundin / eines Kunden, alle Felder direkt im Block
@@ -477,25 +466,6 @@ function render_block(array $block): string
                 return '';
             }
             $inner = '<div class="accordion">' . $inner . '</div>';
-            break;
-
-        case 'logos':
-            foreach ($d['items'] ?? [] as $item) {
-                $image = media_get((int) ($item['media_id'] ?? 0), 'image');
-                if (!$image) {
-                    continue;
-                }
-                $img = img_tag($image, '200px', '', 'logos__img');
-                if (($item['url'] ?? '') !== '') {
-                    $img = '<a href="' . e($item['url']) . '" target="_blank" rel="noopener noreferrer">' . $img . '</a>';
-                }
-                $inner .= '<li class="logos__item">' . $img . '</li>';
-            }
-            if ($inner === '') {
-                return '';
-            }
-            $inner = '<ul class="logos logos--cols-' . (int) ($d['columns'] ?? 4) . '">' . $inner . '</ul>';
-            $width = 'wide';
             break;
 
         case 'testimonial':

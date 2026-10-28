@@ -679,34 +679,12 @@
         }, rerender).concat([checkField(d, 'open_first', 'Ersten Abschnitt offen anzeigen')]);
       },
       summary: function (d) { return d.items.length + ' Abschnitte'; }
-    },
-    logos: {
-      label: 'Logos', desc: 'Kunden- oder Partnerlogos im Raster',
-      create: function () { return { items: [], columns: 4 }; },
-      form: function (d, rerender) {
-        var parts = itemList(d, {
-          label: 'Logo', max: 40,
-          fields: function (item) {
-            return [mediaField(item, 'media_id', 'image', '', { removable: false }), urlField(item, 'url', 'Link (optional)')];
-          }
-        }, rerender);
-        parts.push(el('button', { type: 'button', class: 'btn btn--small', text: '+ Logos aus Mediathek', onclick: function () {
-          CMS.pickMedia({ kind: 'image', multiple: true }).then(function (items) {
-            (items || []).forEach(function (m) { if (d.items.length < 40) d.items.push({ media_id: m.id, url: '' }); });
-            markDirty(); rerender();
-          });
-        } }));
-        parts.push(el('div', { class: 'opts' }, [selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']])]));
-        parts.push(el('p', { class: 'hint', text: 'Der Alt-Text (z. B. Firmenname) ist wichtig, damit auch Screenreader wissen, welches Logo das ist.' }));
-        return parts;
-      },
-      summary: function (d) { return d.items.length + ' Logos'; }
     }
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
-    'buttons', 'links', 'accordion', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
+    'buttons', 'links', 'accordion', 'testimonial', 'divider', 'spacer', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;

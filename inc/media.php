@@ -134,8 +134,8 @@ function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', s
     }
     // Das erste Bild im Inhalt ist meist das grösste sichtbare (für Google «LCP»):
     // sofort und bevorzugt laden. Alle weiteren erst beim Hinscrollen.
-    // Kleine Bilder (Logo, Logos-Block, Porträt im Testimonial) zählen nicht
-    $small = in_array($class, ['logo__img', 'logos__img', 'testimonial__img'], true);
+    // Kleine Bilder (Logo, Porträt im Testimonial) zählen nicht
+    $small = in_array($class, ['logo__img', 'testimonial__img'], true);
     if (empty($GLOBALS['first_image_done']) && !$small) {
         $GLOBALS['first_image_done'] = true;
         $attrs['fetchpriority'] = 'high';
