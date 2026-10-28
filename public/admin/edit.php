@@ -112,9 +112,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     ];
     $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
 
-    q('UPDATE entries SET slug = ?, title = ?, intro = ?, seo = ?, meta = ?, blocks = ?, layout = ?, cover_id = ?, status = ?,
+    q('UPDATE entries SET slug = ?, title = ?, seo = ?, meta = ?, blocks = ?, layout = ?, cover_id = ?, status = ?,
         show_title = ?, in_menu = ?, in_footer = ?, updated_at = ?, published_at = ? WHERE id = ?', [
-        $slug, to_json($title), to_json(clean_tr($_POST['intro'] ?? [])), to_json($seo), to_json($meta), to_json($blocks), $layout,
+        $slug, to_json($title), to_json($seo), to_json($meta), to_json($blocks), $layout,
         ((int) ($_POST['cover_id'] ?? 0)) ?: null, $status,
         !empty($_POST['show_title']) ? 1 : 0, !empty($_POST['in_menu']) && !$isHome ? 1 : 0, !empty($_POST['in_footer']) ? 1 : 0,
         now(), $publishedAt, $id,
@@ -185,8 +185,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
       <?php if (!$isTemplate): ?>
         <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
-        <textarea class="intro-input lang-de" name="intro[de]" rows="2" placeholder="Kurze Einleitung (optional)" aria-label="Einleitung" data-autosize><?= $val($entry['intro'], 'de') ?></textarea>
-        <textarea class="intro-input lang-en" name="intro[en]" rows="2" placeholder="Short introduction (optional)" aria-label="Einleitung Englisch" data-autosize><?= $val($entry['intro'], 'en') ?></textarea>
       <?php endif; ?>
     </div>
 

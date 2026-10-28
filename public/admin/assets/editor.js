@@ -370,6 +370,14 @@
   var widthOptions = [['normal', 'Textbreite'], ['wide', 'Breit'], ['full', 'Ganze Bildschirmbreite']];
 
   var defs = {
+    intro: {
+      label: 'Einleitung', desc: 'Kurzer Einstieg im Stil «Lead»',
+      create: function () { return { text: { de: '', en: '' } }; },
+      form: function (d) {
+        return [trField(d, 'text', null, { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 3 })];
+      },
+      summary: function (d) { return tr(d.text).de; }
+    },
     heading: {
       label: 'Überschrift', desc: 'Grosser Titel',
       create: function () { return { text: { de: '', en: '' }, size: 'l', align: 'left' }; },
@@ -636,7 +644,7 @@
       summary: function (d) { return tr(d.title).de; }
     }
   };
-  var order = ['text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
+  var order = ['intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
 
   /* ---------- Blockliste darstellen ---------- */
 

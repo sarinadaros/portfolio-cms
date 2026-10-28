@@ -37,7 +37,6 @@ if ($next && $next['id'] === $entry['id']) {
   <header class="entry-head w-wide" data-reveal>
     <h1 class="entry-title"><?= e(entry_title($entry)) ?></h1>
     <div class="entry-head__grid">
-      <?php if (tr($entry['intro']) !== ''): ?><p class="entry-intro"><?= nl2br(e(tr($entry['intro']))) ?></p><?php endif; ?>
       <?php if ($meta): ?>
         <dl class="entry-meta">
           <?php foreach ($meta as $label => $value): ?>

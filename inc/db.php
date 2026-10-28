@@ -122,6 +122,24 @@ function migrate(PDO $pdo): void
         2 => function (PDO $pdo): void {
             $pdo->exec('ALTER TABLE entries ADD COLUMN deleted_at TEXT DEFAULT NULL');
         },
+        // Einleitung als Block: vorhandene «Kurze Einleitung» wird zum ersten Block der Seite.
+        // Die alte Spalte intro bleibt unverändert stehen (Sicherheitskopie).
+        3 => function (PDO $pdo): void {
+            $update = $pdo->prepare('UPDATE entries SET blocks = ? WHERE id = ?');
+            foreach ($pdo->query('SELECT id, intro, blocks FROM entries')->fetchAll() as $row) {
+                $intro = json_decode_array($row['intro']);
+                if (trim((string) ($intro['de'] ?? '')) === '' && trim((string) ($intro['en'] ?? '')) === '') {
+                    continue;
+                }
+                $blocks = json_decode_array($row['blocks']);
+                array_unshift($blocks, [
+                    'id' => bin2hex(random_bytes(4)),
+                    'type' => 'intro',
+                    'data' => ['text' => ['de' => (string) ($intro['de'] ?? ''), 'en' => (string) ($intro['en'] ?? '')]],
+                ]);
+                $update->execute([to_json($blocks), $row['id']]);
+            }
+        },
     ];
 
     foreach ($steps as $number => $step) {

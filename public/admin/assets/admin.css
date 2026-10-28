@@ -904,20 +904,6 @@ body.no-en .only-en {
   box-shadow: none !important;
 }
 
-.intro-input {
-  font-size: 1.1rem !important;
-  border: 0 !important;
-  background: transparent !important;
-  padding: 0.2rem 0 !important;
-  box-shadow: none !important;
-  resize: none;
-  color: var(--a-muted);
-}
-
-.intro-input:focus {
-  color: var(--a-text);
-}
-
 /* Blöcke */
 
 .blocks-editor {

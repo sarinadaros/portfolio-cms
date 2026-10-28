@@ -17,6 +17,7 @@ declare(strict_types=1);
 function block_labels(): array
 {
     return [
+        'intro' => 'Einleitung',
         'heading' => 'Überschrift',
         'text' => 'Text',
         'columns' => 'Spalten',
@@ -94,6 +95,9 @@ function normalize_block(string $type, array $d): array
     $widths = ['normal', 'wide', 'full'];
 
     switch ($type) {
+        case 'intro':
+            return ['text' => clean_tr($d['text'] ?? '')];
+
         case 'heading':
             return [
                 'text' => clean_tr($d['text'] ?? ''),
@@ -281,6 +285,15 @@ function render_block(array $block): string
     $width = 'normal';
 
     switch ($type) {
+        case 'intro':
+            // Einleitung im Textstil «Lead» aus den Brand Guidelines
+            $text = tr($d['text'] ?? []);
+            if ($text === '') {
+                return '';
+            }
+            $inner = '<p class="t-lead">' . nl2br(e($text)) . '</p>';
+            break;
+
         case 'heading':
             $text = tr($d['text'] ?? []);
             if ($text === '') {
@@ -641,6 +654,23 @@ function render_project_filter(array $projects, array $map): string
         $html .= '<button type="button" class="filter__btn" data-filter="' . e($cat['slug']) . '">' . e(tr($cat['name'])) . '</button>';
     }
     return $html . '</div>';
+}
+
+/** Neuer, leerer Einleitungs-Block (steht bei neuen Seiten und Projekten automatisch zuoberst) */
+function intro_block(array $text = ['de' => '', 'en' => '']): array
+{
+    return ['id' => bin2hex(random_bytes(4)), 'type' => 'intro', 'data' => ['text' => $text], 'style' => normalize_block_style([])];
+}
+
+/** Text der ersten Einleitung einer Seite (z. B. als Beschreibung für Google) */
+function blocks_intro_text(array $blocks): string
+{
+    foreach ($blocks as $block) {
+        if (($block['type'] ?? '') === 'intro') {
+            return tr($block['data']['text'] ?? []);
+        }
+    }
+    return '';
 }
 
 /** Alle Mediathek-IDs, die in Blöcken vorkommen */

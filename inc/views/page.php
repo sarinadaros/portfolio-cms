@@ -7,11 +7,6 @@ $GLOBALS['need_h1'] = !$entry['show_title'];
   <?php if ($entry['show_title']): ?>
     <header class="entry-head w-wide" data-reveal>
       <h1 class="entry-title"><?= e(entry_title($entry)) ?></h1>
-      <?php if (tr($entry['intro']) !== ''): ?><p class="entry-intro"><?= nl2br(e(tr($entry['intro']))) ?></p><?php endif; ?>
-    </header>
-  <?php elseif (tr($entry['intro']) !== ''): ?>
-    <header class="entry-head w-wide" data-reveal>
-      <p class="entry-intro"><?= nl2br(e(tr($entry['intro']))) ?></p>
     </header>
   <?php endif; ?>
 

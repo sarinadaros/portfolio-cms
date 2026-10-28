@@ -9,7 +9,7 @@ if ($view === 'notfound') {
     $isHome = $entry['type'] === 'page' && $entry['slug'] === 'home';
     $seoTitle = tr($entry['seo']['title'] ?? []);
     $pageTitle = $seoTitle !== '' ? $seoTitle : ($isHome ? $siteTitle . ' – ' . tr(setting('tagline')) : entry_title($entry) . ' – ' . $siteTitle);
-    $description = tr($entry['seo']['description'] ?? []) ?: (tr($entry['intro']) ?: tr(setting('meta_description')));
+    $description = tr($entry['seo']['description'] ?? []) ?: (blocks_intro_text($entry['blocks']) ?: tr(setting('meta_description')));
 }
 $shareImage = $entry ? (entry_cover($entry) ?? media_get((int) setting('share_image_id'))) : media_get((int) setting('share_image_id'));
 $favicon = media_get((int) setting('favicon_id'));

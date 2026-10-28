@@ -28,6 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $layout = $tpl['layout'];
             }
         }
+        // Einleitung immer als ersten Block (ausser die Vorlage beginnt schon damit)
+        if (($blocks[0]['type'] ?? '') !== 'intro') {
+            array_unshift($blocks, intro_block());
+        }
+
         $position = (int) q('SELECT COALESCE(MAX(position), -1) + 1 FROM entries WHERE type = ?', [$type])->fetchColumn();
         if ($type === 'project') {
             // Neue Projekte zuoberst

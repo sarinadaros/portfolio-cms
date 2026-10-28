@@ -19,7 +19,6 @@ if (!$entry) {
 // Felder aus dem Formular übernehmen – gleich geprüft wie beim Speichern
 $title = clean_tr($_POST['title'] ?? []);
 $entry['title'] = $title['de'] !== '' ? $title : $entry['title'];
-$entry['intro'] = clean_tr($_POST['intro'] ?? []);
 $entry['blocks'] = normalize_blocks(json_decode((string) ($_POST['blocks'] ?? '[]'), true));
 $entry['layout'] = pick($_POST['layout'] ?? '', ['standard', 'hero', 'minimal'], 'standard');
 $entry['cover_id'] = (int) ($_POST['cover_id'] ?? 0);

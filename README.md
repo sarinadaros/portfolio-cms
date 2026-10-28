@@ -11,7 +11,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
 - **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
 - **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern
-- **Baukasten mit Blöcken:** Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons / Links (1–3), Akkordeon, Fakten, Logos, Trennlinie, Abstand, Projektliste mit Filter
+- **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons / Links (1–3), Akkordeon, Fakten, Logos, Trennlinie, Abstand, Projektliste mit Filter
 - **Gestaltung pro Block:** Hintergrund (Fläche, Akzent, Dunkel) als Band über die ganze Breite oder als Fläche in Inhaltsbreite, Abstand oben und unten
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
