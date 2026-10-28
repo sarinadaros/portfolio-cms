@@ -41,7 +41,18 @@ foreach ($styles as $key => $st) {
             . "}\n";
     }
 }
+// Verwendete hochgeladene Schriften vorladen, damit Text schneller in der richtigen Schrift erscheint
+$preload = [];
+foreach ($styles as $st) {
+    $file = preg_match('/^media:(\d+)$/', $st['font'], $m) ? media_get((int) $m[1], 'font') : null;
+    if ($file) {
+        $preload[$file['url']] = str_ends_with($file['filename'], '.woff2') ? 'font/woff2' : 'font/woff';
+    }
+}
 ?>
+<?php foreach ($preload as $href => $type): ?>
+<link rel="preload" href="<?= e($href) ?>" as="font" type="<?= e($type) ?>" crossorigin>
+<?php endforeach; ?>
 <style>
 <?= $fontFace ?>
 :root {

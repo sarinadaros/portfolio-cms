@@ -1,4 +1,5 @@
 <?php
+/** Anmelden: E-Mail und Passwort, nach 5 Fehlversuchen 15 Minuten gesperrt */
 require __DIR__ . '/_init.php';
 
 if (!has_users()) {

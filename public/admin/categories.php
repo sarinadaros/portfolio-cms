@@ -74,7 +74,8 @@ admin_head('Kategorien', 'categories');
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" value="<?= $cat['id'] ?>">
                 <input type="text" name="name_de" value="<?= e($cat['name']['de'] ?? '') ?>" required aria-label="Name">
-                <?php if ($en): ?><input type="text" name="name_en" value="<?= e($cat['name']['en'] ?? '') ?>" placeholder="English" aria-label="Name Englisch"><?php else: ?><input type="hidden" name="name_en" value="<?= e($cat['name']['en'] ?? '') ?>"><?php endif; ?>
+                <?php // Englisch ausgeschaltet: vorhandenen englischen Namen unsichtbar mitschicken, damit er nicht verloren geht ?>
+                <input type="<?= $en ? 'text' : 'hidden' ?>" name="name_en" value="<?= e($cat['name']['en'] ?? '') ?>" placeholder="English" aria-label="Name Englisch">
               </form>
             </td>
             <td><?= $counts[$cat['id']] ?? 0 ?></td>

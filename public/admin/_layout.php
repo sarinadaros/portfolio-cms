@@ -38,6 +38,33 @@ function admin_head(string $title, string $active = '', array $opts = []): void
 <?php endif;
 }
 
+/**
+ * Feld «aus der Mediathek wählen» mit Vorschau (z. B. Logo, Favicon).
+ * Das Skript dazu steht in assets/settings.js (data-media-pick).
+ */
+function admin_media_pick(string $name, int $value, string $label, string $kind = 'image', string $hint = ''): string
+{
+    $m = media_get($value);
+    $preview = '–';
+    if ($m) {
+        $preview = $m['kind'] === 'image' ? '<img src="' . e($m['thumb']) . '" alt="">' : e($m['original_name']);
+    }
+    ob_start(); ?>
+    <div class="field" data-media-pick data-kind="<?= e($kind) ?>">
+      <span class="field__label"><?= e($label) ?></span>
+      <div class="media-pick">
+        <span class="media-pick__img" data-preview><?= $preview ?></span>
+        <input type="hidden" name="<?= e($name) ?>" value="<?= $value ?>">
+        <div class="row">
+          <button type="button" class="btn btn--small" data-pick>Wählen</button>
+          <button type="button" class="btn btn--small btn--ghost" data-clear <?= $m ? '' : 'hidden' ?>>Entfernen</button>
+        </div>
+      </div>
+      <?php if ($hint !== ''): ?><p class="hint"><?= e($hint) ?></p><?php endif; ?>
+    </div>
+    <?php return ob_get_clean();
+}
+
 function admin_foot(array $scripts = []): void
 {
     ?>

@@ -80,9 +80,18 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
       <p class="hint">Google nutzt diese Angaben, um dich als Person mit Portfolio zu erkennen (strukturierte Daten). Sie erscheinen nicht direkt auf der Website.</p>
     </div>
     <div class="settings-grid">
-      <label class="field"><span class="field__label">Name</span><input type="text" name="name" value="<?= e($profile['name']) ?>" maxlength="80" placeholder="Sarina Daros"></label>
-      <label class="field"><span class="field__label">Berufsbezeichnung</span><input type="text" name="job_title" value="<?= e($profile['job_title']) ?>" maxlength="120" placeholder="z. B. Grafik- und Motion-Designerin"></label>
-      <label class="field"><span class="field__label">Ort</span><input type="text" name="location" value="<?= e($profile['location']) ?>" maxlength="80" placeholder="z. B. Chur, Schweiz"></label>
+      <label class="field">
+        <span class="field__label">Name</span>
+        <input type="text" name="name" value="<?= e($profile['name']) ?>" maxlength="80" placeholder="Sarina Daros">
+      </label>
+      <label class="field">
+        <span class="field__label">Berufsbezeichnung</span>
+        <input type="text" name="job_title" value="<?= e($profile['job_title']) ?>" maxlength="120" placeholder="z. B. Grafik- und Motion-Designerin">
+      </label>
+      <label class="field">
+        <span class="field__label">Ort</span>
+        <input type="text" name="location" value="<?= e($profile['location']) ?>" maxlength="80" placeholder="z. B. Chur, Schweiz">
+      </label>
     </div>
     <span class="field__label">Profile (z. B. Instagram, LinkedIn, Behance)</span>
     <?php foreach ($links as $i => $row): ?>
@@ -100,17 +109,32 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
     <form method="post" class="settings-grid">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="email">
-      <label class="field"><span class="field__label">Neue E-Mail-Adresse</span><input type="email" name="email" value="<?= e($user['email']) ?>" required autocomplete="username"></label>
-      <label class="field"><span class="field__label">Aktuelles Passwort (zur Bestätigung)</span><input type="password" name="current_password" required autocomplete="current-password"></label>
+      <label class="field">
+        <span class="field__label">Neue E-Mail-Adresse</span>
+        <input type="email" name="email" value="<?= e($user['email']) ?>" required autocomplete="username">
+      </label>
+      <label class="field">
+        <span class="field__label">Aktuelles Passwort (zur Bestätigung)</span>
+        <input type="password" name="current_password" required autocomplete="current-password">
+      </label>
       <div class="field" style="align-self:end"><button class="btn" type="submit">E-Mail ändern</button></div>
     </form>
 
     <form method="post" class="settings-grid">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="password">
-      <label class="field"><span class="field__label">Aktuelles Passwort</span><input type="password" name="current_password" required autocomplete="current-password"></label>
-      <label class="field"><span class="field__label">Neues Passwort (mind. 10 Zeichen)</span><input type="password" name="new_password" minlength="10" required autocomplete="new-password"></label>
-      <label class="field"><span class="field__label">Neues Passwort wiederholen</span><input type="password" name="new_password2" minlength="10" required autocomplete="new-password"></label>
+      <label class="field">
+        <span class="field__label">Aktuelles Passwort</span>
+        <input type="password" name="current_password" required autocomplete="current-password">
+      </label>
+      <label class="field">
+        <span class="field__label">Neues Passwort (mind. 10 Zeichen)</span>
+        <input type="password" name="new_password" minlength="10" required autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span class="field__label">Neues Passwort wiederholen</span>
+        <input type="password" name="new_password2" minlength="10" required autocomplete="new-password">
+      </label>
       <div class="field" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
     </form>
   </section>

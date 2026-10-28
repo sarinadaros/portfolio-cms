@@ -302,11 +302,26 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
 
       <section class="side-box">
         <h2>Projektinfos</h2>
-        <label class="field"><span class="field__label">Jahr</span><input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025"></label>
-        <label class="field lang-de"><span class="field__label">Kunde / Kontext</span><input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida"></label>
-        <label class="field lang-en"><span class="field__label">Client (EN)</span><input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>"></label>
-        <label class="field lang-de"><span class="field__label">Meine Rolle</span><input type="text" name="meta[role][de]" value="<?= $val($entry['meta']['role'] ?? [], 'de') ?>" placeholder="z. B. Konzept, Schnitt"></label>
-        <label class="field lang-en"><span class="field__label">Role (EN)</span><input type="text" name="meta[role][en]" value="<?= $val($entry['meta']['role'] ?? [], 'en') ?>"></label>
+        <label class="field">
+          <span class="field__label">Jahr</span>
+          <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
+        </label>
+        <label class="field lang-de">
+          <span class="field__label">Kunde / Kontext</span>
+          <input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida">
+        </label>
+        <label class="field lang-en">
+          <span class="field__label">Client (EN)</span>
+          <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
+        </label>
+        <label class="field lang-de">
+          <span class="field__label">Meine Rolle</span>
+          <input type="text" name="meta[role][de]" value="<?= $val($entry['meta']['role'] ?? [], 'de') ?>" placeholder="z. B. Konzept, Schnitt">
+        </label>
+        <label class="field lang-en">
+          <span class="field__label">Role (EN)</span>
+          <input type="text" name="meta[role][en]" value="<?= $val($entry['meta']['role'] ?? [], 'en') ?>">
+        </label>
       </section>
     <?php endif; ?>
 
@@ -327,10 +342,22 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="serp__title" data-serp-title></span>
           <span class="serp__desc" data-serp-desc></span>
         </div>
-        <label class="field lang-de"><span class="field__label">Titel bei Google <output class="counter" data-count-for="seo-title" data-max="60"></output></span><input type="text" name="seo[title][de]" value="<?= $val($entry['seo']['title'] ?? [], 'de') ?>" placeholder="leer = automatisch" data-seo-title id="seo-title"></label>
-        <label class="field lang-en"><span class="field__label">Browser title (EN)</span><input type="text" name="seo[title][en]" value="<?= $val($entry['seo']['title'] ?? [], 'en') ?>"></label>
-        <label class="field lang-de"><span class="field__label">Beschreibung bei Google <output class="counter" data-count-for="seo-desc" data-max="155"></output></span><textarea name="seo[description][de]" rows="3" maxlength="300" placeholder="leer = Einleitung" data-seo-desc id="seo-desc"><?= $val($entry['seo']['description'] ?? [], 'de') ?></textarea></label>
-        <label class="field lang-en"><span class="field__label">Description (EN)</span><textarea name="seo[description][en]" rows="3" maxlength="300"><?= $val($entry['seo']['description'] ?? [], 'en') ?></textarea></label>
+        <label class="field lang-de">
+          <span class="field__label">Titel bei Google <output class="counter" data-count-for="seo-title" data-max="60"></output></span>
+          <input type="text" name="seo[title][de]" value="<?= $val($entry['seo']['title'] ?? [], 'de') ?>" placeholder="leer = automatisch" data-seo-title id="seo-title">
+        </label>
+        <label class="field lang-en">
+          <span class="field__label">Browser title (EN)</span>
+          <input type="text" name="seo[title][en]" value="<?= $val($entry['seo']['title'] ?? [], 'en') ?>">
+        </label>
+        <label class="field lang-de">
+          <span class="field__label">Beschreibung bei Google <output class="counter" data-count-for="seo-desc" data-max="155"></output></span>
+          <textarea name="seo[description][de]" rows="3" maxlength="300" placeholder="leer = Einleitung" data-seo-desc id="seo-desc"><?= $val($entry['seo']['description'] ?? [], 'de') ?></textarea>
+        </label>
+        <label class="field lang-en">
+          <span class="field__label">Description (EN)</span>
+          <textarea name="seo[description][en]" rows="3" maxlength="300"><?= $val($entry['seo']['description'] ?? [], 'en') ?></textarea>
+        </label>
         <p class="hint">Ideal: Titel bis etwa 60 Zeichen, Beschreibung bis etwa 155. Längeres schneidet Google ab.</p>
 
         <div class="cover-field" data-image-field>
@@ -353,7 +380,10 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <?php if (!$isTemplate): ?>
         <details class="inline-details">
           <summary class="linkbtn">Als Vorlage speichern …</summary>
-          <label class="field"><span class="field__label">Name der Vorlage</span><input type="text" name="template_name" placeholder="z. B. Projekt: Kampagne"></label>
+          <label class="field">
+            <span class="field__label">Name der Vorlage</span>
+            <input type="text" name="template_name" placeholder="z. B. Projekt: Kampagne">
+          </label>
           <button type="submit" class="btn btn--small" data-submit-action="save_template">Vorlage speichern</button>
         </details>
         <button type="submit" class="linkbtn" data-submit-action="duplicate">Duplizieren</button>

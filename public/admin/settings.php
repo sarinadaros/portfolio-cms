@@ -49,29 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $s = settings_all();
-$en = (bool) $s['english_enabled'];
 $v = fn (string $k) => e(is_array($s[$k]) ? '' : (string) $s[$k]);
 $vt = fn (string $k, string $l) => e($s[$k][$l] ?? '');
 $sel = fn (string $k, $val) => (string) $s[$k] === (string) $val ? 'selected' : '';
 $chk = fn (string $k) => $s[$k] ? 'checked' : '';
-
-$mediaPick = function (string $key, string $label, string $kind, string $hint = '') use ($s) {
-    $m = media_get((int) $s[$key]);
-    ob_start(); ?>
-    <div class="field" data-media-pick data-kind="<?= e($kind) ?>">
-      <span class="field__label"><?= e($label) ?></span>
-      <div class="media-pick">
-        <span class="media-pick__img" data-preview><?= $m ? ($m['kind'] === 'image' ? '<img src="' . e($m['thumb']) . '" alt="">' : e($m['original_name'])) : '–' ?></span>
-        <input type="hidden" name="<?= e($key) ?>" value="<?= (int) $s[$key] ?>">
-        <div class="row">
-          <button type="button" class="btn btn--small" data-pick>Wählen</button>
-          <button type="button" class="btn btn--small btn--ghost" data-clear <?= $m ? '' : 'hidden' ?>>Entfernen</button>
-        </div>
-      </div>
-      <?php if ($hint): ?><p class="hint"><?= e($hint) ?></p><?php endif; ?>
-    </div>
-    <?php return ob_get_clean();
-};
 
 admin_head('Einstellungen', 'settings');
 ?>
@@ -83,12 +64,27 @@ admin_head('Einstellungen', 'settings');
   <section class="panel">
     <div class="panel__head"><h2>Allgemein</h2></div>
     <div class="settings-grid">
-      <label class="field"><span class="field__label">Name der Website (auch Logo-Text)</span><input type="text" name="site_title" value="<?= $v('site_title') ?>" required></label>
-      <label class="field"><span class="field__label">Untertitel</span><input type="text" name="tagline[de]" value="<?= $vt('tagline', 'de') ?>"></label>
-      <label class="field only-en"><span class="field__label">Untertitel (EN)</span><input type="text" name="tagline[en]" value="<?= $vt('tagline', 'en') ?>"></label>
+      <label class="field">
+        <span class="field__label">Name der Website (auch Logo-Text)</span>
+        <input type="text" name="site_title" value="<?= $v('site_title') ?>" required>
+      </label>
+      <label class="field">
+        <span class="field__label">Untertitel</span>
+        <input type="text" name="tagline[de]" value="<?= $vt('tagline', 'de') ?>">
+      </label>
+      <label class="field only-en">
+        <span class="field__label">Untertitel (EN)</span>
+        <input type="text" name="tagline[en]" value="<?= $vt('tagline', 'en') ?>">
+      </label>
     </div>
-    <label class="field"><span class="field__label">Beschreibung für Google (wenn eine Seite keine eigene hat)</span><textarea name="meta_description[de]" rows="2" maxlength="300"><?= $vt('meta_description', 'de') ?></textarea></label>
-    <label class="field only-en"><span class="field__label">Beschreibung (EN)</span><textarea name="meta_description[en]" rows="2" maxlength="300"><?= $vt('meta_description', 'en') ?></textarea></label>
+    <label class="field">
+      <span class="field__label">Beschreibung für Google (wenn eine Seite keine eigene hat)</span>
+      <textarea name="meta_description[de]" rows="2" maxlength="300"><?= $vt('meta_description', 'de') ?></textarea>
+    </label>
+    <label class="field only-en">
+      <span class="field__label">Beschreibung (EN)</span>
+      <textarea name="meta_description[en]" rows="2" maxlength="300"><?= $vt('meta_description', 'en') ?></textarea>
+    </label>
     <label class="field">
       <span class="field__label">Adresse der Website</span>
       <input type="url" name="site_url" value="<?= $v('site_url') ?>" placeholder="leer = automatisch (z. B. lokal)">
@@ -99,21 +95,33 @@ admin_head('Einstellungen', 'settings');
   <section class="panel">
     <div class="panel__head"><h2>Icons</h2><p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
     <div class="settings-grid">
-      <?= $mediaPick('favicon_id', 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
-      <?= $mediaPick('share_image_id', 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
+      <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
+      <?= admin_media_pick('share_image_id', (int) $s['share_image_id'], 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
     </div>
   </section>
 
   <section class="panel" id="darstellung">
-    <div class="panel__head"><h2>Darstellung</h2><p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
+    <div class="panel__head">
+      <h2>Darstellung</h2>
+      <p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p>
+    </div>
 
     <h3 class="field__label">Projektliste</h3>
     <div class="settings-grid">
       <label class="field"><span class="field__label">Projektliste: Spalten</span>
-        <select name="grid_columns"><?php foreach ([1, 2, 3, 4] as $n): ?><option value="<?= $n ?>" <?= $sel('grid_columns', $n) ?>><?= $n ?></option><?php endforeach; ?></select>
+        <select name="grid_columns">
+          <?php foreach ([1, 2, 3, 4] as $n): ?>
+            <option value="<?= $n ?>" <?= $sel('grid_columns', $n) ?>><?= $n ?></option>
+          <?php endforeach; ?>
+        </select>
       </label>
       <label class="field"><span class="field__label">Projektliste: Bildformat</span>
-        <select name="card_ratio"><?php foreach (['4/3' => 'Quer 4:3', '3/2' => 'Quer 3:2', '16/9' => 'Breit 16:9', '1/1' => 'Quadrat', '3/4' => 'Hoch 3:4'] as $r => $l): ?><option value="<?= $r ?>" <?= $sel('card_ratio', $r) ?>><?= $l ?></option><?php endforeach; ?></select>
+        <?php $ratios = ['4/3' => 'Quer 4:3', '3/2' => 'Quer 3:2', '16/9' => 'Breit 16:9', '1/1' => 'Quadrat', '3/4' => 'Hoch 3:4']; ?>
+        <select name="card_ratio">
+          <?php foreach ($ratios as $ratio => $ratioLabel): ?>
+            <option value="<?= $ratio ?>" <?= $sel('card_ratio', $ratio) ?>><?= $ratioLabel ?></option>
+          <?php endforeach; ?>
+        </select>
       </label>
     </div>
 

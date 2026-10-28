@@ -119,7 +119,12 @@ function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', s
         $attrs['width'] = (string) $m['width'];
         $attrs['height'] = (string) $m['height'];
     }
-    if ($lazy) {
+    // Das erste Bild im Inhalt ist meist das grösste sichtbare (für Google «LCP»):
+    // sofort und bevorzugt laden. Alle weiteren erst beim Hinscrollen.
+    if (empty($GLOBALS['first_image_done']) && $class !== 'logo__img') {
+        $GLOBALS['first_image_done'] = true;
+        $attrs['fetchpriority'] = 'high';
+    } elseif ($lazy) {
         $attrs['loading'] = 'lazy';
     }
     $attrs['decoding'] = 'async';

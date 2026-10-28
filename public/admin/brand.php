@@ -152,7 +152,6 @@ foreach ($fonts as $fk => $fl) {
     $fontFaces .= font_face_css($fk);
 }
 
-$logo = media_get((int) $s['logo_id']);
 
 // Speichern-Button oben rechts (gehört zum Formular «brand-form»)
 $actions = '<button class="btn btn--primary" type="submit" form="brand-form" data-save>Speichern</button>';
@@ -203,9 +202,18 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
       <?= $spaceField('space_s', 'Abstand klein') ?>
       <?= $spaceField('space_m', 'Abstand mittel') ?>
       <?= $spaceField('space_l', 'Abstand gross (zwischen Blöcken)') ?>
-      <label class="field"><span class="field__label">Maximale Inhaltsbreite (px)</span><input type="number" name="content_width" value="<?= (int) $s['content_width'] ?>" min="600" max="2400" step="10"></label>
-      <label class="field"><span class="field__label">Maximale Textbreite (px)</span><input type="number" name="text_width" value="<?= (int) $s['text_width'] ?>" min="400" max="1200" step="10"></label>
-      <label class="field"><span class="field__label">Ecken-Rundung (px)</span><input type="number" name="radius" value="<?= (int) $s['radius'] ?>" min="0" max="40" step="1"></label>
+      <label class="field">
+        <span class="field__label">Maximale Inhaltsbreite (px)</span>
+        <input type="number" name="content_width" value="<?= (int) $s['content_width'] ?>" min="600" max="2400" step="10">
+      </label>
+      <label class="field">
+        <span class="field__label">Maximale Textbreite (px)</span>
+        <input type="number" name="text_width" value="<?= (int) $s['text_width'] ?>" min="400" max="1200" step="10">
+      </label>
+      <label class="field">
+        <span class="field__label">Ecken-Rundung (px)</span>
+        <input type="number" name="radius" value="<?= (int) $s['radius'] ?>" min="0" max="40" step="1">
+      </label>
       <label class="field">
         <span class="field__label">Mobile bis Breite (px)</span>
         <input type="number" name="mobile_breakpoint" value="<?= (int) $s['mobile_breakpoint'] ?>" min="320" max="1400" step="1">
@@ -217,18 +225,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
   <section class="panel">
     <div class="panel__head"><h2>Logo</h2></div>
     <div class="settings-grid">
-      <div class="field" data-media-pick data-kind="image">
-        <span class="field__label">Logo (statt Text)</span>
-        <div class="media-pick">
-          <span class="media-pick__img" data-preview><?= $logo ? '<img src="' . e($logo['thumb']) . '" alt="">' : '–' ?></span>
-          <input type="hidden" name="logo_id" value="<?= (int) $s['logo_id'] ?>">
-          <div class="row">
-            <button type="button" class="btn btn--small" data-pick>Wählen</button>
-            <button type="button" class="btn btn--small btn--ghost" data-clear <?= $logo ? '' : 'hidden' ?>>Entfernen</button>
-          </div>
-        </div>
-        <p class="hint">PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.</p>
-      </div>
+      <?= admin_media_pick('logo_id', (int) $s['logo_id'], 'Logo (statt Text)', 'image', 'PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.') ?>
     </div>
   </section>
 </form>
