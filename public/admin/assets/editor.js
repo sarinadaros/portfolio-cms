@@ -813,6 +813,19 @@
       render(block.id);
     };
 
+    // Ein- und ausklappen: mit dem Knopf ▾ oder mit einem Klick auf die Kopfzeile
+    var collapseBtn = el('button', {
+      type: 'button', class: 'icon-btn', title: 'Ein-/Ausklappen', 'aria-label': 'Ein- oder ausklappen',
+      'aria-expanded': collapsed[block.id] ? 'false' : 'true', text: collapsed[block.id] ? '▸' : '▾'
+    });
+    var toggleCollapse = function () {
+      collapsed[block.id] = !collapsed[block.id];
+      node.classList.toggle('is-collapsed', collapsed[block.id]);
+      collapseBtn.textContent = collapsed[block.id] ? '▸' : '▾';
+      collapseBtn.setAttribute('aria-expanded', collapsed[block.id] ? 'false' : 'true');
+    };
+    collapseBtn.addEventListener('click', toggleCollapse);
+
     var head = el('div', { class: 'block-card__head' }, [
       handle,
       el('span', { class: 'block-card__type', text: def.label }),
@@ -835,11 +848,7 @@
           markDirty();
           render(copy.id);
         } }),
-        el('button', { type: 'button', class: 'icon-btn', title: 'Ein-/Ausklappen', 'aria-label': 'Ein- oder ausklappen', text: collapsed[block.id] ? '▸' : '▾', onclick: function (e) {
-          collapsed[block.id] = !collapsed[block.id];
-          node.classList.toggle('is-collapsed', collapsed[block.id]);
-          e.currentTarget.textContent = collapsed[block.id] ? '▸' : '▾';
-        } }),
+        collapseBtn,
         el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Block löschen', 'aria-label': 'Block löschen', text: '✕', onclick: function () {
           // Nachfrage direkt im Block statt als Browser-Fenster
           confirmBar.hidden = false;
@@ -862,6 +871,12 @@
     ]);
     confirmBar.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { e.stopPropagation(); confirmBar.hidden = true; }
+    });
+
+    // Klick auf die Kopfzeile klappt zu/auf – aber nicht bei Knöpfen, Gestaltung oder dem Griff zum Ziehen
+    head.addEventListener('click', function (e) {
+      if (e.target.closest('button, a, input, select, details, .handle')) return;
+      toggleCollapse();
     });
 
     var rerender = function () {

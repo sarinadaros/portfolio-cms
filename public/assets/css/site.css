@@ -976,7 +976,7 @@ figcaption,
 /* 8. Footer ---------------------------------------------------------- */
 
 .site-footer {
-  border-top: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  border-top: 1px solid var(--accent); /* Trennlinie zum Footer in der Akzentfarbe */
   padding-block: var(--space-m);
 }
 

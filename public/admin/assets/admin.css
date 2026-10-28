@@ -975,6 +975,13 @@ body.no-en .only-en {
   padding: 0.5rem 0.6rem 0.5rem 0.75rem;
   border-bottom: 1px solid var(--a-line);
   user-select: none;
+  cursor: pointer; /* Klick klappt den Block zu/auf */
+}
+
+/* Gesperrte Kästen (Header, Footer) und der Titel lassen sich nicht zuklappen */
+.block-card--locked .block-card__head,
+.block-card--title .block-card__head {
+  cursor: default;
 }
 
 .block-card.is-collapsed .block-card__head {
