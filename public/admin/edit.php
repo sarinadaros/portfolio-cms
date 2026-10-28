@@ -187,7 +187,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <div class="block-card block-card--locked" aria-label="Header (nur Ansicht)">
         <div class="block-card__head">
           <span class="block-card__type">Header</span>
-          <span class="block-card__lock">nur Ansicht</span>
+          <span class="block-card__tag">nur Ansicht</span>
           <span class="block-card__summary">
             <?= e($logoMedia ? 'Logo' : setting('site_title')) ?> · Menü: <?= e(implode(' · ', array_column(menu_links(), 'label')) ?: 'leer') ?>
           </span>
@@ -203,7 +203,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <?php else: ?>
           <?php // H1 = Hauptüberschrift. Ohne sichtbaren Titel wird die erste Überschrift zur H1. ?>
           <span class="block-card__type">Titel</span>
-          <span class="block-card__lock" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
+          <span class="block-card__tag" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
         <?php endif; ?>
       </div>
       <div class="block-card__body">
@@ -220,7 +220,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <div class="block-card block-card--locked block-card--locked-end" aria-label="Footer (nur Ansicht)">
         <div class="block-card__head">
           <span class="block-card__type">Footer</span>
-          <span class="block-card__lock">nur Ansicht</span>
+          <span class="block-card__tag">nur Ansicht</span>
           <span class="block-card__summary">
             <?= e(implode(' · ', array_map(fn ($b) => block_label($b['type']), footer_blocks())) ?: 'leer') ?>
           </span>

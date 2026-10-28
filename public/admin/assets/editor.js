@@ -391,7 +391,7 @@
         return [
           trField(d, 'text', null, { placeholder: 'Überschrift', multiline: true, rows: 1 }),
           el('div', { class: 'opts' }, [
-            selectField(d, 'size', 'Grösse', [['m', 'Klein'], ['l', 'Mittel'], ['xl', 'Gross']]),
+            selectField(d, 'size', 'Textstil', [['xl', 'H1 (gross)'], ['l', 'H2 (mittel)'], ['m', 'H3 (klein)']], refreshSummary),
             selectField(d, 'align', 'Ausrichtung', [['left', 'Links'], ['center', 'Zentriert']])
           ])
         ];
@@ -697,12 +697,39 @@
 
   /* ---------- Blockliste darstellen ---------- */
 
+  /*
+   * Welcher Textstil aus den Brand Guidelines ein Block verwendet (Etikett im Editor).
+   * Muss zu site.css passen. Blöcke ohne Eintrag haben eine eigene Gestaltung (z. B. Buttons).
+   */
+  var textStyles = {
+    intro: 'Lead',
+    heading: function (d) { return { xl: 'H1', l: 'H2', m: 'H3' }[d.size] || 'H2'; },
+    text: 'Body',
+    columns: 'Body',
+    image_text: 'Body',
+    accordion: 'Body',
+    links: 'Body',
+    quote: 'H2',
+    hero: 'H1 / H2',
+    image: 'Caption',
+    video: 'Caption',
+    gallery: 'Caption',
+    copyright: 'Caption'
+  };
+  function textStyleOf(block) {
+    var style = textStyles[block.type];
+    return typeof style === 'function' ? style(block.data) : (style || '');
+  }
+
   var summaries = [];
   function refreshSummary() {
     summaries.forEach(function (s) {
       var text = '';
       try { text = s.def.summary(s.block.data) || ''; } catch (e) { /* leer */ }
       s.node.textContent = text;
+      var style = textStyleOf(s.block);
+      s.styleNode.textContent = style;
+      s.styleNode.hidden = style === '';
     });
   }
 
@@ -754,7 +781,8 @@
     block.data = Object.assign(def.create(), block.data || {});
     var body = el('div', { class: 'block-card__body' });
     var summary = el('span', { class: 'block-card__summary' });
-    summaries.push({ node: summary, def: def, block: block });
+    var styleTag = el('span', { class: 'block-card__tag', title: 'Textstil aus den Brand Guidelines' });
+    summaries.push({ node: summary, styleNode: styleTag, def: def, block: block });
 
     var node = el('div', { class: 'block-card' + (collapsed[block.id] ? ' is-collapsed' : ''), 'data-id': block.id });
     var handle = el('span', { class: 'handle', title: 'Ziehen zum Verschieben', text: '⋮⋮' });
@@ -772,6 +800,7 @@
     var head = el('div', { class: 'block-card__head' }, [
       handle,
       el('span', { class: 'block-card__type', text: def.label }),
+      styleTag,
       summary,
       el('span', { class: 'block-card__tools' }, [
         el('button', { type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑', disabled: index === 0, onclick: function () { move(-1); } }),

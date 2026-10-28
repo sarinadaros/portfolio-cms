@@ -2058,7 +2058,7 @@ dialog::backdrop {
   border-bottom: 0;
 }
 
-.block-card__lock {
+.block-card__tag {
   font-size: 0.75rem;
   color: var(--a-muted);
   border: 1px solid var(--a-line-strong);
