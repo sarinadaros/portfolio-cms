@@ -60,7 +60,7 @@ function media_get(int $id, string $kind = ''): ?array
 function media_prepare(array $row): array
 {
     $row['id'] = (int) $row['id'];
-    $row['variants'] = json_decode_array($row['variants']);
+    $row['variants'] = media_variants($row['filename'], json_decode_array($row['variants']));
     $row['alt'] = json_decode_array($row['alt']) + ['de' => '', 'en' => ''];
     $row['url'] = upload_url($row['filename']);
     $row['thumb'] = media_src($row, 800);
@@ -68,15 +68,33 @@ function media_prepare(array $row): array
     return $row;
 }
 
-/** Bildadresse in passender Grösse */
+/**
+ * Verkleinerte Kopien eines Bildes, nach Breite sortiert: [['w' => 800, 'file' => 'sizes/…-800.webp'], …].
+ * Gespeichert sind sie entweder als Breite (ältere Bilder, gleiches Format wie das Original)
+ * oder mit Dateiname (neuere Bilder, meist WebP).
+ */
+function media_variants(string $filename, array $stored): array
+{
+    $list = [];
+    foreach ($stored as $v) {
+        // Nur Dateien im Ordner sizes/ mit Bild-Endung (Schutz, z. B. beim Löschen)
+        if (is_array($v) && isset($v['w'], $v['file']) && preg_match('~^sizes/[a-z0-9-]+\.(jpg|png|webp)$~', (string) $v['file'])) {
+            $list[] = ['w' => (int) $v['w'], 'file' => (string) $v['file']];
+        } elseif (is_numeric($v)) {
+            $list[] = ['w' => (int) $v, 'file' => variant_name($filename, (int) $v)];
+        }
+    }
+    usort($list, fn ($a, $b) => $a['w'] <=> $b['w']);
+    return $list;
+}
+
+/** Bildadresse in passender Grösse: die kleinste Kopie, die mindestens $width breit ist */
 function media_src(array $m, int $width = 0): string
 {
-    if ($width > 0 && !empty($m['variants'])) {
-        $variants = $m['variants'];
-        sort($variants);
-        foreach ($variants as $w) {
-            if ($w >= $width) {
-                return upload_url(variant_name($m['filename'], (int) $w));
+    if ($width > 0) {
+        foreach ($m['variants'] as $v) {
+            if ($v['w'] >= $width) {
+                return upload_url($v['file']);
             }
         }
     }
@@ -87,20 +105,20 @@ function media_src(array $m, int $width = 0): string
 function media_src_size(array $m, int $width): array
 {
     $w = (int) $m['width'];
-    foreach (array_map('intval', $m['variants']) as $variant) {
-        if ($variant >= $width && $variant < $w) {
-            $w = $variant; // es wird die kleinste passende Kopie geliefert
+    foreach ($m['variants'] as $v) {
+        if ($v['w'] >= $width && $v['w'] < $w) {
+            $w = $v['w']; // es wird die kleinste passende Kopie geliefert
         }
     }
     $h = $m['width'] ? (int) round($m['height'] * $w / $m['width']) : 0;
     return [$w, $h];
 }
 
-/** Dateiname einer verkleinerten Kopie, z. B. sizes/bild-abc-800.jpg */
-function variant_name(string $filename, int $width): string
+/** Dateiname einer verkleinerten Kopie, z. B. sizes/bild-abc-800.webp (ohne $ext: Format des Originals) */
+function variant_name(string $filename, int $width, string $ext = ''): string
 {
     $info = pathinfo($filename);
-    return 'sizes/' . $info['filename'] . '-' . $width . '.' . $info['extension'];
+    return 'sizes/' . $info['filename'] . '-' . $width . '.' . ($ext !== '' ? $ext : $info['extension']);
 }
 
 /**
@@ -114,8 +132,8 @@ function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', s
     }
     $alt = $altOverride !== '' ? $altOverride : tr($m['alt']);
     $srcset = [];
-    foreach ($m['variants'] as $w) {
-        $srcset[] = upload_url(variant_name($m['filename'], (int) $w)) . ' ' . (int) $w . 'w';
+    foreach ($m['variants'] as $v) {
+        $srcset[] = upload_url($v['file']) . ' ' . $v['w'] . 'w';
     }
     if ($m['width']) {
         $srcset[] = $m['url'] . ' ' . (int) $m['width'] . 'w';
@@ -244,7 +262,11 @@ function fix_orientation(string $path, string $mime): void
     imagedestroy($img);
 }
 
-/** Verkleinerte Kopien für schnelles Laden erzeugen (nur JPG, PNG, WebP) */
+/**
+ * Verkleinerte Kopien für schnelles Laden erzeugen (aus JPG, PNG, WebP).
+ * Gespeichert werden sie als WebP (kleiner), falls der Server das kann, sonst im Format des Originals.
+ * Gibt [['w' => 800, 'file' => 'sizes/…-800.webp'], …] zurück.
+ */
 function make_variants(string $path, string $mime, int $width): array
 {
     if (!function_exists('imagecreatetruecolor')) {
@@ -264,6 +286,7 @@ function make_variants(string $path, string $mime, int $width): array
         return [];
     }
     $height = imagesy($src);
+    $webp = function_exists('imagewebp') && (imagetypes() & IMG_WEBP);
     $made = [];
     foreach ($GLOBALS['config']['image_sizes'] as $w) {
         $w = (int) $w;
@@ -278,15 +301,17 @@ function make_variants(string $path, string $mime, int $width): array
             imagesavealpha($dst, true);
         }
         imagecopyresampled($dst, $src, 0, 0, 0, 0, $w, $newHeight, $width, $height);
-        $out = upload_path(variant_name(basename($path), $w));
-        $ok = match ($mime) {
-            'image/jpeg' => imagejpeg($dst, $out, 82),
-            'image/png' => imagepng($dst, $out, 7),
-            'image/webp' => imagewebp($dst, $out, 82),
+        $file = variant_name(basename($path), $w, $webp ? 'webp' : '');
+        $out = upload_path($file);
+        $ok = match (true) {
+            $webp => imagewebp($dst, $out, 80),
+            $mime === 'image/jpeg' => imagejpeg($dst, $out, 82),
+            $mime === 'image/png' => imagepng($dst, $out, 7),
+            default => imagewebp($dst, $out, 82),
         };
         imagedestroy($dst);
         if ($ok) {
-            $made[] = $w;
+            $made[] = ['w' => $w, 'file' => $file];
         }
     }
     imagedestroy($src);
@@ -301,8 +326,8 @@ function media_delete(int $id): void
         return;
     }
     @unlink(upload_path($m['filename']));
-    foreach ($m['variants'] as $w) {
-        @unlink(upload_path(variant_name($m['filename'], (int) $w)));
+    foreach ($m['variants'] as $v) {
+        @unlink(upload_path($v['file']));
     }
     q('DELETE FROM media WHERE id = ?', [$id]);
 }

@@ -333,7 +333,31 @@
     });
   }
 
-  /** Galerie: mehrere Bilder, sortierbar, mit Bildunterschrift */
+  /**
+   * Kurzes Alt-Text-Feld (z. B. in der Galerie): speichert direkt in der Mediathek,
+   * rot markiert, solange der Text fehlt.
+   */
+  function altInputSmall(m) {
+    var input = el('input', { type: 'text', class: 'alt-small', placeholder: 'Alt-Text fehlt', 'aria-label': 'Alt-Text (Bildbeschreibung)' });
+    input.value = (m.alt && m.alt.de) || '';
+    var mark = function () { input.classList.toggle('is-missing', input.value.trim() === ''); };
+    var timer;
+    input.addEventListener('input', function (e) {
+      e.stopPropagation(); // betrifft nicht den Seiteninhalt (kein «ungespeichert»)
+      mark();
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        CMS.api('media_update', { id: m.id, alt_de: input.value }).then(function (res) {
+          CMS.media[m.id] = res.item;
+        }).catch(function (err) { CMS.toast(err.message, 'error'); });
+      }, 600);
+    });
+    input.addEventListener('change', function (e) { e.stopPropagation(); });
+    mark();
+    return input;
+  }
+
+  /** Galerie: mehrere Bilder, sortierbar, mit Bildunterschrift und Alt-Text */
   function galleryField(d) {
     d.items = Array.isArray(d.items) ? d.items : [];
     var wrap = el('div', { class: 'field' });
@@ -363,7 +387,7 @@
           el('button', { type: 'button', class: 'gallery-edit__remove', 'aria-label': 'Bild entfernen', text: '×', onclick: function () {
             d.items.splice(i, 1); markDirty(); render(); refreshSummary();
           } })
-        ].concat(cap)));
+        ].concat(cap, m ? [altInputSmall(m)] : [])));
       });
       grid.appendChild(el('button', { type: 'button', class: 'gallery-edit__add', text: '+ Bilder hinzufügen', onclick: function () {
         CMS.pickMedia({ kind: 'image', multiple: true }).then(function (items) { if (items) add(items); });

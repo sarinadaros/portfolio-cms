@@ -72,10 +72,11 @@
     if (!button) return;
     var fieldset = button.closest('[data-style]');
     var name = fieldset.querySelector('[data-style-name]').value;
-    if (confirm('Stil «' + name + '» löschen? Er wird beim Speichern entfernt.')) {
+    CMS.confirmInline(button, 'Stil «' + name + '» löschen? (endgültig beim Speichern)', function () {
       fieldset.remove();
       updateAll();
-    }
+      markDirty();
+    });
   });
 
   form.addEventListener('input', updateAll);
@@ -91,9 +92,6 @@
   }
   form.addEventListener('input', markDirty);
   form.addEventListener('change', markDirty);
-  list.addEventListener('click', function (e) {
-    if (e.target.closest('[data-style-remove]')) markDirty();
-  });
   addButton.addEventListener('click', markDirty);
   form.addEventListener('submit', function () { dirty = false; });
 

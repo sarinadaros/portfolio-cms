@@ -2340,3 +2340,33 @@ dialog::backdrop {
 .block-card__confirm[hidden] {
   display: none;
 }
+
+/* Rückfrage «Wirklich löschen?» direkt neben dem Knopf (CMS.confirmInline in admin.js) */
+.inline-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.35rem 0 0.35rem 0.4rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  background: var(--a-danger-soft);
+  color: var(--a-danger);
+  font-size: 0.82rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+/* Alt-Text in der Galerie: rot, solange er fehlt */
+.alt-small {
+  font-size: 0.78rem !important;
+}
+
+.alt-small.is-missing {
+  border-color: var(--a-danger) !important;
+  background: var(--a-danger-soft) !important;
+}
+
+.alt-small.is-missing::placeholder {
+  color: var(--a-danger);
+}

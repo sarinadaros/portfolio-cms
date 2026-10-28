@@ -102,13 +102,44 @@
     b.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
   });
 
-  /* Rückfrage vor dem Löschen usw. */
+  /*
+   * Rückfrage direkt im CMS (statt Browser-Fenster): blendet neben dem Knopf
+   * «Frage · Löschen · Abbrechen» ein. onYes wird nur nach «Löschen» ausgeführt.
+   */
+  CMS.confirmInline = function (anchor, message, onYes, yesLabel) {
+    document.querySelectorAll('.inline-confirm').forEach(function (bar) { bar.remove(); });
+    var bar = CMS.el('span', { class: 'inline-confirm', role: 'alert' }, [
+      CMS.el('span', { text: message }),
+      CMS.el('button', { type: 'button', class: 'btn btn--small btn--danger', text: yesLabel || 'Löschen', onclick: function () {
+        bar.remove();
+        onYes();
+      } }),
+      CMS.el('button', { type: 'button', class: 'btn btn--small btn--ghost', 'data-cancel': '', text: 'Abbrechen', onclick: function () {
+        bar.remove();
+        anchor.focus();
+      } })
+    ]);
+    bar.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { bar.remove(); anchor.focus(); }
+    });
+    anchor.insertAdjacentElement('afterend', bar);
+    bar.querySelector('[data-cancel]').focus();
+  };
+
+  /* Knöpfe mit data-confirm (z. B. Papierkorb, Kategorie löschen): erst nach «Löschen» wirklich absenden */
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-confirm]');
-    if (b && !confirm(b.getAttribute('data-confirm'))) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    if (!b) return;
+    if (b.getAttribute('data-confirmed') === '1') {
+      b.removeAttribute('data-confirmed');
+      return; // bestätigt: normal weiter
     }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    CMS.confirmInline(b, b.getAttribute('data-confirm'), function () {
+      b.setAttribute('data-confirmed', '1');
+      b.click(); // nochmals klicken, jetzt bestätigt (Formular wird mit diesem Knopf abgeschickt)
+    });
   }, true);
 
   /* Meldungen nach einiger Zeit ausblenden */

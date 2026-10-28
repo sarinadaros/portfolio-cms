@@ -160,15 +160,16 @@
           ])
         ]),
         el('div', { class: 'dlg__foot' }, [
-          el('button', { type: 'button', class: 'btn btn--danger btn--ghost', text: 'Löschen', onclick: function () {
+          el('button', { type: 'button', class: 'btn btn--danger btn--ghost', text: 'Löschen', onclick: function (e) {
             var used = usage.getAttribute('data-count') !== '0';
-            var msg = used ? 'Diese Datei wird noch verwendet (siehe Hinweis). Trotzdem endgültig löschen?' : 'Datei endgültig löschen?';
-            if (!confirm(msg)) return;
-            CMS.api('media_delete', { id: item.id }).then(function () {
-              dialog.close();
-              CMS.toast('Gelöscht');
-              load();
-            }).catch(function (err) { CMS.toast(err.message, 'error'); });
+            var msg = used ? 'Wird noch verwendet. Trotzdem endgültig löschen?' : 'Datei endgültig löschen?';
+            CMS.confirmInline(e.currentTarget, msg, function () {
+              CMS.api('media_delete', { id: item.id }).then(function () {
+                dialog.close();
+                CMS.toast('Gelöscht');
+                load();
+              }).catch(function (err) { CMS.toast(err.message, 'error'); });
+            });
           } }),
           el('span', { style: 'flex:1' }),
           el('button', { type: 'button', class: 'btn btn--primary', text: 'Fertig', onclick: function () { dialog.close(); } })
@@ -254,11 +255,12 @@
     if (!name || !name.trim()) return;
     CMS.api('folder_rename', { id: f.id, name: name.trim() }).then(load).catch(function (err) { CMS.toast(err.message, 'error'); });
   });
-  $('[data-folder-delete]').addEventListener('click', function () {
+  $('[data-folder-delete]').addEventListener('click', function (e) {
     var f = state.folders.filter(function (x) { return String(x.id) === state.folder; })[0];
     if (!f) return;
-    if (!confirm('Ordner «' + f.name + '» löschen? Die Dateien bleiben erhalten und landen in «Ohne Ordner».')) return;
-    CMS.api('folder_delete', { id: f.id }).then(function () { state.folder = 'all'; load(); });
+    CMS.confirmInline(e.currentTarget, 'Ordner «' + f.name + '» löschen? Die Dateien landen in «Ohne Ordner».', function () {
+      CMS.api('folder_delete', { id: f.id }).then(function () { state.folder = 'all'; load(); });
+    });
   });
 
   load();
