@@ -1,0 +1,157 @@
+/* Gemeinsame Helfer für alle Admin-Seiten */
+(function () {
+  'use strict';
+  var CMS = window.CMS || (window.CMS = {});
+
+  if (!CMS.en) document.body.classList.add('no-en');
+
+  /** Anfrage an admin/api.php */
+  CMS.api = function (action, data, method) {
+    method = method || (data ? 'POST' : 'GET');
+    var url = CMS.base + '/admin/api.php?action=' + encodeURIComponent(action);
+    var opts = { method: method, headers: { 'X-CSRF-Token': CMS.csrf }, credentials: 'same-origin' };
+    if (method === 'GET' && data) {
+      url += '&' + new URLSearchParams(data).toString();
+    } else if (data) {
+      var fd = data instanceof FormData ? data : new FormData();
+      if (!(data instanceof FormData)) {
+        Object.keys(data).forEach(function (k) {
+          var v = data[k];
+          if (Array.isArray(v)) v.forEach(function (x) { fd.append(k + '[]', x); });
+          else fd.append(k, v === null || v === undefined ? '' : v);
+        });
+      }
+      opts.body = fd;
+    }
+    return fetch(url, opts).then(function (res) {
+      return res.text().then(function (text) {
+        var json;
+        try { json = JSON.parse(text); } catch (e) { json = { error: text.slice(0, 200) || 'Unerwartete Antwort vom Server.' }; }
+        if (!res.ok || json.error) throw new Error(json.error || ('Fehler ' + res.status));
+        return json;
+      });
+    });
+  };
+
+  /** Datei hochladen mit Fortschritt */
+  CMS.upload = function (file, folderId, onProgress) {
+    return new Promise(function (resolve, reject) {
+      var fd = new FormData();
+      fd.append('file', file);
+      fd.append('folder_id', folderId || '');
+      var xhr = new XMLHttpRequest();
+      xhr.open('POST', CMS.base + '/admin/api.php?action=upload');
+      xhr.setRequestHeader('X-CSRF-Token', CMS.csrf);
+      xhr.upload.onprogress = function (e) {
+        if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total);
+      };
+      xhr.onload = function () {
+        var json;
+        try { json = JSON.parse(xhr.responseText); } catch (e) {
+          json = { error: xhr.status === 413 ? 'Datei zu gross für den Server.' : 'Upload fehlgeschlagen (' + xhr.status + ').' };
+        }
+        if (xhr.status >= 400 || json.error) reject(new Error(json.error || 'Upload fehlgeschlagen.'));
+        else resolve(json.item);
+      };
+      xhr.onerror = function () { reject(new Error('Verbindung unterbrochen.')); };
+      xhr.send(fd);
+    });
+  };
+
+  CMS.el = function (tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v === null || v === undefined || v === false) return;
+        if (k === 'class') el.className = v;
+        else if (k === 'text') el.textContent = v;
+        else if (k === 'html') el.innerHTML = v;
+        else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+        else if (v === true) el.setAttribute(k, '');
+        else el.setAttribute(k, v);
+      });
+    }
+    (children || []).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    });
+    return el;
+  };
+
+  CMS.toast = function (message, type) {
+    var t = CMS.el('div', { class: 'flash flash--' + (type || 'ok'), role: 'status', text: message });
+    t.style.cssText = 'position:fixed;right:1rem;bottom:1rem;z-index:999;margin:0;box-shadow:0 6px 24px rgb(0 0 0 / .15)';
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, type === 'error' ? 6000 : 2500);
+  };
+
+  /** Textfelder wachsen mit dem Inhalt */
+  CMS.autosize = function (ta) {
+    var fit = function () { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    ta.addEventListener('input', fit);
+    requestAnimationFrame(fit);
+  };
+  document.querySelectorAll('textarea[data-autosize]').forEach(CMS.autosize);
+
+  /* Seitenleiste auf dem Handy */
+  document.querySelectorAll('[data-sidebar-toggle]').forEach(function (b) {
+    b.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
+  });
+
+  /* Rückfrage vor dem Löschen usw. */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-confirm]');
+    if (b && !confirm(b.getAttribute('data-confirm'))) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+
+  /* Meldungen nach einiger Zeit ausblenden */
+  document.querySelectorAll('.content ~ .flash, .main > .flash').forEach(function (f) {
+    if (!f.classList.contains('flash--error') && !f.classList.contains('flash--warn')) {
+      setTimeout(function () { f.style.transition = 'opacity .4s'; f.style.opacity = '0'; setTimeout(function () { f.remove(); }, 400); }, 3500);
+    }
+  });
+
+  /** Einfaches Sortieren per Ziehen (Listen, Galerie) */
+  CMS.sortable = function (container, itemSelector, onEnd) {
+    var dragging = null;
+    container.addEventListener('dragstart', function (e) {
+      var item = e.target.closest(itemSelector);
+      if (!item || item.parentNode !== container) return;
+      if (e.target.closest('input, textarea, [contenteditable="true"]')) { e.preventDefault(); return; }
+      dragging = item;
+      item.classList.add('is-dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/plain', 'sort'); } catch (err) { /* IE */ }
+    });
+    container.addEventListener('dragover', function (e) {
+      if (!dragging) return;
+      e.preventDefault();
+      var over = e.target.closest(itemSelector);
+      if (!over || over === dragging || over.parentNode !== container) return;
+      var rect = over.getBoundingClientRect();
+      var horizontal = getComputedStyle(container).display === 'grid' && rect.width < container.clientWidth * 0.8;
+      var after = horizontal ? (e.clientX > rect.left + rect.width / 2) : (e.clientY > rect.top + rect.height / 2);
+      container.insertBefore(dragging, after ? over.nextSibling : over);
+    });
+    container.addEventListener('dragend', function () {
+      if (!dragging) return;
+      dragging.classList.remove('is-dragging');
+      dragging = null;
+      if (onEnd) onEnd();
+    });
+  };
+
+  /* Übersicht: Reihenfolge speichern */
+  document.querySelectorAll('[data-sortable]').forEach(function (list) {
+    CMS.sortable(list, '.list__row', function () {
+      var ids = Array.prototype.map.call(list.querySelectorAll('.list__row'), function (r) { return r.getAttribute('data-id'); });
+      CMS.api('sort', { type: list.getAttribute('data-sortable'), ids: ids })
+        .then(function () { CMS.toast('Reihenfolge gespeichert'); })
+        .catch(function (err) { CMS.toast(err.message, 'error'); });
+    });
+  });
+})();

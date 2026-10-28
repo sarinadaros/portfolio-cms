@@ -1,0 +1,199 @@
+<?php
+declare(strict_types=1);
+
+/**
+ * Datenbank: eine einzige Datei (data/cms.sqlite).
+ * Backup = diese Datei + der Ordner uploads/ kopieren.
+ */
+function db(): PDO
+{
+    static $pdo = null;
+    if ($pdo) {
+        return $pdo;
+    }
+    $dir = ROOT . '/data';
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+    $pdo = new PDO('sqlite:' . $dir . '/cms.sqlite');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA foreign_keys = ON');
+    $pdo->exec('PRAGMA busy_timeout = 5000');
+    migrate($pdo);
+    return $pdo;
+}
+
+function q(string $sql, array $params = []): PDOStatement
+{
+    $stmt = db()->prepare($sql);
+    $stmt->execute($params);
+    return $stmt;
+}
+
+/**
+ * Änderungen an der Datenbank laufen schrittweise.
+ * Neue Schritte immer UNTEN anhängen, nie bestehende ändern.
+ */
+function migrate(PDO $pdo): void
+{
+    $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
+
+    $steps = [
+        1 => function (PDO $pdo): void {
+            $pdo->exec("
+                CREATE TABLE users (
+                    id INTEGER PRIMARY KEY,
+                    email TEXT NOT NULL UNIQUE,
+                    name TEXT NOT NULL DEFAULT '',
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE login_attempts (
+                    ip TEXT NOT NULL,
+                    attempted_at INTEGER NOT NULL
+                );
+                CREATE TABLE settings (
+                    key TEXT PRIMARY KEY,
+                    value TEXT
+                );
+                CREATE TABLE folders (
+                    id INTEGER PRIMARY KEY,
+                    name TEXT NOT NULL
+                );
+                CREATE TABLE media (
+                    id INTEGER PRIMARY KEY,
+                    filename TEXT NOT NULL,
+                    original_name TEXT NOT NULL,
+                    mime TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    size INTEGER NOT NULL DEFAULT 0,
+                    width INTEGER,
+                    height INTEGER,
+                    variants TEXT NOT NULL DEFAULT '[]',
+                    alt TEXT NOT NULL DEFAULT '{}',
+                    folder_id INTEGER REFERENCES folders(id) ON DELETE SET NULL,
+                    created_at TEXT NOT NULL
+                );
+                CREATE TABLE entries (
+                    id INTEGER PRIMARY KEY,
+                    type TEXT NOT NULL CHECK (type IN ('page','project')),
+                    slug TEXT NOT NULL,
+                    title TEXT NOT NULL DEFAULT '{}',
+                    intro TEXT NOT NULL DEFAULT '{}',
+                    seo TEXT NOT NULL DEFAULT '{}',
+                    meta TEXT NOT NULL DEFAULT '{}',
+                    blocks TEXT NOT NULL DEFAULT '[]',
+                    layout TEXT NOT NULL DEFAULT 'standard',
+                    cover_id INTEGER REFERENCES media(id) ON DELETE SET NULL,
+                    status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft','published')),
+                    show_title INTEGER NOT NULL DEFAULT 1,
+                    in_menu INTEGER NOT NULL DEFAULT 0,
+                    in_footer INTEGER NOT NULL DEFAULT 0,
+                    position INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    published_at TEXT,
+                    UNIQUE (type, slug)
+                );
+                CREATE TABLE categories (
+                    id INTEGER PRIMARY KEY,
+                    name TEXT NOT NULL DEFAULT '{}',
+                    slug TEXT NOT NULL UNIQUE
+                );
+                CREATE TABLE entry_categories (
+                    entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+                    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+                    PRIMARY KEY (entry_id, category_id)
+                );
+                CREATE TABLE templates (
+                    id INTEGER PRIMARY KEY,
+                    name TEXT NOT NULL,
+                    type TEXT NOT NULL CHECK (type IN ('page','project')),
+                    layout TEXT NOT NULL DEFAULT 'standard',
+                    blocks TEXT NOT NULL DEFAULT '[]',
+                    created_at TEXT NOT NULL
+                );
+            ");
+            seed_content($pdo);
+        },
+    ];
+
+    foreach ($steps as $number => $step) {
+        if ($number > $version) {
+            $pdo->beginTransaction();
+            try {
+                $step($pdo);
+                $pdo->exec('PRAGMA user_version = ' . (int) $number);
+                $pdo->commit();
+            } catch (Throwable $err) {
+                $pdo->rollBack();
+                throw $err;
+            }
+        }
+    }
+}
+
+/** Startinhalte beim allerersten Start */
+function seed_content(PDO $pdo): void
+{
+    $time = date('Y-m-d H:i:s');
+    $id = fn () => bin2hex(random_bytes(4));
+    $txt = fn (string $html) => ['de' => $html, 'en' => ''];
+
+    $pages = [
+        // slug, Titel, Status, im Menü, im Footer, Titel zeigen, Position, Blöcke
+        ['home', 'Home', 'published', 0, 0, 0, 0, [
+            ['id' => $id(), 'type' => 'heading', 'data' => ['text' => $txt('Sarina Daros – Design, Motion und Video'), 'size' => 'xl', 'align' => 'left']],
+            ['id' => $id(), 'type' => 'projects', 'data' => ['filter' => true, 'category' => 0, 'limit' => 0]],
+        ]],
+        ['projekte', 'Projekte', 'published', 1, 0, 1, 1, [
+            ['id' => $id(), 'type' => 'projects', 'data' => ['filter' => true, 'category' => 0, 'limit' => 0]],
+        ]],
+        ['ueber-mich', 'Über mich', 'draft', 1, 0, 1, 2, [
+            ['id' => $id(), 'type' => 'image_text', 'data' => ['media_id' => 0, 'side' => 'left', 'html' => $txt('<p>Hier steht ein kurzer Text über dich.</p>')]],
+        ]],
+        ['kontakt', 'Kontakt', 'draft', 1, 0, 1, 3, [
+            ['id' => $id(), 'type' => 'text', 'data' => ['width' => 'normal', 'html' => $txt('<p>Schreib mir eine E-Mail.</p>')]],
+        ]],
+        ['impressum', 'Impressum', 'draft', 0, 1, 1, 4, [
+            ['id' => $id(), 'type' => 'text', 'data' => ['width' => 'normal', 'html' => $txt('<p>Name, Adresse, E-Mail</p>')]],
+        ]],
+        ['datenschutz', 'Datenschutz', 'draft', 0, 1, 1, 5, [
+            ['id' => $id(), 'type' => 'text', 'data' => ['width' => 'normal', 'html' => $txt('<p>Datenschutzerklärung</p>')]],
+        ]],
+    ];
+
+    $stmt = $pdo->prepare('INSERT INTO entries (type, slug, title, blocks, status, in_menu, in_footer, show_title, position, created_at, updated_at, published_at)
+        VALUES (\'page\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+    foreach ($pages as [$slug, $title, $status, $menu, $footer, $showTitle, $pos, $blocks]) {
+        $stmt->execute([$slug, to_json(['de' => $title, 'en' => '']), to_json($blocks), $status, $menu, $footer, $showTitle, $pos, $time, $time, $status === 'published' ? $time : null]);
+    }
+
+    // Vorlagen, die du im Admin anpassen, löschen oder ergänzen kannst
+    $templates = [
+        ['Projekt: Bilder', 'project', 'standard', [
+            ['id' => $id(), 'type' => 'text', 'data' => ['width' => 'normal', 'html' => $txt('<p>Worum geht es im Projekt? Was war deine Aufgabe?</p>')]],
+            ['id' => $id(), 'type' => 'image', 'data' => ['media_id' => 0, 'width' => 'wide', 'caption' => $txt('')]],
+            ['id' => $id(), 'type' => 'columns', 'data' => ['cols' => [$txt('<h3>Aufgabe</h3><p>…</p>'), $txt('<h3>Umsetzung</h3><p>…</p>')]]],
+            ['id' => $id(), 'type' => 'gallery', 'data' => ['items' => [], 'columns' => 3]],
+        ]],
+        ['Projekt: Video', 'project', 'hero', [
+            ['id' => $id(), 'type' => 'video', 'data' => ['source' => 'youtube', 'url' => '', 'media_id' => 0, 'width' => 'wide', 'loop' => false, 'caption' => $txt('')]],
+            ['id' => $id(), 'type' => 'columns', 'data' => ['cols' => [$txt('<h3>Idee</h3><p>…</p>'), $txt('<h3>Umsetzung</h3><p>…</p>')]]],
+            ['id' => $id(), 'type' => 'gallery', 'data' => ['items' => [], 'columns' => 3]],
+        ]],
+        ['Seite: Text', 'page', 'standard', [
+            ['id' => $id(), 'type' => 'text', 'data' => ['width' => 'normal', 'html' => $txt('<p>…</p>')]],
+        ]],
+    ];
+    $stmt = $pdo->prepare('INSERT INTO templates (name, type, layout, blocks, created_at) VALUES (?, ?, ?, ?, ?)');
+    foreach ($templates as [$name, $type, $layout, $blocks]) {
+        $stmt->execute([$name, $type, $layout, to_json($blocks), $time]);
+    }
+
+    $stmt = $pdo->prepare('INSERT INTO categories (name, slug) VALUES (?, ?)');
+    foreach (['Grafikdesign', 'Motion Design', 'Video', 'Social Media'] as $cat) {
+        $stmt->execute([to_json(['de' => $cat, 'en' => '']), slugify($cat)]);
+    }
+}

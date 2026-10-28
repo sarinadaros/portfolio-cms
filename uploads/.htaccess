@@ -1,0 +1,5 @@
+# In diesem Ordner nie Skripte ausführen
+<FilesMatch "\.(php\d?|phtml|phar|pl|py|cgi|sh)$">
+  Require all denied
+</FilesMatch>
+Options -Indexes

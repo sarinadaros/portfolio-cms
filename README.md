@@ -1,0 +1,131 @@
+# Portfolio-CMS
+
+Ein eigenes, schlankes Content-Management-System für mein Portfolio (sarinadaros.ch), ohne WordPress.
+Projekt im Modul Interaktive Medien 5 an der FHGR.
+
+**Fragestellung:** Wie kann ich ein eigenes, möglichst einfaches CMS entwickeln, mit dem ich mein Portfolio ohne WordPress selbst pflege?
+
+## Funktionen
+
+- **Geschützter Admin-Bereich** mit Login (Passwort-Hash, CSRF-Schutz, Sperre nach 5 Fehlversuchen)
+- **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
+- **Baukasten mit Blöcken:** Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Abstand, Projektliste mit Filter
+- **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
+- **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
+- **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
+- **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
+- **Anpassbares Design** im Admin: Farben (mit Vorlagen), Schriften (auch eigene .woff2), Textgrösse, Rundungen, Breiten, Abstände, Spalten und Bildformat der Projektliste, Animationen
+- **Flüssiges Scrolling:** Lenis, sanftes Einblenden beim Scrollen, Kopfzeile verschwindet beim Runterscrollen. Respektiert «Bewegung reduzieren»
+- **Responsive** von Handy bis grossem Bildschirm, auch im Admin
+- **Mehrsprachig (optional):** Englisch in den Einstellungen einschalten; fehlende Übersetzungen zeigen Deutsch
+- **SEO:** Titel und Beschreibung pro Seite, Teilen-Vorschau, Sitemap, `noindex` während der Testphase
+- **Backup:** Datenbank im Admin herunterladen
+
+## Technik
+
+| Bereich | Wahl | Warum |
+|---|---|---|
+| Backend | PHP 8.1+ ohne Framework | läuft auf dem Infomaniak-Hosting, überschaubar |
+| Datenbank | SQLite (eine Datei) | keine Einrichtung, einfaches Backup |
+| Frontend | HTML, CSS, wenig JavaScript | volle Kontrolle über das Design |
+| Scrollen | [Lenis](https://github.com/darkroomengineering/lenis) (lokal eingebunden, MIT) | weiches Scrollen ohne externe Server |
+| Admin | Vanilla JavaScript | keine Build-Tools nötig |
+
+Blöcke werden pro Seite als JSON gespeichert, übersetzbare Felder als `{"de": "...", "en": "..."}`.
+Datenbank-Änderungen laufen über Migrationen (`PRAGMA user_version` in `inc/db.php`).
+
+## Ordnerstruktur
+
+```
+index.php              Eingang für alle öffentlichen Seiten (Adressen auswerten)
+router.php             nur lokal: ersetzt .htaccess beim PHP-Testserver
+config.php             technische Grundeinstellungen
+inc/                   Logik: Datenbank, Login, Blöcke, Medien, Einstellungen
+inc/views/             Vorlagen der Website (Layout, Seite, Projekt, 404)
+assets/css/site.css    Design der Website (nutzt Variablen aus den Einstellungen)
+assets/js/site.js      Menü, Filter, Lightbox, Scrollen
+admin/                 Admin-Bereich (Übersicht, Editor, Mediathek, Kategorien, Vorlagen, Einstellungen)
+data/                  Datenbank (nicht öffentlich, nicht auf GitHub)
+uploads/               hochgeladene Dateien (nicht auf GitHub)
+.vscode/               Startbefehl für VS Code
+```
+
+## Lokal testen mit VS Code
+
+### Einmalig: PHP installieren (Mac)
+
+Im Terminal:
+
+```bash
+# Homebrew, falls noch nicht installiert: https://brew.sh
+brew install php
+php -v    # sollte 8.1 oder höher zeigen
+```
+
+### Starten
+
+1. Ordner `portfolio-cms` in VS Code öffnen (**File → Open Folder…**)
+2. **Terminal → Run Task… → CMS starten** (oder `Cmd+Shift+B`)
+3. Im Browser öffnen: **http://localhost:8000/admin/**
+4. Beim ersten Aufruf legst du deinen Admin-Zugang an (E-Mail + Passwort)
+5. Die Website siehst du unter **http://localhost:8000/**
+
+Stoppen: im Terminal-Fenster `Ctrl+C`.
+
+Ohne VS Code-Task geht es auch direkt im Terminal (im Ordner `portfolio-cms`):
+
+```bash
+php -d upload_max_filesize=256M -d post_max_size=260M -S localhost:8000 router.php
+```
+
+Tipp: `config.local.example.php` kopieren, Kopie `config.local.php` nennen. Dann siehst du lokal PHP-Fehler direkt im Browser.
+
+### Neu beginnen
+
+Server stoppen, `data/cms.sqlite` sowie die Dateien in `uploads/` löschen, Server wieder starten.
+
+## Erste Schritte im Admin
+
+1. **Einstellungen:** Name, Farben, Schrift, Footer-Links
+2. **Kategorien** prüfen (Grafikdesign, Motion Design, Video, Social Media sind angelegt)
+3. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
+4. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
+5. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
+6. Reihenfolge der Projekte und Menüpunkte in der **Übersicht** per Ziehen
+
+## Später online stellen (Infomaniak)
+
+Erst, wenn alles bereit ist:
+
+1. Im Infomaniak-Manager eine **Subdomain** anlegen, z. B. `neu.sarinadaros.ch`, und **SSL** (Let's Encrypt) aktivieren. PHP-Version 8.1 oder höher wählen.
+2. Alle Dateien per **SFTP** (z. B. Cyberduck/FileZilla) in den Ordner der Subdomain hochladen.
+   Inhalte von lokal mitnehmen: `data/cms.sqlite` und den Ordner `uploads/` ebenfalls hochladen.
+   Bei späteren Updates `data/` und `uploads/` **nicht** überschreiben.
+3. Die Ordner `data/` und `uploads/` brauchen Schreibrechte (meist schon so).
+4. Im Admin unter **Einstellungen → Adresse der Website** `https://neu.sarinadaros.ch` eintragen.
+5. In `.htaccess` die zwei Zeilen für «immer HTTPS» einkommentieren.
+6. Testen: Login, Hochladen, Seiten, Handy.
+
+### Wechsel auf sarinadaros.ch
+
+1. Im Infomaniak-Manager die Hauptdomain auf den Ordner der neuen Website zeigen lassen (oder die Dateien in den Ordner der Hauptdomain kopieren). Vorher die alte WordPress-Seite sichern.
+2. **Einstellungen → Adresse der Website** auf `https://sarinadaros.ch` ändern.
+3. **Einstellungen → Suchmaschinen:** «vor Google verstecken» ausschalten.
+4. Optional: alte WordPress-Adressen per Weiterleitung in `.htaccess` auf die neuen Projekte umleiten.
+
+## Sicherheit
+
+- Passwörter mit `password_hash()`, Sitzung mit `HttpOnly`/`SameSite`
+- Jedes Formular und jede Admin-Anfrage mit CSRF-Token
+- Alle Ausgaben mit `htmlspecialchars()`; formatierter Text wird beim Speichern auf erlaubte Tags reduziert
+- Uploads: Endung **und** Dateiinhalt werden geprüft, zufällige Dateinamen, in `uploads/` wird kein PHP ausgeführt
+- `data/` und `inc/` sind von aussen gesperrt
+- Besucher bekommen keine Cookies; YouTube läuft über `youtube-nocookie.com`, Vimeo mit «Do not track»
+
+## Learnings, Schwierigkeiten, Ressourcen
+
+*(Hier während des Projekts ergänzen.)*
+
+- Learnings:
+- Schwierigkeiten:
+- Ressourcen: PHP-Handbuch (php.net), MDN Web Docs, Lenis-Dokumentation, Claude (Anthropic) als Coding-Assistenz

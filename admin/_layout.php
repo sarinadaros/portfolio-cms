@@ -1,0 +1,105 @@
+<?php
+/** Gerüst des Admin-Bereichs: Seitenleiste links, Inhalt rechts */
+
+function admin_head(string $title, string $active = '', array $opts = []): void
+{
+    $bare = !empty($opts['bare']);
+    $GLOBALS['admin_bare'] = $bare;
+    ?>
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title><?= e($title) ?> · Admin</title>
+<link rel="stylesheet" href="<?= e(asset('admin/assets/admin.css')) ?>">
+<script>
+  window.CMS = {
+    base: <?= json_encode(base()) ?>,
+    csrf: <?= json_encode(session_status() === PHP_SESSION_ACTIVE ? csrf_token() : '') ?>,
+    en: <?= json_encode(en_enabled()) ?>
+  };
+</script>
+</head>
+<body class="<?= $bare ? 'is-bare' : 'has-sidebar' ?>">
+<?php if (!$bare): ?>
+<?php admin_sidebar($active); ?>
+<div class="main">
+  <header class="topbar">
+    <button class="topbar__menu" type="button" data-sidebar-toggle aria-label="Navigation öffnen">☰</button>
+    <h1 class="topbar__title"><?= e($title) ?></h1>
+    <?php if (!empty($opts['actions'])): ?><div class="topbar__actions"><?= $opts['actions'] ?></div><?php endif; ?>
+  </header>
+  <?php foreach (take_flashes() as $f): ?>
+    <div class="flash flash--<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></div>
+  <?php endforeach; ?>
+  <div class="content">
+<?php else: ?>
+<div class="bare">
+<?php endif;
+}
+
+function admin_foot(array $scripts = []): void
+{
+    ?>
+  </div>
+<?php if (empty($GLOBALS['admin_bare'])): ?></div><?php endif; ?>
+<script src="<?= e(asset('admin/assets/admin.js')) ?>"></script>
+<?php foreach ($scripts as $s): ?>
+<script src="<?= e(asset('admin/assets/' . $s)) ?>"></script>
+<?php endforeach; ?>
+</body>
+</html>
+<?php
+}
+
+function admin_sidebar(string $active): void
+{
+    $pages = entries('page', false);
+    $projects = entries('project', false);
+    $currentId = (int) ($_GET['id'] ?? 0);
+    $item = function (array $e) use ($active, $currentId): string {
+        $is = $active === 'edit' && $currentId === $e['id'];
+        $title = tr($e['title'], 'de') ?: '(ohne Titel)';
+        return '<li><a href="' . e(url('admin/edit.php?id=' . $e['id'])) . '"' . ($is ? ' aria-current="page"' : '') . '>'
+            . '<span class="dot dot--' . e($e['status']) . '" title="' . ($e['status'] === 'published' ? 'Veröffentlicht' : 'Entwurf') . '"></span>'
+            . '<span class="sidebar__label">' . e($title) . '</span></a></li>';
+    };
+    $link = fn (string $key, string $href, string $label) => '<a href="' . e(url($href)) . '"' . ($active === $key ? ' aria-current="page"' : '') . '>' . e($label) . '</a>';
+    ?>
+<aside class="sidebar" data-sidebar>
+  <div class="sidebar__head">
+    <a class="sidebar__brand" href="<?= e(url('admin/')) ?>"><?= e(setting('site_title')) ?></a>
+    <a class="sidebar__view" href="<?= e(url('')) ?>" target="_blank" rel="noopener" title="Website in neuem Tab öffnen">Website ↗</a>
+  </div>
+  <nav class="sidebar__nav">
+    <?= $link('overview', 'admin/', 'Übersicht') ?>
+
+    <div class="sidebar__group">
+      <div class="sidebar__group-head"><span>Seiten</span><a class="sidebar__add" href="<?= e(url('admin/new.php?type=page')) ?>" title="Neue Seite">+ Neu</a></div>
+      <ul><?php foreach ($pages as $p) echo $item($p); ?></ul>
+    </div>
+
+    <div class="sidebar__group">
+      <div class="sidebar__group-head"><span>Projekte</span><a class="sidebar__add" href="<?= e(url('admin/new.php?type=project')) ?>" title="Neues Projekt">+ Neu</a></div>
+      <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
+      <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>
+    </div>
+
+    <div class="sidebar__group sidebar__group--tools">
+      <?= $link('media', 'admin/media.php', 'Mediathek') ?>
+      <?= $link('categories', 'admin/categories.php', 'Kategorien') ?>
+      <?= $link('templates', 'admin/templates.php', 'Vorlagen') ?>
+      <?= $link('settings', 'admin/settings.php', 'Einstellungen') ?>
+    </div>
+  </nav>
+  <form class="sidebar__foot" method="post" action="<?= e(url('admin/logout.php')) ?>">
+    <?= csrf_field() ?>
+    <span><?= e(current_user()['email'] ?? '') ?></span>
+    <button type="submit" class="linkbtn">Abmelden</button>
+  </form>
+</aside>
+<div class="sidebar-backdrop" data-sidebar-toggle></div>
+<?php
+}

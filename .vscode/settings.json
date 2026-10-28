@@ -1,0 +1,7 @@
+{
+  "files.exclude": { "uploads/sizes": true },
+  "search.exclude": { "uploads": true, "data": true, "assets/js/vendor": true },
+  "editor.tabSize": 4,
+  "[css]": { "editor.tabSize": 2 },
+  "[javascript]": { "editor.tabSize": 2 }
+}

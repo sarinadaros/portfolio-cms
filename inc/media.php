@@ -1,0 +1,322 @@
+<?php
+declare(strict_types=1);
+
+/** Erlaubte Dateitypen: Endung => [MIME-Typen, Art] */
+function upload_types(): array
+{
+    return [
+        'jpg' => [['image/jpeg'], 'image'],
+        'jpeg' => [['image/jpeg'], 'image'],
+        'png' => [['image/png'], 'image'],
+        'gif' => [['image/gif'], 'image'],
+        'webp' => [['image/webp'], 'image'],
+        'avif' => [['image/avif'], 'image'],
+        'mp4' => [['video/mp4', 'application/mp4'], 'video'],
+        'm4v' => [['video/mp4', 'video/x-m4v'], 'video'],
+        'webm' => [['video/webm'], 'video'],
+        'mov' => [['video/quicktime'], 'video'],
+        'pdf' => [['application/pdf'], 'file'],
+        'woff2' => [['font/woff2', 'application/octet-stream', 'application/font-woff2'], 'font'],
+        'woff' => [['font/woff', 'application/font-woff', 'application/octet-stream'], 'font'],
+    ];
+}
+
+function media_get(int $id): ?array
+{
+    if ($id <= 0) {
+        return null;
+    }
+    static $cache = [];
+    if (!array_key_exists($id, $cache)) {
+        $row = q('SELECT * FROM media WHERE id = ?', [$id])->fetch();
+        $cache[$id] = $row ? media_prepare($row) : null;
+    }
+    return $cache[$id];
+}
+
+function media_prepare(array $row): array
+{
+    $row['id'] = (int) $row['id'];
+    $row['variants'] = json_decode_array($row['variants']);
+    $row['alt'] = json_decode_array($row['alt']) + ['de' => '', 'en' => ''];
+    $row['url'] = url('uploads/' . $row['filename']);
+    $row['thumb'] = media_src($row, 800);
+    $row['folder_id'] = $row['folder_id'] !== null ? (int) $row['folder_id'] : null;
+    return $row;
+}
+
+/** Bildadresse in passender Grösse */
+function media_src(array $m, int $width = 0): string
+{
+    if ($width > 0 && !empty($m['variants'])) {
+        $variants = $m['variants'];
+        sort($variants);
+        foreach ($variants as $w) {
+            if ($w >= $width) {
+                return url('uploads/' . variant_name($m['filename'], (int) $w));
+            }
+        }
+    }
+    return url('uploads/' . $m['filename']);
+}
+
+function variant_name(string $filename, int $width): string
+{
+    $info = pathinfo($filename);
+    return 'sizes/' . $info['filename'] . '-' . $width . '.' . $info['extension'];
+}
+
+/**
+ * <img> mit srcset, damit der Browser die passende Grösse lädt.
+ * $sizes: wie breit das Bild auf der Seite etwa ist (für den Browser).
+ */
+function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', string $class = '', bool $lazy = true): string
+{
+    if (!$m || $m['kind'] !== 'image') {
+        return '';
+    }
+    $alt = $altOverride !== '' ? $altOverride : tr($m['alt']);
+    $srcset = [];
+    foreach ($m['variants'] as $w) {
+        $srcset[] = url('uploads/' . variant_name($m['filename'], (int) $w)) . ' ' . (int) $w . 'w';
+    }
+    if ($m['width']) {
+        $srcset[] = $m['url'] . ' ' . (int) $m['width'] . 'w';
+    }
+    $attrs = [
+        'src' => media_src($m, 1600),
+        'alt' => $alt,
+    ];
+    if (count($srcset) > 1) {
+        $attrs['srcset'] = implode(', ', $srcset);
+        $attrs['sizes'] = $sizes;
+    }
+    if ($m['width'] && $m['height']) {
+        $attrs['width'] = (string) $m['width'];
+        $attrs['height'] = (string) $m['height'];
+    }
+    if ($lazy) {
+        $attrs['loading'] = 'lazy';
+    }
+    $attrs['decoding'] = 'async';
+    if ($class !== '') {
+        $attrs['class'] = $class;
+    }
+    $html = '<img';
+    foreach ($attrs as $k => $v) {
+        $html .= ' ' . $k . '="' . e($v) . '"';
+    }
+    return $html . '>';
+}
+
+/** Hochgeladene Datei prüfen und speichern. Gibt den neuen Eintrag zurück oder wirft einen Fehler. */
+function media_store_upload(array $file, ?int $folderId = null): array
+{
+    if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
+        $messages = [
+            UPLOAD_ERR_INI_SIZE => 'Die Datei ist grösser als das Upload-Limit des Servers.',
+            UPLOAD_ERR_FORM_SIZE => 'Die Datei ist zu gross.',
+            UPLOAD_ERR_PARTIAL => 'Die Datei wurde nur teilweise hochgeladen.',
+            UPLOAD_ERR_NO_FILE => 'Keine Datei ausgewählt.',
+        ];
+        throw new RuntimeException($messages[$file['error'] ?? 4] ?? 'Upload fehlgeschlagen.');
+    }
+
+    $maxBytes = (int) $GLOBALS['config']['upload_max_mb'] * 1024 * 1024;
+    if ($file['size'] > $maxBytes) {
+        throw new RuntimeException('Die Datei ist grösser als ' . $GLOBALS['config']['upload_max_mb'] . ' MB.');
+    }
+
+    $original = basename((string) $file['name']);
+    $ext = strtolower(pathinfo($original, PATHINFO_EXTENSION));
+    $types = upload_types();
+    if (!isset($types[$ext])) {
+        throw new RuntimeException('Dateityp .' . $ext . ' ist nicht erlaubt.');
+    }
+    [$mimes, $kind] = $types[$ext];
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime = (string) $finfo->file($file['tmp_name']);
+    if (!in_array($mime, $mimes, true)) {
+        throw new RuntimeException('Der Inhalt der Datei passt nicht zur Endung .' . $ext . ' (' . $mime . ').');
+    }
+
+    $dir = ROOT . '/uploads';
+    if (!is_dir($dir . '/sizes')) {
+        mkdir($dir . '/sizes', 0775, true);
+    }
+
+    $base = slugify(pathinfo($original, PATHINFO_FILENAME));
+    $filename = $base . '-' . bin2hex(random_bytes(3)) . '.' . ($ext === 'jpeg' ? 'jpg' : $ext);
+    $target = $dir . '/' . $filename;
+
+    $moved = is_uploaded_file($file['tmp_name'])
+        ? move_uploaded_file($file['tmp_name'], $target)
+        : rename($file['tmp_name'], $target);
+    if (!$moved) {
+        throw new RuntimeException('Die Datei konnte nicht gespeichert werden. Hat der Ordner uploads/ Schreibrechte?');
+    }
+    @chmod($target, 0644);
+
+    $width = $height = null;
+    $variants = [];
+    if ($kind === 'image') {
+        fix_orientation($target, $mime);
+        $size = @getimagesize($target);
+        if ($size) {
+            [$width, $height] = $size;
+            $variants = make_variants($target, $mime, (int) $width);
+        }
+    }
+
+    q('INSERT INTO media (filename, original_name, mime, kind, size, width, height, variants, alt, folder_id, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)', [
+        $filename, $original, $mime, $kind, filesize($target) ?: 0, $width, $height,
+        to_json($variants), to_json(['de' => '', 'en' => '']), $folderId ?: null, now(),
+    ]);
+    return media_get((int) db()->lastInsertId());
+}
+
+/** Handyfotos richtig drehen */
+function fix_orientation(string $path, string $mime): void
+{
+    if ($mime !== 'image/jpeg' || !function_exists('exif_read_data') || !function_exists('imagecreatefromjpeg')) {
+        return;
+    }
+    $exif = @exif_read_data($path);
+    $o = (int) ($exif['Orientation'] ?? 1);
+    $angle = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+    if ($angle === 0) {
+        return;
+    }
+    $img = @imagecreatefromjpeg($path);
+    if (!$img) {
+        return;
+    }
+    $rotated = imagerotate($img, $angle, 0);
+    if ($rotated) {
+        imagejpeg($rotated, $path, 90);
+        imagedestroy($rotated);
+    }
+    imagedestroy($img);
+}
+
+/** Verkleinerte Kopien für schnelles Laden erzeugen (nur JPG, PNG, WebP) */
+function make_variants(string $path, string $mime, int $width): array
+{
+    if (!function_exists('imagecreatetruecolor')) {
+        return [];
+    }
+    $load = [
+        'image/jpeg' => 'imagecreatefromjpeg',
+        'image/png' => 'imagecreatefrompng',
+        'image/webp' => 'imagecreatefromwebp',
+    ][$mime] ?? null;
+    if (!$load || !function_exists($load)) {
+        return [];
+    }
+    @ini_set('memory_limit', '512M');
+    $src = @$load($path);
+    if (!$src) {
+        return [];
+    }
+    $h = imagesy($src);
+    $made = [];
+    foreach ($GLOBALS['config']['image_sizes'] as $w) {
+        $w = (int) $w;
+        if ($w >= $width) {
+            continue;
+        }
+        $nh = (int) round($h * $w / $width);
+        $dst = imagecreatetruecolor($w, $nh);
+        if ($mime !== 'image/jpeg') {
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+        }
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $w, $nh, $width, $h);
+        $out = ROOT . '/uploads/' . variant_name(basename($path), $w);
+        $ok = match ($mime) {
+            'image/jpeg' => imagejpeg($dst, $out, 82),
+            'image/png' => imagepng($dst, $out, 7),
+            'image/webp' => imagewebp($dst, $out, 82),
+        };
+        imagedestroy($dst);
+        if ($ok) {
+            $made[] = $w;
+        }
+    }
+    imagedestroy($src);
+    return $made;
+}
+
+function media_delete(int $id): void
+{
+    $m = media_get($id);
+    if (!$m) {
+        return;
+    }
+    @unlink(ROOT . '/uploads/' . $m['filename']);
+    foreach ($m['variants'] as $w) {
+        @unlink(ROOT . '/uploads/' . variant_name($m['filename'], (int) $w));
+    }
+    q('DELETE FROM media WHERE id = ?', [$id]);
+}
+
+/** Wo wird eine Datei verwendet? (Titel der Seiten/Projekte) */
+function media_usage(int $id): array
+{
+    $used = [];
+    $rows = q('SELECT id, type, title, cover_id, blocks FROM entries')->fetchAll();
+    foreach ($rows as $row) {
+        $hit = (int) $row['cover_id'] === $id
+            || preg_match('~"media_id":' . $id . '[,}]~', $row['blocks']);
+        if ($hit) {
+            $used[] = ['id' => (int) $row['id'], 'title' => tr(json_decode_array($row['title']), 'de'), 'type' => $row['type']];
+        }
+    }
+    foreach (['logo_id', 'favicon_id', 'share_image_id', 'font_body_id', 'font_heading_id'] as $key) {
+        if ((int) setting($key) === $id) {
+            $used[] = ['id' => 0, 'title' => 'Einstellungen', 'type' => 'settings'];
+            break;
+        }
+    }
+    return $used;
+}
+
+function format_bytes(int $bytes): string
+{
+    if ($bytes >= 1048576) {
+        return number_format($bytes / 1048576, 1, '.', "'") . ' MB';
+    }
+    return max(1, (int) round($bytes / 1024)) . ' KB';
+}
+
+/** Daten einer Datei für das Admin-JavaScript */
+function media_for_js(array $m): array
+{
+    return [
+        'id' => $m['id'],
+        'kind' => $m['kind'],
+        'name' => $m['original_name'],
+        'url' => $m['url'],
+        'thumb' => $m['kind'] === 'image' ? media_src($m, 800) : '',
+        'alt' => $m['alt'],
+        'width' => $m['width'] !== null ? (int) $m['width'] : null,
+        'height' => $m['height'] !== null ? (int) $m['height'] : null,
+        'size' => format_bytes((int) $m['size']),
+        'folder_id' => $m['folder_id'],
+        'created' => date('d.m.Y', strtotime($m['created_at'])),
+    ];
+}
+
+function media_map_for_js(array $ids): array
+{
+    $out = [];
+    foreach ($ids as $id) {
+        $m = media_get((int) $id);
+        if ($m) {
+            $out[$m['id']] = media_for_js($m);
+        }
+    }
+    return $out;
+}

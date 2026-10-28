@@ -1,0 +1,304 @@
+<?php
+/**
+ * Editor für Seiten, Projekte und Vorlagen.
+ *   edit.php?id=5        Seite oder Projekt
+ *   edit.php?template=2  Vorlage
+ */
+require __DIR__ . '/_init.php';
+require_login();
+
+$isTemplate = isset($_GET['template']);
+$id = (int) ($isTemplate ? $_GET['template'] : ($_GET['id'] ?? 0));
+
+if ($isTemplate) {
+    $tpl = q('SELECT * FROM templates WHERE id = ?', [$id])->fetch();
+    if (!$tpl) {
+        flash('Vorlage nicht gefunden.', 'error');
+        redirect(url('admin/templates.php'));
+    }
+    $entry = [
+        'id' => (int) $tpl['id'], 'type' => $tpl['type'], 'layout' => $tpl['layout'],
+        'blocks' => json_decode_array($tpl['blocks']), 'title' => ['de' => $tpl['name'], 'en' => ''],
+    ];
+} else {
+    $entry = entry_get($id);
+    if (!$entry) {
+        flash('Eintrag nicht gefunden.', 'error');
+        redirect(url('admin/'));
+    }
+}
+$type = $entry['type'];
+$isHome = !$isTemplate && $type === 'page' && $entry['slug'] === 'home';
+$self = $isTemplate ? 'admin/edit.php?template=' . $id : 'admin/edit.php?id=' . $id;
+
+/* ---------- Speichern und Aktionen ---------- */
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $action = (string) ($_POST['action'] ?? 'save');
+    $blocks = normalize_blocks(json_decode((string) ($_POST['blocks'] ?? '[]'), true));
+    $layout = pick($_POST['layout'] ?? '', ['standard', 'hero', 'minimal'], 'standard');
+
+    if ($isTemplate) {
+        if ($action === 'delete') {
+            q('DELETE FROM templates WHERE id = ?', [$id]);
+            flash('Vorlage gelöscht.');
+            redirect(url('admin/templates.php'));
+        }
+        $name = trim((string) ($_POST['title']['de'] ?? '')) ?: 'Vorlage';
+        q('UPDATE templates SET name = ?, layout = ?, blocks = ? WHERE id = ?', [$name, $layout, to_json($blocks), $id]);
+        flash('Vorlage gespeichert.');
+        redirect(url($self));
+    }
+
+    if ($action === 'delete') {
+        if ($isHome) {
+            flash('Die Startseite kann nicht gelöscht werden.', 'error');
+            redirect(url($self));
+        }
+        q('DELETE FROM entries WHERE id = ?', [$id]);
+        flash('«' . tr($entry['title'], 'de') . '» wurde gelöscht.');
+        redirect(url('admin/'));
+    }
+
+    if ($action === 'duplicate') {
+        $title = clean_tr($_POST['title'] ?? []);
+        $title['de'] = trim($title['de'] . ' (Kopie)');
+        $pos = (int) q('SELECT COALESCE(MAX(position), 0) + 1 FROM entries WHERE type = ?', [$type])->fetchColumn();
+        $copy = array_map(function ($b) {
+            $b['id'] = bin2hex(random_bytes(4));
+            return $b;
+        }, $blocks);
+        q('INSERT INTO entries (type, slug, title, intro, seo, meta, blocks, layout, cover_id, status, show_title, position, created_at, updated_at)
+           SELECT type, ?, ?, intro, seo, meta, ?, ?, cover_id, \'draft\', show_title, ?, ?, ? FROM entries WHERE id = ?', [
+            unique_slug($type, $entry['slug'] . '-kopie'), to_json($title), to_json($copy), $layout, $pos, now(), now(), $id,
+        ]);
+        $newId = (int) db()->lastInsertId();
+        q('INSERT INTO entry_categories (entry_id, category_id) SELECT ?, category_id FROM entry_categories WHERE entry_id = ?', [$newId, $id]);
+        flash('Kopie angelegt (als Entwurf).');
+        redirect(url('admin/edit.php?id=' . $newId));
+    }
+
+    if ($action === 'save_template') {
+        $name = trim((string) ($_POST['template_name'] ?? ''));
+        if ($name === '') {
+            $name = ($type === 'project' ? 'Projekt: ' : 'Seite: ') . tr($entry['title'], 'de');
+        }
+        q('INSERT INTO templates (name, type, layout, blocks, created_at) VALUES (?, ?, ?, ?, ?)', [$name, $type, $layout, to_json($blocks), now()]);
+        flash('Vorlage «' . $name . '» gespeichert. Ungespeicherte Änderungen am Inhalt sind darin enthalten, aber hier noch nicht gespeichert.');
+        // weiter unten normal speichern, damit nichts verloren geht
+    }
+
+    // Normales Speichern
+    $title = clean_tr($_POST['title'] ?? []);
+    if ($title['de'] === '') {
+        $title['de'] = tr($entry['title'], 'de') ?: 'Ohne Titel';
+    }
+    $slugInput = trim((string) ($_POST['slug'] ?? ''));
+    $slug = $isHome ? 'home' : unique_slug($type, $slugInput !== '' ? $slugInput : $title['de'], $id);
+    $status = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
+    $meta = [
+        'year' => mb_substr(trim(strip_tags((string) ($_POST['meta']['year'] ?? ''))), 0, 20),
+        'client' => clean_tr($_POST['meta']['client'] ?? []),
+        'role' => clean_tr($_POST['meta']['role'] ?? []),
+    ];
+    $seo = [
+        'title' => clean_tr($_POST['seo']['title'] ?? []),
+        'description' => clean_tr($_POST['seo']['description'] ?? []),
+    ];
+    $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
+
+    q('UPDATE entries SET slug = ?, title = ?, intro = ?, seo = ?, meta = ?, blocks = ?, layout = ?, cover_id = ?, status = ?,
+        show_title = ?, in_menu = ?, in_footer = ?, updated_at = ?, published_at = ? WHERE id = ?', [
+        $slug, to_json($title), to_json(clean_tr($_POST['intro'] ?? [])), to_json($seo), to_json($meta), to_json($blocks), $layout,
+        ((int) ($_POST['cover_id'] ?? 0)) ?: null, $status,
+        !empty($_POST['show_title']) ? 1 : 0, !empty($_POST['in_menu']) && !$isHome ? 1 : 0, !empty($_POST['in_footer']) ? 1 : 0,
+        now(), $publishedAt, $id,
+    ]);
+
+    if ($type === 'project') {
+        q('DELETE FROM entry_categories WHERE entry_id = ?', [$id]);
+        $valid = array_keys(categories_all());
+        foreach ((array) ($_POST['categories'] ?? []) as $cid) {
+            if (in_array((int) $cid, $valid, true)) {
+                q('INSERT OR IGNORE INTO entry_categories (entry_id, category_id) VALUES (?, ?)', [$id, (int) $cid]);
+            }
+        }
+    }
+
+    if ($action !== 'save_template') {
+        $was = $entry['status'];
+        flash($status === 'published' && $was !== 'published' ? 'Gespeichert und veröffentlicht.' : 'Gespeichert.');
+    }
+    if ($slugInput !== '' && slugify($slugInput) !== $slug && !$isHome) {
+        flash('Die Adresse «' . slugify($slugInput) . '» war schon vergeben. Neu: «' . $slug . '».', 'warn');
+    }
+    redirect(url($self));
+}
+
+/* ---------- Formular ---------- */
+
+$label = $isTemplate ? 'Vorlage' : ($type === 'page' ? 'Seite' : 'Projekt');
+$selectedCats = $isTemplate ? [] : (entry_category_map()[$id] ?? []);
+$mediaIds = blocks_media_ids($entry['blocks']);
+if (!empty($entry['cover_id'])) {
+    $mediaIds[] = $entry['cover_id'];
+}
+$jsData = [
+    'blocks' => $entry['blocks'],
+    'media' => media_map_for_js($mediaIds),
+    'categories' => array_values(array_map(fn ($c) => ['id' => $c['id'], 'name' => tr($c['name'], 'de')], categories_all())),
+    'type' => $type,
+];
+$en = en_enabled();
+$val = fn (array $arr, string $l) => e($arr[$l] ?? '');
+
+$actions = '';
+if (!$isTemplate) {
+    $actions .= '<a class="btn btn--ghost" href="' . e(entry_url($entry, 'de')) . '" target="_blank" rel="noopener">Vorschau ↗</a>';
+}
+$actions .= '<button class="btn btn--primary" type="submit" form="editor-form" data-save>Speichern</button>';
+
+admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(ohne Titel)'), $isTemplate ? 'templates' : 'edit', ['actions' => $actions]);
+?>
+<form id="editor-form" class="editor" method="post" data-editor-form>
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="save" data-action>
+  <input type="hidden" name="blocks" value="" data-blocks-input>
+
+  <div class="editor__main">
+    <?php if ($en): ?>
+      <div class="lang-tabs" role="tablist" aria-label="Sprache bearbeiten">
+        <button type="button" class="is-active" data-edit-lang="de">Deutsch</button>
+        <button type="button" data-edit-lang="en">English</button>
+        <span class="hint">Leere englische Felder zeigen auf der Website den deutschen Text.</span>
+      </div>
+    <?php endif; ?>
+
+    <div class="title-fields">
+      <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
+      <?php if (!$isTemplate): ?>
+        <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
+        <textarea class="intro-input lang-de" name="intro[de]" rows="2" placeholder="Kurze Einleitung (optional)" aria-label="Einleitung" data-autosize><?= $val($entry['intro'], 'de') ?></textarea>
+        <textarea class="intro-input lang-en" name="intro[en]" rows="2" placeholder="Short introduction (optional)" aria-label="Einleitung Englisch" data-autosize><?= $val($entry['intro'], 'en') ?></textarea>
+      <?php endif; ?>
+    </div>
+
+    <div class="blocks-editor" data-blocks-editor></div>
+  </div>
+
+  <aside class="editor__side">
+    <?php if (!$isTemplate): ?>
+      <section class="side-box">
+        <h2>Status</h2>
+        <div class="segmented">
+          <label><input type="radio" name="status" value="draft" <?= $entry['status'] === 'draft' ? 'checked' : '' ?>><span>Entwurf</span></label>
+          <label><input type="radio" name="status" value="published" <?= $entry['status'] === 'published' ? 'checked' : '' ?>><span>Online</span></label>
+        </div>
+        <p class="hint">Entwürfe siehst nur du (eingeloggt).</p>
+        <p class="hint">Zuletzt gespeichert: <?= e(date('d.m.Y, H:i', strtotime($entry['updated_at']))) ?></p>
+      </section>
+
+      <section class="side-box">
+        <h2>Adresse</h2>
+        <?php if ($isHome): ?>
+          <p class="hint">Startseite: <code>/</code></p>
+        <?php else: ?>
+          <label class="slug-field">
+            <span><?= e($type === 'project' ? '/projekt/' : '/') ?></span>
+            <input type="text" name="slug" value="<?= e($entry['slug']) ?>" pattern="[a-z0-9\-]+" title="Nur Kleinbuchstaben, Zahlen und Bindestriche">
+          </label>
+          <p class="hint">Nach dem Veröffentlichen möglichst nicht mehr ändern.</p>
+        <?php endif; ?>
+      </section>
+    <?php endif; ?>
+
+    <section class="side-box">
+      <h2>Layout</h2>
+      <select name="layout">
+        <?php foreach (['standard' => 'Standard (Titel, dann Titelbild)', 'hero' => 'Grosses Titelbild oben', 'minimal' => 'Ohne Titelbild'] as $k => $l): ?>
+          <option value="<?= $k ?>" <?= $entry['layout'] === $k ? 'selected' : '' ?>><?= e($l) ?></option>
+        <?php endforeach; ?>
+      </select>
+      <?php if (!$isTemplate): ?>
+        <div class="cover-field" data-cover-field>
+          <span class="field__label">Titelbild</span>
+          <input type="hidden" name="cover_id" value="<?= (int) $entry['cover_id'] ?>" data-cover-input>
+          <div class="cover-preview" data-cover-preview></div>
+          <div class="row">
+            <button type="button" class="btn btn--small" data-cover-pick>Bild wählen</button>
+            <button type="button" class="btn btn--small btn--ghost" data-cover-clear>Entfernen</button>
+          </div>
+          <p class="hint">Erscheint oben auf der Seite (je nach Layout), in der Projektliste und beim Teilen. Ohne Titelbild nimmt die Projektliste das erste Bild.</p>
+        </div>
+        <?php if ($type === 'page'): ?>
+          <label class="check"><input type="checkbox" name="show_title" value="1" <?= $entry['show_title'] ? 'checked' : '' ?>> Titel auf der Seite anzeigen</label>
+        <?php else: ?>
+          <input type="hidden" name="show_title" value="1">
+        <?php endif; ?>
+      <?php endif; ?>
+    </section>
+
+    <?php if (!$isTemplate && $type === 'project'): ?>
+      <section class="side-box">
+        <h2>Kategorien</h2>
+        <?php if (categories_all()): ?>
+          <div class="tags">
+            <?php foreach (categories_all() as $cat): ?>
+              <label class="tag"><input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>><span><?= e(tr($cat['name'], 'de')) ?></span></label>
+            <?php endforeach; ?>
+          </div>
+        <?php endif; ?>
+        <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
+      </section>
+
+      <section class="side-box">
+        <h2>Projektinfos</h2>
+        <label class="field"><span class="field__label">Jahr</span><input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025"></label>
+        <label class="field lang-de"><span class="field__label">Kunde / Kontext</span><input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida"></label>
+        <label class="field lang-en"><span class="field__label">Client (EN)</span><input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>"></label>
+        <label class="field lang-de"><span class="field__label">Meine Rolle</span><input type="text" name="meta[role][de]" value="<?= $val($entry['meta']['role'] ?? [], 'de') ?>" placeholder="z. B. Konzept, Schnitt"></label>
+        <label class="field lang-en"><span class="field__label">Role (EN)</span><input type="text" name="meta[role][en]" value="<?= $val($entry['meta']['role'] ?? [], 'en') ?>"></label>
+      </section>
+    <?php endif; ?>
+
+    <?php if (!$isTemplate && $type === 'page'): ?>
+      <section class="side-box">
+        <h2>Navigation</h2>
+        <?php if (!$isHome): ?>
+          <label class="check"><input type="checkbox" name="in_menu" value="1" <?= $entry['in_menu'] ? 'checked' : '' ?>> Im Hauptmenü</label>
+        <?php else: ?>
+          <p class="hint">Die Startseite erreichst du über das Logo.</p>
+        <?php endif; ?>
+        <label class="check"><input type="checkbox" name="in_footer" value="1" <?= $entry['in_footer'] ? 'checked' : '' ?>> Im Footer (z. B. Impressum)</label>
+      </section>
+    <?php endif; ?>
+
+    <?php if (!$isTemplate): ?>
+      <details class="side-box">
+        <summary><h2>Suchmaschinen &amp; Teilen</h2></summary>
+        <label class="field lang-de"><span class="field__label">Titel im Browser-Tab</span><input type="text" name="seo[title][de]" value="<?= $val($entry['seo']['title'] ?? [], 'de') ?>" placeholder="leer = automatisch"></label>
+        <label class="field lang-en"><span class="field__label">Browser title (EN)</span><input type="text" name="seo[title][en]" value="<?= $val($entry['seo']['title'] ?? [], 'en') ?>"></label>
+        <label class="field lang-de"><span class="field__label">Beschreibung</span><textarea name="seo[description][de]" rows="3" maxlength="300" placeholder="leer = Einleitung"><?= $val($entry['seo']['description'] ?? [], 'de') ?></textarea></label>
+        <label class="field lang-en"><span class="field__label">Description (EN)</span><textarea name="seo[description][en]" rows="3" maxlength="300"><?= $val($entry['seo']['description'] ?? [], 'en') ?></textarea></label>
+      </details>
+    <?php endif; ?>
+
+    <section class="side-box side-box--actions">
+      <?php if (!$isTemplate): ?>
+        <details class="inline-details">
+          <summary class="linkbtn">Als Vorlage speichern …</summary>
+          <label class="field"><span class="field__label">Name der Vorlage</span><input type="text" name="template_name" placeholder="z. B. Projekt: Kampagne"></label>
+          <button type="submit" class="btn btn--small" data-submit-action="save_template">Vorlage speichern</button>
+        </details>
+        <button type="submit" class="linkbtn" data-submit-action="duplicate">Duplizieren</button>
+      <?php endif; ?>
+      <?php if (!$isHome): ?>
+        <button type="submit" class="linkbtn linkbtn--danger" data-submit-action="delete" data-confirm="<?= e($label) ?> wirklich löschen? Das kann nicht rückgängig gemacht werden.">Löschen</button>
+      <?php endif; ?>
+    </section>
+  </aside>
+</form>
+
+<script type="application/json" id="editor-data"><?= json_encode($jsData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<?php admin_foot(['picker.js', 'editor.js']);
