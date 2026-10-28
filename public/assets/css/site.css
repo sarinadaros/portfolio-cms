@@ -139,13 +139,13 @@ h4,
 
 small,
 figcaption,
-.t-small {
-  font-family: var(--small-font);
-  font-size: var(--small-size);
-  font-weight: var(--small-weight);
-  line-height: var(--small-lh);
-  letter-spacing: var(--small-ls);
-  color: var(--small-color);
+.t-caption {
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+  font-weight: var(--caption-weight);
+  line-height: var(--caption-lh);
+  letter-spacing: var(--caption-ls);
+  color: var(--caption-color);
 }
 
 .sr-only {

@@ -1,12 +1,25 @@
 <?php
 declare(strict_types=1);
 
-/** Text sicher für HTML ausgeben */
+/*
+ * Kleine Hilfsfunktionen, die überall gebraucht werden:
+ * Ausgabe, Adressen, JSON, Sprachen und feste Texte der Website.
+ */
+
+/** Text sicher für HTML ausgeben (verhindert eingeschleusten Code) */
 function e(mixed $value): string
 {
     return htmlspecialchars((string) ($value ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+/** Wert nur nehmen, wenn er in der Liste erlaubter Werte steht, sonst $default */
+function pick(mixed $value, array $allowed, string $default): string
+{
+    $value = (string) $value;
+    return in_array($value, $allowed, true) ? $value : $default;
+}
+
+/** Läuft die Seite gerade über HTTPS? */
 function is_https(): bool
 {
     return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
@@ -25,6 +38,7 @@ function base(): string
     if ($configured !== null) {
         return $base = rtrim((string) $configured, '/');
     }
+    // Automatisch: Abstand zwischen Webroot des Servers und unserem public/-Ordner
     $doc = realpath($_SERVER['DOCUMENT_ROOT'] ?? '') ?: '';
     $root = realpath(PUBLIC_ROOT) ?: PUBLIC_ROOT;
     $base = '';
@@ -34,6 +48,7 @@ function base(): string
     return $base = rtrim($base, '/');
 }
 
+/** Adresse innerhalb der Website, z. B. url('admin/') → /admin/ */
 function url(string $path = ''): string
 {
     return base() . '/' . ltrim($path, '/');
@@ -58,12 +73,14 @@ function absolute_url(string $path = ''): string
     return $site . '/' . ltrim($path, '/');
 }
 
+/** Weiterleiten und abbrechen */
 function redirect(string $to, int $code = 302): never
 {
     header('Location: ' . $to, true, $code);
     exit;
 }
 
+/** Antwort für das Admin-JavaScript (JSON) und abbrechen */
 function json_out(mixed $data, int $code = 200): never
 {
     http_response_code($code);
@@ -72,20 +89,27 @@ function json_out(mixed $data, int $code = 200): never
     exit;
 }
 
+/** Aktuelles Datum mit Uhrzeit, so wie es in der Datenbank steht */
 function now(): string
 {
     return date('Y-m-d H:i:s');
 }
 
+/** Text in eine Adresse umwandeln, z. B. «Über mich» → «ueber-mich» */
 function slugify(string $text): string
 {
     $text = mb_strtolower(trim($text));
-    $text = strtr($text, ['ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss', 'é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'â' => 'a', 'ç' => 'c', 'ô' => 'o', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n']);
+    $text = strtr($text, [
+        'ä' => 'ae', 'ö' => 'oe', 'ü' => 'ue', 'ß' => 'ss',
+        'é' => 'e', 'è' => 'e', 'ê' => 'e', 'à' => 'a', 'â' => 'a',
+        'ç' => 'c', 'ô' => 'o', 'î' => 'i', 'ï' => 'i', 'ñ' => 'n',
+    ]);
     $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
     $text = trim($text, '-');
     return $text !== '' ? substr($text, 0, 80) : 'eintrag';
 }
 
+/** JSON aus der Datenbank lesen; bei Fehlern ein leeres Array */
 function json_decode_array(?string $json): array
 {
     if ($json === null || $json === '') {
@@ -95,6 +119,7 @@ function json_decode_array(?string $json): array
     return is_array($data) ? $data : [];
 }
 
+/** Array als JSON für die Datenbank (Umlaute bleiben lesbar) */
 function to_json(mixed $data): string
 {
     return json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '[]';
@@ -102,6 +127,7 @@ function to_json(mixed $data): string
 
 /* ---------- Sprachen ---------- */
 
+/** Sprache der aktuellen Seite festlegen ('de' oder 'en') */
 function set_lang(string $lang): void
 {
     $GLOBALS['lang'] = $lang === 'en' && en_enabled() ? 'en' : 'de';
@@ -112,6 +138,7 @@ function lang(): string
     return $GLOBALS['lang'] ?? 'de';
 }
 
+/** Ist Englisch in den Einstellungen eingeschaltet? */
 function en_enabled(): bool
 {
     return (bool) setting('english_enabled');

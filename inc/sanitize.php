@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Eingaben säubern, bevor sie gespeichert werden:
+ * formatierter Text (clean_html), Link-Adressen (clean_url), übersetzbare Felder (clean_tr).
+ */
+
 /**
  * Formatierten Text aus dem Editor aufräumen.
  * Erlaubt sind nur einfache Auszeichnungen (fett, kursiv, Links, Listen, Zwischentitel).
@@ -68,14 +73,14 @@ function clean_html(string $html): string
                 continue;
             }
 
-            // Alle Attribute entfernen, ausser einem sicheren Link
-            $href = $tag === 'a' ? trim($child->getAttribute('href')) : '';
+            // Alle Attribute entfernen, ausser einem sicheren Link (Prüfung wie bei clean_url)
+            $href = $tag === 'a' ? clean_url($child->getAttribute('href')) : '';
             $blank = $tag === 'a' && $child->getAttribute('target') === '_blank';
             foreach (iterator_to_array($child->attributes ?? []) as $attr) {
                 $child->removeAttribute($attr->name);
             }
             if ($tag === 'a') {
-                if ($href !== '' && preg_match('~^(https?://|mailto:|tel:|/|#)~i', $href)) {
+                if ($href !== '') {
                     $child->setAttribute('href', $href);
                     if ($blank || preg_match('~^https?://~i', $href)) {
                         $child->setAttribute('target', '_blank');

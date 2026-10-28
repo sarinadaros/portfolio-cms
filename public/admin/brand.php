@@ -20,12 +20,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $values[$k] = preg_match('/^#[0-9a-f]{6}$/i', (string) ($_POST[$k] ?? '')) ? strtolower($_POST[$k]) : $defaults[$k];
     }
 
+    // Textstile: Grundstile (h1 … caption) und eigene Stile, in der Reihenfolge des Formulars
+    $baseStyles = type_style_defaults();
+    $taken = array_keys($baseStyles);
     $styles = [];
-    foreach (type_style_defaults() as $k => $def) {
-        $in = (array) ($_POST['type_styles'][$k] ?? []);
+    $customCount = 0;
+    foreach ((array) ($_POST['type_styles'] ?? []) as $in) {
+        $in = (array) $in;
+        $key = (string) ($in['key'] ?? '');
+
+        if (isset($baseStyles[$key])) {
+            $def = $baseStyles[$key];
+        } else {
+            // Eigener Stil: braucht einen Namen; neue Stile bekommen ein Kürzel aus dem Namen
+            $name = trim(strip_tags((string) ($in['name'] ?? '')));
+            if ($name === '' || $customCount >= MAX_CUSTOM_STYLES) {
+                continue;
+            }
+            if (!preg_match('/^[a-z][a-z0-9-]{0,39}$/', $key) || in_array($key, $taken, true)) {
+                $key = type_style_key($name, $taken);
+            }
+            $taken[] = $key;
+            $customCount++;
+            $def = ['name' => $name] + $baseStyles['body'];
+        }
+
         $in['size'] = $size($in['size'] ?? [], $def['size']);
         $in['size_m'] = $size($in['size_m'] ?? [], $def['size_m']);
-        $styles[$k] = normalize_type_style($in, $def);
+        $styles[$key] = normalize_type_style($in, $def);
     }
     $values['type_styles'] = $styles;
 
@@ -71,11 +93,76 @@ $sizeField = function (string $name, string $value, string $label) {
     <?php return ob_get_clean();
 };
 
+/** Ein Textstil mit allen Feldern und Vorschau. $i = Platz im Formular (bei neuen Stilen «__i__») */
+$styleFieldset = function (string $key, array $st, string $i) use ($fonts, $colorNames, $sizeField) {
+    $isBase = isset(type_style_defaults()[$key]);
+    $hint = type_style_hints()[$key] ?? '';
+    $n = 'type_styles[' . $i . ']';
+    ob_start(); ?>
+    <fieldset class="type-style" data-style>
+      <input type="hidden" name="<?= $n ?>[key]" value="<?= e($key) ?>">
+      <?php if ($isBase): ?>
+        <legend><?= e($st['name']) ?> <span class="hint"><?= e($hint) ?></span></legend>
+      <?php else: ?>
+        <legend class="type-style__head">
+          <input type="text" name="<?= $n ?>[name]" value="<?= e($st['name']) ?>" maxlength="40" required aria-label="Name des Stils" data-style-name>
+          <?php if ($key !== ''): ?><code class="hint">.t-<?= e($key) ?></code><?php endif; ?>
+          <button type="button" class="btn btn--small btn--ghost" data-style-remove>Löschen</button>
+        </legend>
+      <?php endif; ?>
+
+      <p class="type-style__preview" data-style-preview><?= e($st['name'] . ($hint !== '' ? ' – ' . $hint : '')) ?></p>
+
+      <div class="type-style__grid">
+        <label class="field">
+          <span class="field__label">Schrift</span>
+          <select name="<?= $n ?>[font]" data-prop="font">
+            <?php foreach ($fonts as $fk => $fl): ?><option value="<?= e($fk) ?>" <?= $st['font'] === $fk ? 'selected' : '' ?>><?= e($fl) ?></option><?php endforeach; ?>
+          </select>
+        </label>
+        <?= $sizeField($n . '[size]', $st['size'], 'Grösse Desktop') ?>
+        <?= $sizeField($n . '[size_m]', $st['size_m'], 'Grösse Mobile') ?>
+        <label class="field">
+          <span class="field__label">Schriftschnitt</span>
+          <select name="<?= $n ?>[weight]" data-prop="weight">
+            <?php foreach ([100 => 'Thin', 200 => 'Extra Light', 300 => 'Light', 400 => 'Regular', 500 => 'Medium', 600 => 'Semibold', 700 => 'Bold', 800 => 'Extra Bold', 900 => 'Black'] as $w => $wl): ?>
+              <option value="<?= $w ?>" <?= $st['weight'] === $w ? 'selected' : '' ?>><?= $w ?> · <?= $wl ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Zeilenhöhe (%)</span>
+          <input type="number" name="<?= $n ?>[line_height]" value="<?= (int) $st['line_height'] ?>" min="50" max="300" step="1" data-prop="line_height">
+        </label>
+        <label class="field">
+          <span class="field__label">Laufweite (%)</span>
+          <input type="number" name="<?= $n ?>[letter_spacing]" value="<?= (int) $st['letter_spacing'] ?>" min="-20" max="50" step="1" data-prop="letter_spacing">
+        </label>
+        <label class="field">
+          <span class="field__label">Farbe</span>
+          <select name="<?= $n ?>[color]" data-prop="color">
+            <?php foreach ($colorNames as $ck => $cl): ?><option value="<?= e($ck) ?>" <?= $st['color'] === $ck ? 'selected' : '' ?>><?= e($cl) ?></option><?php endforeach; ?>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    <?php return ob_get_clean();
+};
+
+// Für die Vorschau: CSS-Schriftstapel jeder Schrift und @font-face der hochgeladenen Schriften
+$fontStacks = [];
+$fontFaces = '';
+foreach ($fonts as $fk => $fl) {
+    $fontStacks[$fk] = font_css($fk);
+    $fontFaces .= font_face_css($fk);
+}
+
 $logo = media_get((int) $s['logo_id']);
 
 admin_head('Brand Guidelines', 'brand');
 ?>
-<form method="post" class="settings" data-settings>
+<?php if ($fontFaces !== ''): ?><style><?= $fontFaces ?></style><?php endif; ?>
+<form method="post" class="settings" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">
   <?= csrf_field() ?>
 
   <section class="panel">
@@ -99,45 +186,17 @@ admin_head('Brand Guidelines', 'brand');
   <section class="panel">
     <div class="panel__head">
       <h2>Textstile</h2>
-      <p class="hint">1 rem = 16 px. Die Angabe in pt dient nur zur Orientierung (1 px = 0.75 pt). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
+      <p class="hint">Wie Text Styles in Figma. 1 rem = 16 px. Die Angabe in pt dient nur zur Orientierung (1 px = 0.75 pt). Zeilenhöhe und Laufweite in %, wie in Figma.</p>
     </div>
-    <?php foreach (type_style_names() as $k => $name): $st = $styles[$k]; $n = 'type_styles[' . $k . ']'; ?>
-      <fieldset class="type-style">
-        <legend><?= e($name) ?></legend>
-        <div class="type-style__grid">
-          <label class="field">
-            <span class="field__label">Schrift</span>
-            <select name="<?= $n ?>[font]">
-              <?php foreach ($fonts as $fk => $fl): ?><option value="<?= e($fk) ?>" <?= $st['font'] === $fk ? 'selected' : '' ?>><?= e($fl) ?></option><?php endforeach; ?>
-            </select>
-          </label>
-          <?= $sizeField($n . '[size]', $st['size'], 'Grösse Desktop') ?>
-          <?= $sizeField($n . '[size_m]', $st['size_m'], 'Grösse Mobile') ?>
-          <label class="field">
-            <span class="field__label">Schriftschnitt</span>
-            <select name="<?= $n ?>[weight]">
-              <?php foreach ([100 => 'Thin', 200 => 'Extra Light', 300 => 'Light', 400 => 'Regular', 500 => 'Medium', 600 => 'Semibold', 700 => 'Bold', 800 => 'Extra Bold', 900 => 'Black'] as $w => $wl): ?>
-                <option value="<?= $w ?>" <?= $st['weight'] === $w ? 'selected' : '' ?>><?= $w ?> · <?= $wl ?></option>
-              <?php endforeach; ?>
-            </select>
-          </label>
-          <label class="field">
-            <span class="field__label">Zeilenhöhe (%)</span>
-            <input type="number" name="<?= $n ?>[line_height]" value="<?= (int) $st['line_height'] ?>" min="50" max="300" step="1">
-          </label>
-          <label class="field">
-            <span class="field__label">Laufweite (%)</span>
-            <input type="number" name="<?= $n ?>[letter_spacing]" value="<?= (int) $st['letter_spacing'] ?>" min="-20" max="50" step="1">
-          </label>
-          <label class="field">
-            <span class="field__label">Farbe</span>
-            <select name="<?= $n ?>[color]">
-              <?php foreach ($colorNames as $ck => $cl): ?><option value="<?= e($ck) ?>" <?= $st['color'] === $ck ? 'selected' : '' ?>><?= e($cl) ?></option><?php endforeach; ?>
-            </select>
-          </label>
-        </div>
-      </fieldset>
-    <?php endforeach; ?>
+    <div data-styles>
+      <?php foreach ($styles as $key => $st) echo $styleFieldset($key, $st, $key); ?>
+    </div>
+    <button type="button" class="btn btn--small" data-style-add>+ Stil hinzufügen</button>
+    <template data-style-template>
+      <?= $styleFieldset('', ['name' => 'Neuer Stil'] + type_style_defaults()['body'], '__i__') ?>
+    </template>
+    <p class="hint">Eigene Stile erhalten automatisch eine CSS-Klasse, z. B. <code>.t-button</code>, und Variablen wie <code>--button-size</code>.
+      Die Vorschau zeigt die Grösse Desktop.</p>
     <p class="hint">Eigene Schriften (.woff2) lädst du in der Mediathek hoch. Danach erscheinen sie hier in der Auswahl. Achte auf die Lizenz für Websites.</p>
   </section>
 

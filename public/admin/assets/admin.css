@@ -2006,3 +2006,26 @@ dialog::backdrop {
   color: var(--a-muted);
   white-space: nowrap;
 }
+
+.type-style legend .hint {
+  font-weight: 400;
+  margin-left: 0.4rem;
+}
+
+.type-style__head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.type-style__head input {
+  width: 14rem;
+  font-weight: 600;
+}
+
+.type-style__preview {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}

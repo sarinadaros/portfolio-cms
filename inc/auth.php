@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Login für den Admin: angemeldete Person, Anmelden/Abmelden, Sperre nach Fehlversuchen,
+ * CSRF-Schutz für Formulare und kurze Meldungen («Gespeichert»).
+ */
+
+/** Angemeldete Person oder null */
 function current_user(): ?array
 {
     static $user = false;
@@ -20,11 +26,13 @@ function is_logged_in(): bool
     return session_status() === PHP_SESSION_ACTIVE && current_user() !== null;
 }
 
+/** Gibt es schon einen Admin-Zugang? (sonst zuerst setup.php) */
 function has_users(): bool
 {
     return (int) q('SELECT COUNT(*) FROM users')->fetchColumn() > 0;
 }
 
+/** Am Anfang jeder Admin-Seite: ohne Login zur Anmeldung weiterleiten */
 function require_login(): void
 {
     if (!has_users()) {
@@ -37,7 +45,7 @@ function require_login(): void
 
 function login_user(int $id): void
 {
-    session_regenerate_id(true);
+    session_regenerate_id(true); // neue Sitzungs-ID, damit eine alte nicht weiterverwendet werden kann
     $_SESSION['user_id'] = $id;
     $_SESSION['last_seen'] = time();
 }
@@ -59,6 +67,7 @@ function client_ip(): string
     return (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 }
 
+/** Mehr als 5 Fehlversuche in 15 Minuten von derselben Adresse? */
 function too_many_attempts(): bool
 {
     q('DELETE FROM login_attempts WHERE attempted_at < ?', [time() - 900]);
@@ -91,6 +100,7 @@ function csrf_field(): string
     return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
 }
 
+/** Bei jeder POST-Verarbeitung: stimmt das Token aus dem Formular? Sonst abbrechen. */
 function csrf_check(): void
 {
     $sent = $_POST['csrf'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';

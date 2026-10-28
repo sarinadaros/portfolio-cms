@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Wird von jeder Seite zuerst geladen (public/index.php und public/admin/_init.php):
+ * Einstellungen, Sicherheits-Header, alle Funktionen aus inc/ und die Sitzung für den Admin.
+ */
+
 define('ROOT', dirname(__DIR__));          // Projektordner (Code, Datenbank, Config)
 define('PUBLIC_ROOT', ROOT . '/public');    // öffentlicher Ordner (per URL erreichbar)
 $GLOBALS['config'] = require ROOT . '/config.php';

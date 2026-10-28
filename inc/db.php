@@ -24,6 +24,7 @@ function db(): PDO
     return $pdo;
 }
 
+/** SQL mit Platzhaltern ausführen, z. B. q('SELECT * FROM media WHERE id = ?', [$id]) */
 function q(string $sql, array $params = []): PDOStatement
 {
     $stmt = db()->prepare($sql);
@@ -171,7 +172,10 @@ function seed_content(PDO $pdo): void
     $stmt = $pdo->prepare('INSERT INTO entries (type, slug, title, blocks, status, in_menu, in_footer, show_title, position, created_at, updated_at, published_at)
         VALUES (\'page\', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
     foreach ($pages as [$slug, $title, $status, $menu, $footer, $showTitle, $pos, $blocks]) {
-        $stmt->execute([$slug, to_json(['de' => $title, 'en' => '']), to_json($blocks), $status, $menu, $footer, $showTitle, $pos, $time, $time, $status === 'published' ? $time : null]);
+        $stmt->execute([
+            $slug, to_json(['de' => $title, 'en' => '']), to_json($blocks), $status,
+            $menu, $footer, $showTitle, $pos, $time, $time, $status === 'published' ? $time : null,
+        ]);
     }
 
     // Vorlagen, die du im Admin anpassen, löschen oder ergänzen kannst

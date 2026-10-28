@@ -30,7 +30,7 @@ function setting_defaults(): array
         'color_surface' => '#e9e6e0',
         'color_muted' => '#6b6b6b',
 
-        // Brand Guidelines: Textstile (Namen siehe type_style_names())
+        // Brand Guidelines: Textstile (Grundstile siehe type_style_defaults(), dazu eigene)
         'type_styles' => type_style_defaults(),
 
         // Brand Guidelines: Abstände und Breiten
@@ -107,6 +107,29 @@ function font_choices(): array
     return $out;
 }
 
+/** CSS-Schriftstapel für eine Schrift-Auswahl, z. B. 'serif' oder 'media:12' */
+function font_css(string $choice): string
+{
+    $stacks = font_stacks();
+    $file = preg_match('/^media:(\d+)$/', $choice, $m) ? media_get((int) $m[1], 'font') : null;
+    if ($file) {
+        return '"Font' . $file['id'] . '", ' . $stacks['system']['css'];
+    }
+    return $stacks[$choice]['css'] ?? $stacks['system']['css'];
+}
+
+/** @font-face für eine hochgeladene Schrift (leer bei eingebauten Schriften) */
+function font_face_css(string $choice): string
+{
+    $file = preg_match('/^media:(\d+)$/', $choice, $m) ? media_get((int) $m[1], 'font') : null;
+    if (!$file) {
+        return '';
+    }
+    $format = str_ends_with($file['filename'], '.woff2') ? 'woff2' : 'woff';
+    return '@font-face{font-family:"Font' . $file['id'] . '";src:url("' . e($file['url']) . '") format("' . $format . '");'
+        . 'font-display:swap;font-weight:100 900;}' . "\n";
+}
+
 /* ---------- Brand Guidelines ---------- */
 
 /** Farben der Brand Guidelines: Einstellung => Name. Auf der Website als Variable, z. B. color_bg => --bg */
@@ -123,8 +146,31 @@ function brand_colors(): array
     ];
 }
 
-/** Die sechs Textstile: Kürzel => Name */
-function type_style_names(): array
+/**
+ * Die sechs Grundstile (wie Text Styles in Figma). Sie gelten für h1, h2, h3, Fliesstext usw.
+ * und können nicht gelöscht werden. Eigene Stile kommen in den Brand Guidelines dazu.
+ *
+ * size/size_m = Grösse Desktop/Mobile (px oder rem), line_height und letter_spacing in % (wie in Figma),
+ * color = Name einer Farbe aus brand_colors() ohne «color_», z. B. 'text'.
+ */
+function type_style_defaults(): array
+{
+    $style = fn (string $name, string $size, string $sizeM, int $weight, int $lh, int $ls, string $color = 'text') => [
+        'name' => $name, 'font' => 'system', 'size' => $size, 'size_m' => $sizeM, 'weight' => $weight,
+        'line_height' => $lh, 'letter_spacing' => $ls, 'color' => $color,
+    ];
+    return [
+        'h1' => $style('H1', '64px', '40px', 600, 110, -1),
+        'h2' => $style('H2', '40px', '30px', 600, 115, -1),
+        'h3' => $style('H3', '28px', '22px', 600, 125, 0),
+        'lead' => $style('Lead', '22px', '19px', 400, 145, 0),
+        'body' => $style('Body', '18px', '17px', 400, 155, 0),
+        'caption' => $style('Caption', '14px', '13px', 400, 140, 0, 'muted'),
+    ];
+}
+
+/** Wofür die Grundstile auf der Website verwendet werden (Hinweis im Admin) */
+function type_style_hints(): array
 {
     return [
         'h1' => 'Überschrift gross',
@@ -132,28 +178,7 @@ function type_style_names(): array
         'h3' => 'Überschrift klein',
         'lead' => 'Einleitung',
         'body' => 'Fliesstext',
-        'small' => 'Bildunterschrift / Klein',
-    ];
-}
-
-/**
- * Standardwerte der Textstile.
- * size/size_m = Grösse Desktop/Mobile (px oder rem), line_height und letter_spacing in % (wie in Figma),
- * color = Name einer Farbe aus brand_colors() ohne «color_», z. B. 'text'.
- */
-function type_style_defaults(): array
-{
-    $style = fn (string $size, string $sizeM, int $weight, int $lh, int $ls, string $color = 'text') => [
-        'font' => 'system', 'size' => $size, 'size_m' => $sizeM, 'weight' => $weight,
-        'line_height' => $lh, 'letter_spacing' => $ls, 'color' => $color,
-    ];
-    return [
-        'h1' => $style('64px', '40px', 600, 110, -1),
-        'h2' => $style('40px', '30px', 600, 115, -1),
-        'h3' => $style('28px', '22px', 600, 125, 0),
-        'lead' => $style('22px', '19px', 400, 145, 0),
-        'body' => $style('18px', '17px', 400, 155, 0),
-        'small' => $style('14px', '13px', 400, 140, 0, 'muted'),
+        'caption' => 'Bildunterschrift, Kleingedrucktes',
     ];
 }
 
@@ -167,10 +192,19 @@ function css_size(mixed $value, string $default): string
 /** Einen Textstil prüfen; fehlende oder falsche Werte durch den Standard ersetzen */
 function normalize_type_style(array $in, array $def): array
 {
-    $int = fn (string $k, int $min, int $max) => is_numeric($in[$k] ?? null) ? max($min, min($max, (int) round((float) $in[$k]))) : $def[$k];
+    // Ganze Zahl zwischen $min und $max, sonst der Standardwert
+    $int = function (string $k, int $min, int $max) use ($in, $def): int {
+        if (!is_numeric($in[$k] ?? null)) {
+            return $def[$k];
+        }
+        return max($min, min($max, (int) round((float) $in[$k])));
+    };
     $colors = array_map(fn ($k) => substr($k, 6), array_keys(brand_colors()));
     $font = (string) ($in['font'] ?? '');
+    $name = mb_substr(trim(strip_tags((string) ($in['name'] ?? ''))), 0, 40);
+
     return [
+        'name' => $name !== '' ? $name : $def['name'],
         'font' => isset(font_stacks()[$font]) || preg_match('/^media:\d+$/', $font) ? $font : $def['font'],
         'size' => css_size($in['size'] ?? '', $def['size']),
         'size_m' => css_size($in['size_m'] ?? '', $def['size_m']),
@@ -181,13 +215,50 @@ function normalize_type_style(array $in, array $def): array
     ];
 }
 
-/** Alle Textstile, geprüft und mit Standardwerten ergänzt */
+/** Kürzel für einen eigenen Stil aus dem Namen, z. B. «Nav Link» → «nav-link» (für --nav-link-size und .t-nav-link) */
+function type_style_key(string $name, array $taken): string
+{
+    $key = slugify($name);
+    if (!preg_match('/^[a-z]/', $key)) {
+        $key = 'stil-' . $key; // CSS-Namen müssen mit einem Buchstaben beginnen
+    }
+    $key = substr($key, 0, 30);
+    $try = $key;
+    $n = 2;
+    while (in_array($try, $taken, true)) {
+        $try = $key . '-' . $n++;
+    }
+    return $try;
+}
+
+/** Höchstens so viele eigene Stile */
+const MAX_CUSTOM_STYLES = 20;
+
+/**
+ * Alle Textstile, geprüft: zuerst die sechs Grundstile, dann die eigenen.
+ * Ergebnis: [kürzel => [name, font, size, …]]
+ */
 function type_styles(): array
 {
     $saved = (array) setting('type_styles', []);
+    $defaults = type_style_defaults();
+
     $out = [];
-    foreach (type_style_defaults() as $key => $def) {
-        $out[$key] = normalize_type_style((array) ($saved[$key] ?? []), $def);
+    foreach ($defaults as $key => $def) {
+        $style = normalize_type_style((array) ($saved[$key] ?? []), $def);
+        $style['name'] = $def['name']; // Grundstile behalten ihren Namen
+        $out[$key] = $style;
+    }
+
+    // Eigene Stile: Standardwerte wie «Body»
+    foreach ($saved as $key => $style) {
+        if (isset($out[$key]) || !is_string($key) || !preg_match('/^[a-z][a-z0-9-]{0,39}$/', $key)) {
+            continue;
+        }
+        if (count($out) >= count($defaults) + MAX_CUSTOM_STYLES) {
+            break;
+        }
+        $out[$key] = normalize_type_style((array) $style, ['name' => $key] + $defaults['body']);
     }
     return $out;
 }

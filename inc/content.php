@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/*
+ * Seiten und Projekte (Tabelle «entries») und Kategorien lesen.
+ * Gespeichert wird in public/admin/edit.php.
+ */
+
 /** Datenbankzeile in ein praktisches Array umwandeln */
 function entry_prepare(array $row): array
 {
@@ -16,15 +21,20 @@ function entry_prepare(array $row): array
     return $row;
 }
 
+/** Ein Eintrag nach ID (auch Entwürfe und Papierkorb) */
 function entry_get(int $id): ?array
 {
     $row = q('SELECT * FROM entries WHERE id = ?', [$id])->fetch();
     return $row ? entry_prepare($row) : null;
 }
 
+/** Ein Eintrag nach Adresse. Entwürfe nur mit $drafts = true (für angemeldete Admins). */
 function entry_by_slug(string $type, string $slug, bool $drafts = false): ?array
 {
-    $sql = 'SELECT * FROM entries WHERE type = ? AND slug = ? AND deleted_at IS NULL' . ($drafts ? '' : " AND status = 'published'");
+    $sql = 'SELECT * FROM entries WHERE type = ? AND slug = ? AND deleted_at IS NULL';
+    if (!$drafts) {
+        $sql .= " AND status = 'published'";
+    }
     $row = q($sql, [$type, $slug])->fetch();
     return $row ? entry_prepare($row) : null;
 }
@@ -32,10 +42,15 @@ function entry_by_slug(string $type, string $slug, bool $drafts = false): ?array
 /** Alle Einträge einer Art, sortiert nach Position (ohne Papierkorb) */
 function entries(string $type, bool $publishedOnly = true): array
 {
-    $sql = 'SELECT * FROM entries WHERE type = ? AND deleted_at IS NULL' . ($publishedOnly ? " AND status = 'published'" : '') . ' ORDER BY position, id';
+    $sql = 'SELECT * FROM entries WHERE type = ? AND deleted_at IS NULL';
+    if ($publishedOnly) {
+        $sql .= " AND status = 'published'";
+    }
+    $sql .= ' ORDER BY position, id';
     return array_map('entry_prepare', q($sql, [$type])->fetchAll());
 }
 
+/** Adresse auf der Website: /projekt/kuerzel, /kuerzel oder / für die Startseite */
 function entry_url(array $entry, ?string $lang = null): string
 {
     if ($entry['type'] === 'project') {
@@ -50,11 +65,13 @@ function entry_title(array $entry): string
     return $title !== '' ? $title : '(ohne Titel)';
 }
 
+/** Veröffentlichte Seiten mit Häkchen «Im Menü» (ohne Startseite) */
 function menu_pages(): array
 {
     return array_values(array_filter(entries('page'), fn ($p) => $p['in_menu'] && $p['slug'] !== 'home'));
 }
 
+/** Veröffentlichte Seiten mit Häkchen «Im Footer» */
 function footer_pages(): array
 {
     return array_values(array_filter(entries('page'), fn ($p) => $p['in_footer']));
@@ -68,6 +85,7 @@ function trashed_entries(): array
 
 /* ---------- Kategorien ---------- */
 
+/** Alle Kategorien, alphabetisch: [id => Kategorie] */
 function categories_all(): array
 {
     static $cache = null;
@@ -96,6 +114,7 @@ function entry_category_map(): array
     return $map;
 }
 
+/** Kategorien eines Eintrags (alphabetisch) */
 function entry_categories(int $entryId): array
 {
     $all = categories_all();
@@ -112,20 +131,18 @@ function entry_categories(int $entryId): array
 /** Titelbild eines Projekts: gewähltes Titelbild, sonst das erste Bild aus den Blöcken */
 function entry_cover(array $entry): ?array
 {
-    if ($entry['cover_id']) {
-        $m = media_get($entry['cover_id']);
-        if ($m) {
-            return $m;
-        }
+    $cover = media_get($entry['cover_id']);
+    if ($cover) {
+        return $cover;
     }
     foreach ($entry['blocks'] as $block) {
+        if (!in_array($block['type'] ?? '', ['image', 'image_text', 'gallery', 'hero'], true)) {
+            continue;
+        }
         $d = $block['data'] ?? [];
-        $id = (int) ($d['media_id'] ?? ($d['items'][0]['media_id'] ?? 0));
-        if (in_array($block['type'] ?? '', ['image', 'image_text', 'gallery', 'hero'], true) && $id) {
-            $m = media_get($id);
-            if ($m && $m['kind'] === 'image') {
-                return $m;
-            }
+        $image = media_get((int) ($d['media_id'] ?? ($d['items'][0]['media_id'] ?? 0)), 'image');
+        if ($image) {
+            return $image;
         }
     }
     return null;
@@ -135,6 +152,7 @@ function entry_cover(array $entry): ?array
 function unique_slug(string $type, string $slug, int $exceptId = 0): string
 {
     $slug = slugify($slug);
+    // Diese Adressen sind schon vergeben (Ordner oder feste Seiten)
     $reserved = ['admin', 'assets', 'uploads', 'data', 'inc', 'en', 'projekt', 'sitemap-xml', 'robots-txt'];
     if ($type === 'page' && in_array($slug, $reserved, true)) {
         $slug .= '-seite';
