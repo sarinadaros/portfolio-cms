@@ -272,9 +272,16 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
 
     <section class="side-box">
       <h2>Layout</h2>
+      <?php
+      // Seiten: nur ohne oder mit grossem Titelbild («Standard» sah bei Seiten gleich aus wie «Ohne Titelbild»)
+      $layouts = $type === 'page'
+          ? ['minimal' => 'Ohne Titelbild', 'hero' => 'Grosses Titelbild oben']
+          : ['standard' => 'Standard (Titel, dann Titelbild)', 'hero' => 'Grosses Titelbild oben', 'minimal' => 'Ohne Titelbild'];
+      $currentLayout = $type === 'page' && $entry['layout'] === 'standard' ? 'minimal' : $entry['layout'];
+      ?>
       <select name="layout">
-        <?php foreach (['standard' => 'Standard (Titel, dann Titelbild)', 'hero' => 'Grosses Titelbild oben', 'minimal' => 'Ohne Titelbild'] as $k => $l): ?>
-          <option value="<?= $k ?>" <?= $entry['layout'] === $k ? 'selected' : '' ?>><?= e($l) ?></option>
+        <?php foreach ($layouts as $k => $l): ?>
+          <option value="<?= $k ?>" <?= $currentLayout === $k ? 'selected' : '' ?>><?= e($l) ?></option>
         <?php endforeach; ?>
       </select>
       <?php if (!$isTemplate): ?>

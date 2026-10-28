@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Bitte einen Titel eingeben.';
     } else {
         $blocks = [];
-        $layout = 'standard';
+        $layout = $type === 'page' ? 'minimal' : 'standard';
         $tid = (int) ($_POST['template'] ?? 0);
         if ($tid) {
             $tpl = q('SELECT * FROM templates WHERE id = ? AND type = ?', [$tid, $type])->fetch();
