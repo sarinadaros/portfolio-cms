@@ -40,14 +40,18 @@ if ($parts === ['robots.txt']) {
 }
 if ($parts === ['sitemap.xml']) {
     header('Content-Type: application/xml; charset=utf-8');
-    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
     foreach (array_merge(entries('page'), entries('project')) as $entry) {
         if (!empty($entry['seo']['noindex'])) {
             continue; // «Nicht bei Google anzeigen»
         }
+        // Titelbild mitgeben, damit Google es in der Bildersuche zeigen kann
+        $cover = entry_cover($entry);
+        $image = $cover ? '<image:image><image:loc>' . e(full_url(media_src($cover, 1600))) . '</image:loc></image:image>' : '';
         foreach (en_enabled() ? ['de', 'en'] : ['de'] as $l) {
             $loc = full_url(entry_url($entry, $l));
-            echo '  <url><loc>' . e($loc) . '</loc><lastmod>' . e(substr($entry['updated_at'], 0, 10)) . '</lastmod></url>' . "\n";
+            echo '  <url><loc>' . e($loc) . '</loc><lastmod>' . e(substr($entry['updated_at'], 0, 10)) . '</lastmod>' . $image . '</url>' . "\n";
         }
     }
     echo '</urlset>';

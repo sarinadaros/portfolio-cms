@@ -83,6 +83,19 @@ function media_src(array $m, int $width = 0): string
     return $m['url'];
 }
 
+/** Breite und Höhe der Datei, die media_src($m, $width) liefert (z. B. für die Teilen-Vorschau) */
+function media_src_size(array $m, int $width): array
+{
+    $w = (int) $m['width'];
+    foreach (array_map('intval', $m['variants']) as $variant) {
+        if ($variant >= $width && $variant < $w) {
+            $w = $variant; // es wird die kleinste passende Kopie geliefert
+        }
+    }
+    $h = $m['width'] ? (int) round($m['height'] * $w / $m['width']) : 0;
+    return [$w, $h];
+}
+
 /** Dateiname einer verkleinerten Kopie, z. B. sizes/bild-abc-800.jpg */
 function variant_name(string $filename, int $width): string
 {

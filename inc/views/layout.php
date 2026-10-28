@@ -22,7 +22,7 @@ if (!setting('animations')) {
 }
 ?>
 <!doctype html>
-<html lang="<?= e(lang()) ?>">
+<html lang="<?= lang() === 'en' ? 'en' : 'de-CH' ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,10 +35,27 @@ if (!setting('animations')) {
 <link rel="alternate" hreflang="de" href="<?= e(full_url(entry_url($entry, 'de'))) ?>">
 <link rel="alternate" hreflang="en" href="<?= e(full_url(entry_url($entry, 'en'))) ?>">
 <?php endif; ?>
+<?php // Teilen-Vorschau (Facebook, LinkedIn, WhatsApp, X) ?>
 <meta property="og:title" content="<?= e($pageTitle) ?>">
-<meta property="og:type" content="website">
+<meta property="og:type" content="<?= $entry['type'] === 'project' ? 'article' : 'website' ?>">
+<meta property="og:url" content="<?= e(full_url(entry_url($entry))) ?>">
+<meta property="og:site_name" content="<?= e($siteTitle) ?>">
+<meta property="og:locale" content="<?= lang() === 'en' ? 'en_US' : 'de_CH' ?>">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= e(mb_substr($description, 0, 300)) ?>"><?php endif; ?>
-<?php if ($shareImage): ?><meta property="og:image" content="<?= e(full_url(media_src($shareImage, 1600))) ?>"><?php endif; ?>
+<?php if ($shareImage): ?>
+<?php [$shareWidth, $shareHeight] = media_src_size($shareImage, 1600); ?>
+<meta property="og:image" content="<?= e(full_url(media_src($shareImage, 1600))) ?>">
+<?php if ($shareWidth && $shareHeight): ?>
+<meta property="og:image:width" content="<?= $shareWidth ?>">
+<meta property="og:image:height" content="<?= $shareHeight ?>">
+<?php endif; ?>
+<?php if (tr($shareImage['alt']) !== ''): ?><meta property="og:image:alt" content="<?= e(tr($shareImage['alt'])) ?>"><?php endif; ?>
+<?php endif; ?>
+<meta name="twitter:card" content="<?= $shareImage ? 'summary_large_image' : 'summary' ?>">
+<?php endif; ?>
+<?php if ($view !== 'notfound'): ?>
+<?php // Strukturierte Daten für Google (wer du bist, was das Projekt ist). Wird nicht ausgeführt, nur gelesen. ?>
+<script type="application/ld+json"><?= json_encode(structured_data($entry), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif; ?>
 <?php if ($favicon): ?><link rel="icon" href="<?= e(media_src($favicon, 800)) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">

@@ -314,6 +314,63 @@ function entry_noindex(?array $entry): bool
     return setting('noindex') || ($entry && ($entry['status'] !== 'published' || !empty($entry['seo']['noindex'])));
 }
 
+/**
+ * Strukturierte Daten für Google (JSON-LD, schema.org): die Website, du als Person
+ * (Angaben aus «Profil») und bei Projekten das Projekt als kreatives Werk.
+ */
+function structured_data(?array $entry): array
+{
+    $home = absolute_url('');
+    $profile = (array) setting('profile', []);
+    $name = trim((string) ($profile['name'] ?? '')) ?: (string) setting('site_title');
+
+    $person = ['@type' => 'Person', '@id' => $home . '#person', 'name' => $name, 'url' => $home];
+    if (trim((string) ($profile['job_title'] ?? '')) !== '') {
+        $person['jobTitle'] = $profile['job_title'];
+    }
+    if (trim((string) ($profile['location'] ?? '')) !== '') {
+        $person['address'] = ['@type' => 'PostalAddress', 'addressLocality' => $profile['location']];
+    }
+    $profiles = array_values(array_filter(array_column((array) ($profile['links'] ?? []), 'url')));
+    if ($profiles) {
+        $person['sameAs'] = $profiles;
+    }
+
+    $graph = [
+        ['@type' => 'WebSite', '@id' => $home . '#website', 'name' => (string) setting('site_title'), 'url' => $home, 'inLanguage' => 'de-CH'],
+        $person,
+    ];
+
+    if ($entry && $entry['type'] === 'project') {
+        $work = [
+            '@type' => 'CreativeWork',
+            'name' => entry_title($entry),
+            'url' => full_url(entry_url($entry)),
+            'creator' => ['@id' => $home . '#person'],
+            'inLanguage' => 'de-CH',
+        ];
+        $description = entry_description($entry);
+        if ($description !== '') {
+            $work['description'] = $description;
+        }
+        $image = entry_share_image($entry);
+        if ($image) {
+            $work['image'] = full_url(media_src($image, 1600));
+        }
+        $year = trim((string) ($entry['meta']['year'] ?? ''));
+        if (preg_match('/^\d{4}$/', $year)) {
+            $work['dateCreated'] = $year;
+        }
+        $categories = array_map(fn ($c) => tr($c['name']), entry_categories($entry['id']));
+        if ($categories) {
+            $work['keywords'] = implode(', ', $categories);
+        }
+        $graph[] = $work;
+    }
+
+    return ['@context' => 'https://schema.org', '@graph' => $graph];
+}
+
 /** Titelbild eines Projekts: gewähltes Titelbild, sonst das erste Bild aus den Blöcken */
 function entry_cover(array $entry): ?array
 {
