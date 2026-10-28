@@ -140,10 +140,38 @@ function menu_links(): array
     return $links;
 }
 
-/** Veröffentlichte Seiten mit Häkchen «Im Footer» */
-function footer_pages(): array
+/* ---------- Footer ---------- */
+
+/** Blöcke des Footers (gelten für alle Seiten), nur erlaubte Block-Typen */
+function footer_blocks(): array
 {
-    return array_values(array_filter(entries('page'), fn ($p) => $p['in_footer']));
+    $saved = setting('footer_blocks');
+    $blocks = is_array($saved) ? $saved : footer_default_blocks();
+    $blocks = array_filter(normalize_blocks($blocks), fn ($b) => in_array($b['type'], footer_block_types(), true));
+    return array_values($blocks);
+}
+
+/** Startfassung des Footers aus den früheren Einstellungen: Kontakt-E-Mail, Social-Links, Seiten «Im Footer», Copyright */
+function footer_default_blocks(): array
+{
+    $links = [];
+    if (setting('contact_email')) {
+        $links[] = ['label' => ['de' => setting('contact_email')], 'url' => 'mailto:' . setting('contact_email')];
+    }
+    foreach ((array) setting('socials', []) as $social) {
+        $links[] = ['label' => ['de' => $social['label'] ?? ''], 'url' => $social['url'] ?? '', 'new_tab' => true];
+    }
+    foreach (entries('page', false) as $page) {
+        if ($page['in_footer']) {
+            $links[] = ['label' => $page['title'], 'url' => entry_url($page, 'de')];
+        }
+    }
+    $blocks = [];
+    if ($links) {
+        $blocks[] = ['type' => 'links', 'data' => ['items' => $links]];
+    }
+    $blocks[] = ['type' => 'copyright', 'data' => ['name' => ['de' => setting('site_title')]]];
+    return $blocks;
 }
 
 /** Einträge im Papierkorb, zuletzt gelöschte zuerst */

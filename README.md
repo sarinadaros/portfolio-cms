@@ -11,12 +11,13 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
 - **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
 - **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern
-- **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons / Links (1–3), Akkordeon, Fakten, Logos, Trennlinie, Abstand, Projektliste mit Filter
+- **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Zitat, Hero (Bild/Video mit Titel und Button), Buttons (1–3), Links (Liste, z. B. Social Media), Copyright (nur Footer, Jahr automatisch), Akkordeon, Fakten, Logos, Trennlinie, Abstand, Projektliste mit Filter
 - **Gestaltung pro Block:** Hintergrund (Fläche, Akzent, Dunkel) als Band über die ganze Breite oder als Fläche in Inhaltsbreite, Abstand oben und unten
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts pro Seite:** Standard, grosses Titelbild oben, ohne Titelbild
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
+- **Footer:** eigene Admin-Seite, aus Blöcken aufgebaut wie eine Seite (Text, Spalten, Bild, Buttons, Links, Copyright, Trennlinie, Abstand); gilt für alle Seiten und Projekte
 - **Header & Menü:** eigene Admin-Seite. Menüpunkte zu Seiten, Projekten oder externen Links hinzufügen, mit ↑ ↓ sortieren, entfernen; eigener Text pro Punkt möglich. Entwürfe erscheinen nicht. Auf dem Handy automatisch Burger-Menü
 - **Brand Guidelines:** das Design-System an einem Ort. 7 Farben (Primär, Sekundär, Hintergrund, Text, Akzent, Fläche, Nebentext), Textstile wie in Figma: 6 Grundstile (H1, H2, H3, Lead, Body, Caption) und beliebig viele eigene (z. B. «Button», ergibt die Klasse `.t-button`). Pro Stil Schrift, Grösse Desktop und Mobile (in pt, px-Wert zur Kontrolle daneben), Schriftschnitt, Zeilenhöhe, Laufweite und Farbe, mit Live-Vorschau. Dazu Abstände S/M/L, Breiten, Ecken-Rundung, Mobile-Breite und Logo. Alles wird als CSS-Variablen ausgegeben (`inc/views/design.php`)
 - **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste, Animationen
@@ -98,13 +99,14 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` lösche
 ## Erste Schritte im Admin
 
 1. **Brand Guidelines:** Farben, Textstile, Abstände, Logo
-2. **Einstellungen:** Name, Footer-Links
-3. **Kategorien** prüfen (Grafikdesign, Motion Design, Video, Social Media sind angelegt)
-4. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
-5. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
-6. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
-7. **Header & Menü:** Menüpunkte zusammenstellen
-8. Reihenfolge der Projekte in der **Übersicht** per Ziehen
+2. **Einstellungen:** Name der Website, Icons
+3. **Footer:** Links zu Social Media, E-Mail und Impressum, Copyright
+4. **Kategorien** prüfen (Grafikdesign, Motion Design, Video, Social Media sind angelegt)
+5. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
+6. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
+7. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
+8. **Header & Menü:** Menüpunkte zusammenstellen
+9. Reihenfolge der Projekte in der **Übersicht** per Ziehen
 
 ## Später online stellen (Infomaniak)
 

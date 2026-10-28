@@ -1,4 +1,4 @@
-/* Einstellungen und Brand Guidelines: Farbwähler, Bildauswahl, weitere Links */
+/* Einstellungen und Brand Guidelines: Farbwähler und Bildauswahl */
 (function () {
   'use strict';
   var CMS = window.CMS;
@@ -36,17 +36,4 @@
     });
   });
 
-  /* Weitere Footer-Links */
-  var socials = form.querySelector('[data-socials]');
-  var add = form.querySelector('[data-social-add]');
-  if (socials && add) {
-    add.addEventListener('click', function () {
-      var i = socials.children.length;
-      if (i >= 8) { add.hidden = true; return; }
-      socials.appendChild(CMS.el('div', { class: 'social-row' }, [
-        CMS.el('input', { type: 'text', name: 'socials[' + i + '][label]', placeholder: 'Name, z. B. Instagram', 'aria-label': 'Name des Links' }),
-        CMS.el('input', { type: 'text', name: 'socials[' + i + '][url]', placeholder: 'https://…', 'aria-label': 'Adresse des Links' })
-      ]));
-    });
-  }
 })();

@@ -45,6 +45,9 @@ function setting_defaults(): array
         // Header & Menü: null = noch nie gespeichert (dann gelten die alten Häkchen «Im Hauptmenü»)
         'menu_items' => null,
 
+        // Footer aus Blöcken: null = noch nie gespeichert (dann wird er aus den alten Footer-Einstellungen gebaut)
+        'footer_blocks' => null,
+
         // Darstellung
         'grid_columns' => 2,
         'card_ratio' => '4/3',

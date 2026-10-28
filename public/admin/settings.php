@@ -1,5 +1,5 @@
 <?php
-/** Einstellungen: Texte, Darstellung, Sprachen, Footer, Suchmaschinen, Konto, Backup (Design: brand.php) */
+/** Einstellungen: Texte, Darstellung, Suchmaschinen, Konto, Backup (Design: brand.php, Footer: footer.php) */
 require __DIR__ . '/_init.php';
 require_login();
 
@@ -47,26 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($siteUrl !== '' && !preg_match('~^https?://[^\s/]+~i', $siteUrl)) {
         $siteUrl = 'https://' . ltrim($siteUrl, '/');
     }
-    $email = trim((string) ($_POST['contact_email'] ?? ''));
-
-    $socials = [];
-    foreach ((array) ($_POST['socials'] ?? []) as $row) {
-        $u = trim((string) ($row['url'] ?? ''));
-        if ($u === '') {
-            continue;
-        }
-        if (!preg_match('~^(https?://|mailto:)~i', $u)) {
-            $u = 'https://' . $u;
-        }
-        $socials[] = ['label' => mb_substr(trim(strip_tags((string) ($row['label'] ?? ''))), 0, 40), 'url' => $u];
-    }
 
     save_settings([
         'site_title' => $str('site_title', 80) ?: $defaults['site_title'],
         'site_url' => rtrim($siteUrl, '/'),
         'tagline' => clean_tr($_POST['tagline'] ?? []),
         'meta_description' => clean_tr($_POST['meta_description'] ?? []),
-        'contact_email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '',
         'favicon_id' => (int) ($_POST['favicon_id'] ?? 0),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'noindex' => !empty($_POST['noindex']),
@@ -74,8 +60,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'card_ratio' => $choice('card_ratio', ['4/3', '3/2', '16/9', '1/1', '3/4']),
         'animations' => !empty($_POST['animations']),
         'smooth_scroll' => !empty($_POST['smooth_scroll']),
-        'footer_text' => clean_tr($_POST['footer_text'] ?? []),
-        'socials' => array_slice($socials, 0, 8),
     ]);
     flash('Einstellungen gespeichert.');
     redirect(url('admin/settings.php'));
@@ -117,7 +101,6 @@ admin_head('Einstellungen', 'settings');
     <div class="panel__head"><h2>Allgemein</h2></div>
     <div class="settings-grid">
       <label class="field"><span class="field__label">Name der Website (auch Logo-Text)</span><input type="text" name="site_title" value="<?= $v('site_title') ?>" required></label>
-      <label class="field"><span class="field__label">Kontakt-E-Mail (im Footer)</span><input type="email" name="contact_email" value="<?= $v('contact_email') ?>" placeholder="name@beispiel.ch"></label>
       <label class="field"><span class="field__label">Untertitel</span><input type="text" name="tagline[de]" value="<?= $vt('tagline', 'de') ?>"></label>
       <label class="field only-en"><span class="field__label">Untertitel (EN)</span><input type="text" name="tagline[en]" value="<?= $vt('tagline', 'en') ?>"></label>
     </div>
@@ -159,25 +142,6 @@ admin_head('Einstellungen', 'settings');
 
   <?php /* Englisch ist ausgeblendet (nicht gebraucht). Zum Einschalten: 'english_enabled' in inc/settings.php auf true setzen. */ ?>
 
-  <section class="panel">
-    <div class="panel__head"><h2>Footer</h2></div>
-    <div class="settings-grid">
-      <label class="field"><span class="field__label">Footer-Text</span><input type="text" name="footer_text[de]" value="<?= $vt('footer_text', 'de') ?>"></label>
-      <label class="field only-en"><span class="field__label">Footer-Text (EN)</span><input type="text" name="footer_text[en]" value="<?= $vt('footer_text', 'en') ?>"></label>
-    </div>
-    <span class="field__label">Links (z. B. Instagram, LinkedIn, Behance, Vimeo)</span>
-    <div data-socials>
-      <?php $socials = array_pad((array) $s['socials'], max(3, count((array) $s['socials']) + 1), ['label' => '', 'url' => '']); ?>
-      <?php foreach ($socials as $i => $row): ?>
-        <div class="social-row">
-          <input type="text" name="socials[<?= $i ?>][label]" value="<?= e($row['label'] ?? '') ?>" placeholder="Name, z. B. Instagram" aria-label="Name des Links">
-          <input type="text" name="socials[<?= $i ?>][url]" value="<?= e($row['url'] ?? '') ?>" placeholder="https://…" aria-label="Adresse des Links">
-        </div>
-      <?php endforeach; ?>
-    </div>
-    <button type="button" class="btn btn--small btn--ghost" data-social-add>+ Weiterer Link</button>
-    <p class="hint">Impressum und Datenschutz erscheinen im Footer, wenn du bei der Seite «Im Footer» anhakst.</p>
-  </section>
 
   <section class="panel">
     <div class="panel__head"><h2>Suchmaschinen</h2></div>

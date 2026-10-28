@@ -93,28 +93,8 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 </main>
 
 <footer class="site-footer">
-  <div class="site-footer__inner">
-    <p class="site-footer__text"><?= nl2br(e(tr(setting('footer_text')))) ?></p>
-    <?php $socials = array_filter((array) setting('socials', []), fn ($s) => !empty($s['url'])); ?>
-    <?php if ($socials || setting('contact_email')): ?>
-      <ul class="site-footer__links">
-        <?php if (setting('contact_email')): ?>
-          <li><a href="mailto:<?= e(setting('contact_email')) ?>"><?= e(setting('contact_email')) ?></a></li>
-        <?php endif; ?>
-        <?php foreach ($socials as $s): ?>
-          <li><a href="<?= e($s['url']) ?>" target="_blank" rel="noopener"><?= e($s['label'] ?: $s['url']) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    <?php endif; ?>
-    <?php $footer = footer_pages(); ?>
-    <?php if ($footer): ?>
-      <ul class="site-footer__legal">
-        <?php foreach ($footer as $p): ?>
-          <li><a href="<?= e(entry_url($p)) ?>"><?= e(entry_title($p)) ?></a></li>
-        <?php endforeach; ?>
-      </ul>
-    <?php endif; ?>
-  </div>
+  <?php // Footer aus Blöcken, bearbeitet unter «Footer» im Admin ?>
+  <?= render_blocks(footer_blocks()) ?>
 </footer>
 
 <?php if ($admin): ?>

@@ -28,13 +28,21 @@ function block_labels(): array
         'quote' => 'Zitat',
         'spacer' => 'Abstand',
         'projects' => 'Projektliste',
-        'buttons' => 'Buttons / Links',
+        'buttons' => 'Buttons',
+        'links' => 'Links',
+        'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
         'accordion' => 'Akkordeon',
         'facts' => 'Fakten',
         'logos' => 'Logos',
         'hero' => 'Hero',
     ];
+}
+
+/** Blöcke, die im Footer erlaubt sind */
+function footer_block_types(): array
+{
+    return ['text', 'columns', 'image', 'buttons', 'links', 'copyright', 'divider', 'spacer'];
 }
 
 /** Nur die Kürzel, z. B. ['heading', 'text', …] */
@@ -188,6 +196,21 @@ function normalize_block(string $type, array $d): array
                 'items' => $items,
                 'align' => pick($d['align'] ?? '', ['left', 'center', 'right'], 'left'),
             ];
+
+        case 'links':
+            // Liste von Links, z. B. Social Media, E-Mail (mailto:) oder /impressum
+            $items = [];
+            foreach (block_items($d, 20) as $item) {
+                $items[] = [
+                    'label' => clean_tr($item['label'] ?? ''),
+                    'url' => clean_url($item['url'] ?? ''),
+                    'new_tab' => !empty($item['new_tab']),
+                ];
+            }
+            return ['items' => $items];
+
+        case 'copyright':
+            return ['name' => clean_tr($d['name'] ?? '')];
 
         case 'divider':
             return ['width' => pick($d['width'] ?? '', $widths, 'wide')];
@@ -394,6 +417,33 @@ function render_block(array $block): string
                 return '';
             }
             $inner = '<div class="buttons align-' . e($d['align'] ?? 'left') . '">' . $inner . '</div>';
+            break;
+
+        case 'links':
+            foreach ($d['items'] ?? [] as $item) {
+                if (($item['url'] ?? '') === '') {
+                    continue;
+                }
+                // Ohne Text: Adresse anzeigen (bei E-Mail ohne «mailto:»)
+                $label = tr($item['label'] ?? []);
+                if ($label === '') {
+                    $label = preg_replace('~^mailto:~i', '', $item['url']);
+                }
+                $newTab = !empty($item['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
+                $inner .= '<li><a href="' . e($item['url']) . '"' . $newTab . '>' . e($label) . '</a></li>';
+            }
+            if ($inner === '') {
+                return '';
+            }
+            $inner = '<ul class="link-list">' . $inner . '</ul>';
+            $width = 'wide';
+            break;
+
+        case 'copyright':
+            // Jahreszahl immer aktuell; ohne Namen der Name der Website
+            $name = tr($d['name'] ?? []);
+            $inner = '<p class="copyright t-caption">© ' . date('Y') . ' ' . e($name !== '' ? $name : setting('site_title')) . '</p>';
+            $width = 'wide';
             break;
 
         case 'divider':

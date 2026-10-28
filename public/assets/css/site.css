@@ -271,7 +271,7 @@ figcaption,
 }
 .has-bg.bg-box.w-full::before { inset: 0; }
 
-/* Block «Buttons / Links» – Grundgerüst, Gestaltung folgt */
+/* Block «Buttons» – Grundgerüst, Gestaltung folgt */
 .buttons {
   display: flex;
   flex-wrap: wrap;
@@ -933,25 +933,16 @@ figcaption,
 
 .site-footer {
   border-top: 1px solid color-mix(in srgb, var(--text) 15%, transparent);
+  padding-block: var(--space-m);
 }
 
-.site-footer__inner {
-  max-width: calc(var(--content-width) + 2 * var(--gutter));
-  margin-inline: auto;
-  padding: 2.5rem var(--gutter);
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 3rem;
-  align-items: baseline;
-  font-size: 0.9rem;
+/* Erster Block im Footer ohne Abstand nach oben */
+.site-footer > .block:first-child {
+  margin-top: 0;
 }
 
-.site-footer__text {
-  margin: 0;
-  margin-right: auto;
-}
-
-.site-footer ul {
+/* Block «Links»: nebeneinander, bei wenig Platz umbrechen */
+.link-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -960,12 +951,12 @@ figcaption,
   gap: 0.5rem 1.5rem;
 }
 
-.site-footer a {
+.link-list a {
   text-decoration: none;
 }
 
-.site-footer__legal a {
-  color: var(--muted);
+.copyright {
+  margin: 0;
 }
 
 /* Leiste nur für dich, wenn du eingeloggt bist */

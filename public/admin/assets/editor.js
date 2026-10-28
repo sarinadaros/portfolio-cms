@@ -531,7 +531,7 @@
       summary: function (d) { return d.filter ? 'mit Filter' : ''; }
     },
     buttons: {
-      label: 'Buttons / Links', desc: '1–3 Buttons, z. B. Kontakt',
+      label: 'Buttons', desc: '1–3 Buttons, z. B. Kontakt',
       create: function () { return { items: [{ label: { de: '', en: '' }, url: '', style: 'primary', new_tab: false }], align: 'left' }; },
       form: function (d, rerender) {
         var list = el('div', { class: 'buttons-edit' });
@@ -563,6 +563,47 @@
         ];
       },
       summary: function (d) { return d.items.map(function (b) { return tr(b.label).de; }).filter(Boolean).join(' · '); }
+    },
+    links: {
+      label: 'Links', desc: 'Liste von Links, z. B. Social Media, E-Mail, Impressum',
+      create: function () { return { items: [{ label: { de: '', en: '' }, url: '', new_tab: false }] }; },
+      form: function (d, rerender) {
+        var list = el('div', { class: 'buttons-edit' });
+        d.items.forEach(function (item, i) {
+          var url = el('input', { type: 'text', placeholder: 'https://… oder /impressum oder mailto:name@…' });
+          url.value = item.url || '';
+          url.addEventListener('input', function () { item.url = url.value.trim(); });
+          list.appendChild(el('div', { class: 'buttons-edit__item' }, [
+            trField(item, 'label', 'Link ' + (i + 1) + ': Text', { placeholder: 'z. B. Instagram' }),
+            el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse' }), url]),
+            el('div', { class: 'opts' }, [
+              checkField(item, 'new_tab', 'In neuem Tab öffnen'),
+              d.items.length > 1 ? el('button', { type: 'button', class: 'btn btn--small', text: 'Entfernen', onclick: function () {
+                d.items.splice(i, 1); markDirty(); rerender();
+              } }) : null
+            ])
+          ]));
+        });
+        return [
+          list,
+          d.items.length < 20 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Link', onclick: function () {
+            d.items.push({ label: { de: '', en: '' }, url: '', new_tab: false }); markDirty(); rerender();
+          } }) : null,
+          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: mailto:name@beispiel.ch. Ohne Text wird die Adresse angezeigt.' })
+        ];
+      },
+      summary: function (d) { return d.items.map(function (l) { return tr(l.label).de || l.url; }).filter(Boolean).join(' · '); }
+    },
+    copyright: {
+      label: 'Copyright', desc: '© Jahr und Name, Jahr immer aktuell',
+      create: function () { return { name: { de: '', en: '' } }; },
+      form: function (d) {
+        return [
+          trField(d, 'name', 'Name', { placeholder: 'leer = Name der Website' }),
+          el('p', { class: 'hint', text: 'Ergibt z. B. «© ' + new Date().getFullYear() + ' Sarina Daros». Die Jahreszahl passt sich automatisch an.' })
+        ];
+      },
+      summary: function (d) { return '© ' + (tr(d.name).de || 'Name der Website'); }
     },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
@@ -644,7 +685,9 @@
       summary: function (d) { return tr(d.title).de; }
     }
   };
-  var order = ['intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
+  var order = ['intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
+  // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
+  order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
 
   /* ---------- Blockliste darstellen ---------- */
 
