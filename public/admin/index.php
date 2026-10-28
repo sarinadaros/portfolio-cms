@@ -48,7 +48,7 @@ admin_head('Übersicht', 'overview');
   <section class="panel">
     <div class="panel__head">
       <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
-      <p class="hint">Ziehen ändert die Reihenfolge hier in der Übersicht. Menü und Footer stellst du unter «Header &amp; Menü» und «Footer» zusammen.</p>
+      <p class="hint">Ziehen ändert die Reihenfolge hier in der Übersicht. Menü und Footer stellst du unter «Header» und «Footer» zusammen.</p>
     </div>
     <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
   </section>

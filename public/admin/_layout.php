@@ -86,7 +86,7 @@ function admin_sidebar(string $active): void
     </div>
 
     <div class="sidebar__group sidebar__group--tools">
-      <?= $link('menu', 'admin/menu.php', 'Header & Menü') ?>
+      <?= $link('menu', 'admin/menu.php', 'Header') ?>
       <?= $link('footer', 'admin/footer.php', 'Footer') ?>
       <?= $link('brand', 'admin/brand.php', 'Brand Guidelines') ?>
       <?= $link('media', 'admin/media.php', 'Mediathek') ?>

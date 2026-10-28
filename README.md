@@ -18,7 +18,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
 - **Footer:** eigene Admin-Seite, aus Blöcken aufgebaut wie eine Seite (Text, Spalten, Bild, Buttons, Links, Copyright, Trennlinie, Abstand); gilt für alle Seiten und Projekte
-- **Header & Menü:** eigene Admin-Seite. Menüpunkte zu Seiten, Projekten oder externen Links hinzufügen, mit ↑ ↓ sortieren, entfernen; eigener Text pro Punkt möglich. Entwürfe erscheinen nicht. Auf dem Handy automatisch Burger-Menü
+- **Header:** eigene Admin-Seite. Im Editor jeder Seite steht der Header oben als gesperrter Block (nur ansehen, bearbeitet wird er unter «Header»). Menüpunkte zu Seiten, Projekten oder externen Links hinzufügen, mit ↑ ↓ sortieren, entfernen; eigener Text pro Punkt möglich. Entwürfe erscheinen nicht. Auf dem Handy automatisch Burger-Menü
 - **Brand Guidelines:** das Design-System an einem Ort. 7 Farben (Primär, Sekundär, Hintergrund, Text, Akzent, Fläche, Nebentext), Textstile wie in Figma: 6 Grundstile (H1, H2, H3, Lead, Body, Caption) und beliebig viele eigene (z. B. «Button», ergibt die Klasse `.t-button`). Pro Stil Schrift, Grösse Desktop und Mobile (in pt, px-Wert zur Kontrolle daneben), Schriftschnitt, Zeilenhöhe, Laufweite und Farbe, mit Live-Vorschau. Dazu Abstände S/M/L und Breiten in px, Ecken-Rundung, Mobile-Breite und Logo. Alles wird als CSS-Variablen ausgegeben (`inc/views/design.php`)
 - **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste, Animationen
 - **Flüssiges Scrolling:** Lenis, sanftes Einblenden beim Scrollen, Kopfzeile verschwindet beim Runterscrollen. Respektiert «Bewegung reduzieren»
@@ -105,7 +105,7 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` lösche
 5. **Mediathek:** Ordner pro altem Projekt anlegen, Bilder hochladen, Alt-Text ergänzen
 6. **Projekte → + Neu**, Vorlage wählen, Blöcke füllen, Status *Online*, Speichern
 7. Seiten *Über mich*, *Kontakt*, *Impressum*, *Datenschutz* ausfüllen und auf *Online* stellen
-8. **Header & Menü:** Menüpunkte zusammenstellen
+8. **Header:** Menüpunkte zusammenstellen
 9. Reihenfolge der Projekte in der **Übersicht** per Ziehen
 
 ## Später online stellen (Infomaniak)

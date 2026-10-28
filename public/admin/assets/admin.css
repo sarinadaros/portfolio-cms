@@ -2047,3 +2047,23 @@ dialog::backdrop {
   grid-template-columns: minmax(0, 1fr);
   max-width: 980px;
 }
+
+/* Gesperrter Block im Editor (Header): nur Ansicht, bearbeitet wird er auf seiner eigenen Seite */
+.block-card--locked {
+  background: var(--a-bg, #f6f5f2);
+  box-shadow: none;
+  border-style: dashed;
+  margin-bottom: 1rem;
+}
+
+.block-card--locked .block-card__head {
+  border-bottom: 0;
+}
+
+.block-card__lock {
+  font-size: 0.75rem;
+  color: var(--a-muted);
+  border: 1px solid var(--a-line-strong);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+}

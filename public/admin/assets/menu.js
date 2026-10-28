@@ -1,5 +1,5 @@
 /*
- * Header & Menü: Menüpunkte hinzufügen, sortieren (↑ ↓), entfernen,
+ * Header: Menüpunkte hinzufügen, sortieren (↑ ↓), entfernen,
  * Adressfeld nur bei «Externer Link» zeigen, Warnung bei ungespeicherten Änderungen.
  */
 (function () {
@@ -60,7 +60,7 @@
   var dirty = false;
   function markDirty() {
     dirty = true;
-    document.querySelectorAll('[data-save], .sticky-save .btn--primary').forEach(function (b) { b.classList.add('is-dirty'); });
+    document.querySelectorAll('[data-save]').forEach(function (b) { b.classList.add('is-dirty'); });
   }
   form.addEventListener('input', markDirty);
   form.addEventListener('change', markDirty);

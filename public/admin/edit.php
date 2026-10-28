@@ -188,6 +188,20 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <?php endif; ?>
     </div>
 
+    <?php if (!$isTemplate): ?>
+      <?php // Header: hier nur zur Ansicht, bearbeitet wird er unter «Header» (gilt für alle Seiten) ?>
+      <?php $logoMedia = media_get((int) setting('logo_id'), 'image'); ?>
+      <div class="block-card block-card--locked" aria-label="Header (nur Ansicht)">
+        <div class="block-card__head">
+          <span class="block-card__type">Header</span>
+          <span class="block-card__lock">nur Ansicht</span>
+          <span class="block-card__summary">
+            <?= e($logoMedia ? 'Logo' : setting('site_title')) ?> · Menü: <?= e(implode(' · ', array_column(menu_links(), 'label')) ?: 'leer') ?>
+          </span>
+          <a class="btn btn--small btn--ghost" href="<?= e(url('admin/menu.php')) ?>">Bearbeiten</a>
+        </div>
+      </div>
+    <?php endif; ?>
     <div class="blocks-editor" data-blocks-editor></div>
   </div>
 
@@ -269,7 +283,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
     <?php if (!$isTemplate && $type === 'page'): ?>
       <section class="side-box">
         <h2>Navigation</h2>
-        <p class="hint">Das Hauptmenü stellst du unter <a href="<?= e(url('admin/menu.php')) ?>">Header &amp; Menü</a> zusammen.</p>
+        <p class="hint">Das Menü stellst du unter <a href="<?= e(url('admin/menu.php')) ?>">Header</a> zusammen.</p>
         <p class="hint">Links im Footer (z. B. Impressum) setzt du unter <a href="<?= e(url('admin/footer.php')) ?>">Footer</a>.</p>
       </section>
     <?php endif; ?>

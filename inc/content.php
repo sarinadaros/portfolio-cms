@@ -65,7 +65,7 @@ function entry_title(array $entry): string
     return $title !== '' ? $title : '(ohne Titel)';
 }
 
-/* ---------- Header & Menü ---------- */
+/* ---------- Header (Menü) ---------- */
 
 /**
  * Menüpunkt prüfen. Ziel ist ein Eintrag (Seite/Projekt) oder ein externer Link:

@@ -1,5 +1,5 @@
 <?php
-/** Header & Menü: Menüpunkte der Kopfzeile (Seiten, Projekte, externe Links) und Einstellungen der Kopfzeile */
+/** Header: Menüpunkte der Kopfzeile (Seiten, Projekte, externe Links) und Einstellungen der Kopfzeile */
 require __DIR__ . '/_init.php';
 require_login();
 
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'menu_items' => $items,
         'header_sticky' => !empty($_POST['header_sticky']),
     ]);
-    flash('Header & Menü gespeichert.');
+    flash('Header gespeichert.');
     redirect(url('admin/menu.php'));
 }
 
@@ -88,7 +88,7 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
 $emptyItem = ['target' => 'entry', 'entry_id' => $pages[0]['id'] ?? 0, 'url' => '', 'label' => [], 'new_tab' => false];
 
 $actions = '<button class="btn btn--primary" type="submit" form="menu-form" data-save>Speichern</button>';
-admin_head('Header & Menü', 'menu', ['actions' => $actions]);
+admin_head('Header', 'menu', ['actions' => $actions]);
 ?>
 <form method="post" id="menu-form" class="settings" data-menu-form>
   <?= csrf_field() ?>
@@ -112,8 +112,5 @@ admin_head('Header & Menü', 'menu', ['actions' => $actions]);
     <p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Brand Guidelines</a> ein. Auf dem Handy wird das Menü automatisch zum Burger-Menü.</p>
   </section>
 
-  <div class="sticky-save">
-    <button class="btn btn--primary" type="submit">Header &amp; Menü speichern</button>
-  </div>
 </form>
 <?php admin_foot(['menu.js']);

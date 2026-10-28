@@ -42,7 +42,7 @@ function setting_defaults(): array
         'radius' => 0,
         'mobile_breakpoint' => 768,
 
-        // Header & Menü: null = noch nie gespeichert (dann gelten die alten Häkchen «Im Hauptmenü»)
+        // Header (Menü): null = noch nie gespeichert (dann gelten die alten Häkchen «Im Hauptmenü»)
         'menu_items' => null,
 
         // Footer aus Blöcken: null = noch nie gespeichert (dann wird er aus den alten Footer-Einstellungen gebaut)
