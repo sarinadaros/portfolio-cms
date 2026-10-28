@@ -360,7 +360,9 @@
     }
 
     CMS.sortable(grid, '.gallery-edit__item', function () {
-      var order = Array.prototype.map.call(grid.querySelectorAll('.gallery-edit__item'), function (n) { return d.items[Number(n.getAttribute('data-index'))]; });
+      var order = Array.prototype.map.call(grid.querySelectorAll('.gallery-edit__item'), function (n) {
+        return d.items[Number(n.getAttribute('data-index'))];
+      });
       d.items = order;
       markDirty();
       render();
@@ -456,16 +458,24 @@
     },
     video: {
       label: 'Video', desc: 'Upload, YouTube oder Vimeo',
-      create: function () { return { source: 'youtube', url: '', media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } }; },
+      create: function () {
+        return { source: 'youtube', url: '', media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } };
+      },
       form: function (d, rerender) {
         var parts = [el('div', { class: 'opts' }, [
-          selectField(d, 'source', 'Quelle', [['youtube', 'YouTube'], ['vimeo', 'Vimeo'], ['upload', 'Eigene Datei (Mediathek)'], ['link', 'Link zu MP4-Datei']], rerender),
+          selectField(d, 'source', 'Quelle', [
+            ['youtube', 'YouTube'],
+            ['vimeo', 'Vimeo'],
+            ['upload', 'Eigene Datei (Mediathek)'],
+            ['link', 'Link zu MP4-Datei']
+          ], rerender),
           selectField(d, 'width', 'Breite', widthOptions)
         ])];
         if (d.source === 'upload') {
           parts.push(mediaField(d, 'media_id', 'video'));
         } else {
-          var input = el('input', { type: 'url', placeholder: d.source === 'youtube' ? 'https://www.youtube.com/watch?v=…' : d.source === 'vimeo' ? 'https://vimeo.com/123456789' : 'https://…/video.mp4' });
+          var placeholders = { youtube: 'https://www.youtube.com/watch?v=…', vimeo: 'https://vimeo.com/123456789' };
+          var input = el('input', { type: 'url', placeholder: placeholders[d.source] || 'https://…/video.mp4' });
           input.value = d.url || '';
           input.addEventListener('input', function () { d.url = input.value.trim(); refreshSummary(); });
           parts.push(el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse des Videos' }), input]));
@@ -531,7 +541,7 @@
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit])
           ]),
           checkField(d, 'filter', 'Filter-Buttons nach Kategorie anzeigen'),
-          el('p', { class: 'hint', text: 'Zeigt alle veröffentlichten Projekte in der Reihenfolge aus der Übersicht. Spalten und Bildformat stellst du unter Einstellungen → Design ein.' })
+          el('p', { class: 'hint', text: 'Zeigt alle veröffentlichten Projekte in der Reihenfolge aus der Übersicht. Spalten und Bildformat stellst du unter Einstellungen → Darstellung ein.' })
         ];
       },
       summary: function (d) { return d.filter ? 'mit Filter' : ''; }
@@ -641,7 +651,10 @@
           label: 'Fakt', max: 12,
           create: function () { return { value: { de: '', en: '' }, label: { de: '', en: '' } }; },
           fields: function (item) {
-            return [trField(item, 'value', 'Zahl / Stichwort', { placeholder: 'z. B. 120+' }), trField(item, 'label', 'Beschreibung', { placeholder: 'z. B. Projekte umgesetzt' })];
+            return [
+              trField(item, 'value', 'Zahl / Stichwort', { placeholder: 'z. B. 120+' }),
+              trField(item, 'label', 'Beschreibung', { placeholder: 'z. B. Projekte umgesetzt' })
+            ];
           }
         }, rerender).concat([el('div', { class: 'opts' }, [selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']])])]);
       },
@@ -672,7 +685,12 @@
     hero: {
       label: 'Hero', desc: 'Grosses Bild/Video mit Titel darauf',
       create: function () {
-        return { media_id: 0, video_id: 0, title: { de: '', en: '' }, text: { de: '', en: '' }, button_label: { de: '', en: '' }, button_url: '', height: 'large', align: 'left' };
+        return {
+          media_id: 0, video_id: 0,
+          title: { de: '', en: '' }, text: { de: '', en: '' },
+          button_label: { de: '', en: '' }, button_url: '',
+          height: 'large', align: 'left'
+        };
       },
       form: function (d) {
         return [
@@ -691,7 +709,11 @@
       summary: function (d) { return tr(d.title).de; }
     }
   };
-  var order = ['intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote', 'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'];
+  // Reihenfolge im Menü «+ Block hinzufügen»
+  var order = [
+    'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
+    'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'divider', 'spacer', 'projects'
+  ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
 
@@ -803,8 +825,14 @@
       styleTag,
       summary,
       el('span', { class: 'block-card__tools' }, [
-        el('button', { type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑', disabled: index === 0, onclick: function () { move(-1); } }),
-        el('button', { type: 'button', class: 'icon-btn', title: 'Nach unten', 'aria-label': 'Nach unten', text: '↓', disabled: index === blocks.length - 1, onclick: function () { move(1); } }),
+        el('button', {
+          type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑',
+          disabled: index === 0, onclick: function () { move(-1); }
+        }),
+        el('button', {
+          type: 'button', class: 'icon-btn', title: 'Nach unten', 'aria-label': 'Nach unten', text: '↓',
+          disabled: index === blocks.length - 1, onclick: function () { move(1); }
+        }),
         el('button', { type: 'button', class: 'icon-btn', title: 'Duplizieren', 'aria-label': 'Duplizieren', text: '⧉', onclick: function () {
           var copy = JSON.parse(JSON.stringify(block));
           copy.id = uid();
@@ -846,7 +874,12 @@
     var opts = el('div', { class: 'opts' });
     var fill = function () {
       opts.innerHTML = '';
-      opts.appendChild(selectField(s, 'bg', 'Hintergrund', [['none', 'Keiner'], ['surface', 'Fläche'], ['accent', 'Akzentfarbe'], ['dark', 'Dunkel (Textfarbe)']], function () { fill(); markDirty(); }));
+      opts.appendChild(selectField(s, 'bg', 'Hintergrund', [
+        ['none', 'Keiner'],
+        ['surface', 'Fläche'],
+        ['accent', 'Akzentfarbe'],
+        ['dark', 'Dunkel (Textfarbe)']
+      ], function () { fill(); markDirty(); }));
       if (s.bg !== 'none') {
         opts.appendChild(selectField(s, 'bg_mode', 'Form', [['band', 'Band (ganze Breite)'], ['box', 'Fläche (Inhaltsbreite)']]));
       }

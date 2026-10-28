@@ -66,7 +66,7 @@
       var dialog = el('dialog', {}, [
         el('div', { class: 'dlg' }, [
           el('div', { class: 'dlg__head' }, [
-            el('h2', { text: (multiple ? kindLabel[kind] + ' auswählen' : (kind === 'video' ? 'Video' : kind === 'font' ? 'Schrift' : 'Bild') + ' auswählen') }),
+            el('h2', { text: (multiple ? kindLabel[kind] : ({ video: 'Video', font: 'Schrift' }[kind] || 'Bild')) + ' auswählen' }),
             el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Schliessen', text: '✕', onclick: function () { finish(null); } })
           ]),
           el('div', { class: 'dlg__body' }, [
@@ -79,7 +79,11 @@
             el('div', { class: 'dropzone', text: 'Dateien hierher ziehen, um sie hochzuladen' }),
             grid
           ]),
-          el('div', { class: 'dlg__foot' }, [count, el('button', { type: 'button', class: 'btn', text: 'Abbrechen', onclick: function () { finish(null); } }), choose])
+          el('div', { class: 'dlg__foot' }, [
+            count,
+            el('button', { type: 'button', class: 'btn', text: 'Abbrechen', onclick: function () { finish(null); } }),
+            choose
+          ])
         ])
       ]);
       var dropzone = dialog.querySelector('.dropzone');
