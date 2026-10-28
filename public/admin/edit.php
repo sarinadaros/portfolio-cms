@@ -203,6 +203,19 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       </div>
     <?php endif; ?>
     <div class="blocks-editor" data-blocks-editor></div>
+    <?php if (!$isTemplate): ?>
+      <?php // Footer: hier nur zur Ansicht, bearbeitet wird er unter «Footer» (gilt für alle Seiten) ?>
+      <div class="block-card block-card--locked block-card--locked-end" aria-label="Footer (nur Ansicht)">
+        <div class="block-card__head">
+          <span class="block-card__type">Footer</span>
+          <span class="block-card__lock">nur Ansicht</span>
+          <span class="block-card__summary">
+            <?= e(implode(' · ', array_map(fn ($b) => block_label($b['type']), footer_blocks())) ?: 'leer') ?>
+          </span>
+          <a class="btn btn--small btn--ghost" href="<?= e(url('admin/footer.php')) ?>">Bearbeiten</a>
+        </div>
+      </div>
+    <?php endif; ?>
   </div>
 
   <aside class="editor__side">

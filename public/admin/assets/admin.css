@@ -2056,6 +2056,10 @@ dialog::backdrop {
   margin-bottom: 1rem;
 }
 
+.block-card--locked-end {
+  margin: 1rem 0 0;
+}
+
 .block-card--locked .block-card__head {
   border-bottom: 0;
 }
