@@ -1,5 +1,5 @@
 <?php
-/** Einstellungen: Texte, Darstellung, Suchmaschinen, Konto, Backup (Design: brand.php, Footer: footer.php) */
+/** Einstellungen: Texte, Darstellung, Suchmaschinen, Backup (Design: brand.php, Footer: footer.php, Login: profile.php) */
 require __DIR__ . '/_init.php';
 require_login();
 
@@ -8,23 +8,6 @@ $defaults = setting_defaults();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = (string) ($_POST['action'] ?? 'save');
-
-    if ($action === 'password') {
-        $user = q('SELECT * FROM users WHERE id = ?', [current_user()['id']])->fetch();
-        $new = (string) ($_POST['new_password'] ?? '');
-        if (!password_verify((string) ($_POST['current_password'] ?? ''), $user['password_hash'])) {
-            flash('Das aktuelle Passwort stimmt nicht.', 'error');
-        } elseif (mb_strlen($new) < 10) {
-            flash('Das neue Passwort braucht mindestens 10 Zeichen.', 'error');
-        } elseif ($new !== (string) ($_POST['new_password2'] ?? '')) {
-            flash('Die neuen Passwörter sind nicht gleich.', 'error');
-        } else {
-            q('UPDATE users SET password_hash = ? WHERE id = ?', [password_hash($new, PASSWORD_DEFAULT), $user['id']]);
-            session_regenerate_id(true);
-            flash('Passwort geändert.');
-        }
-        redirect(url('admin/settings.php#konto'));
-    }
 
     if ($action === 'backup') {
         // Sichere Kopie der Datenbank erstellen und herunterladen
@@ -155,17 +138,8 @@ admin_head('Einstellungen', 'settings');
   </div>
 </form>
 
-<section class="panel" id="konto">
-  <div class="panel__head"><h2>Konto</h2><p class="hint">Angemeldet als <?= e(current_user()['email']) ?></p></div>
-  <form method="post" class="settings-grid">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="password">
-    <label class="field"><span class="field__label">Aktuelles Passwort</span><input type="password" name="current_password" required autocomplete="current-password"></label>
-    <label class="field"><span class="field__label">Neues Passwort (mind. 10 Zeichen)</span><input type="password" name="new_password" minlength="10" required autocomplete="new-password"></label>
-    <label class="field"><span class="field__label">Neues Passwort wiederholen</span><input type="password" name="new_password2" minlength="10" required autocomplete="new-password"></label>
-    <div class="field" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
-  </form>
-</section>
+<p class="hint">E-Mail und Passwort änderst du im <a href="<?= e(url('admin/profile.php')) ?>">Profil</a>.</p>
+
 
 <section class="panel">
   <div class="panel__head"><h2>Backup</h2></div>

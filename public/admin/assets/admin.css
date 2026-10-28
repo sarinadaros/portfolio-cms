@@ -387,9 +387,18 @@ input[type="color"] {
   color: var(--a-muted);
 }
 
-.sidebar__foot span {
+.sidebar__profile {
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sidebar__profile:hover,
+.sidebar__profile[aria-current="page"] {
+  color: var(--a-text);
 }
 
 .dot {
@@ -2114,4 +2123,18 @@ dialog::backdrop {
   margin: 0.35rem 0 0;
   font-size: 0.8rem;
   color: var(--a-danger, #b42318);
+}
+
+/* Profil: Zeilen für Profile (Name + Adresse) */
+.profile-link {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 0.5rem;
+  margin: 0.3rem 0 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .profile-link {
+    grid-template-columns: 1fr;
+  }
 }

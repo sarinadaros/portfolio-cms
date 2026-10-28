@@ -8,6 +8,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 ## Funktionen
 
 - **Geschützter Admin-Bereich** mit Login (Passwort-Hash, CSRF-Schutz, Sperre nach 5 Fehlversuchen)
+- **Profil:** Angaben über dich (Name, Beruf, Ort, Profile; für Google) sowie E-Mail und Passwort ändern, immer mit dem aktuellen Passwort bestätigt. Erreichbar unten in der Sidebar
 - **Seiten und Projekte** erstellen, bearbeiten, duplizieren, löschen; Status *Entwurf* oder *Online*
 - **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
 - **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern

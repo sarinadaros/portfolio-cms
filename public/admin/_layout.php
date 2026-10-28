@@ -99,7 +99,8 @@ function admin_sidebar(string $active): void
   </nav>
   <form class="sidebar__foot" method="post" action="<?= e(url('admin/logout.php')) ?>">
     <?= csrf_field() ?>
-    <span><?= e(current_user()['email'] ?? '') ?></span>
+    <?php $profileName = trim((string) (setting('profile')['name'] ?? '')); ?>
+    <a class="sidebar__profile" href="<?= e(url('admin/profile.php')) ?>"<?= $active === 'profile' ? ' aria-current="page"' : '' ?>><?= e($profileName !== '' ? $profileName : 'Profil') ?></a>
     <button type="submit" class="linkbtn">Abmelden</button>
   </form>
 </aside>
