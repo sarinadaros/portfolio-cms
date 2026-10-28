@@ -66,6 +66,17 @@
     return wrap;
   }
 
+  /** Einfaches Textfeld ohne Übersetzung (z. B. Name, Firma) */
+  function textField(obj, key, label, placeholder) {
+    var input = el('input', { type: 'text', placeholder: placeholder || '' });
+    input.value = obj[key] || '';
+    input.addEventListener('input', function () {
+      obj[key] = input.value;
+      refreshSummary();
+    });
+    return el('label', { class: 'field' }, [el('span', { class: 'field__label', text: label }), input]);
+  }
+
   /** Auswahlfeld */
   function selectField(obj, key, label, options, onChange) {
     var s = el('select');
@@ -623,29 +634,24 @@
     },
     testimonial: {
       label: 'Testimonial', desc: 'Stimme einer Kundin oder eines Kunden',
-      create: function () { return { mode: 'single', testimonial_id: 0 }; },
-      form: function (d, rerender) {
-        var list = data.testimonials || [];
-        var parts = [selectField(d, 'mode', 'Anzeigen', [
-          ['single', 'Ein bestimmtes Testimonial'],
-          ['home', 'Alle mit «Auf Home zeigen»']
-        ], rerender)];
-        if (d.mode === 'single') {
-          if (!list.length) {
-            parts.push(el('p', { class: 'hint', text: 'Noch keine Testimonials. Lege sie zuerst links unter «Testimonials» an.' }));
-          } else {
-            if (!d.testimonial_id) d.testimonial_id = list[0].id;
-            parts.push(selectField(d, 'testimonial_id', 'Testimonial', list.map(function (t) { return [t.id, t.name]; }), refreshSummary));
-          }
-        }
-        parts.push(el('p', { class: 'hint', text: 'Testimonials bearbeitest du links unter «Testimonials». Änderungen gelten überall.' }));
-        return parts;
+      create: function () {
+        return { quote: { de: '', en: '' }, name: '', role: { de: '', en: '' }, company: '', media_id: 0, entry_id: 0 };
       },
-      summary: function (d) {
-        if (d.mode === 'home') return 'Alle mit «Auf Home zeigen»';
-        var found = (data.testimonials || []).filter(function (t) { return t.id === Number(d.testimonial_id); })[0];
-        return found ? found.name : '';
-      }
+      form: function (d) {
+        var projects = [[0, 'Kein Projekt']].concat((data.projects || []).map(function (p) { return [p.id, p.name]; }));
+        return [
+          trField(d, 'quote', 'Zitat', { multiline: true, rows: 3, placeholder: 'Was wurde über deine Arbeit gesagt?' }),
+          el('div', { class: 'opts' }, [
+            textField(d, 'name', 'Name', 'z. B. Anna Muster'),
+            trField(d, 'role', 'Rolle', { placeholder: 'z. B. Marketingleiterin' }),
+            textField(d, 'company', 'Firma', 'z. B. Valida')
+          ]),
+          selectField(d, 'entry_id', 'Zugehöriges Projekt', projects),
+          mediaField(d, 'media_id', 'image', 'Bild (optional, z. B. Porträt oder Logo)'),
+          el('p', { class: 'hint', text: 'Der Link «Zum Projekt» erscheint, sobald das Projekt online ist.' })
+        ];
+      },
+      summary: function (d) { return [d.name, tr(d.quote).de].filter(Boolean).join(': '); }
     },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',

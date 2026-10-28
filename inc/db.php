@@ -184,6 +184,13 @@ function migrate(PDO $pdo): void
                 )
             ");
         },
+        // Testimonials doch als Block mit eigenen Feldern: die (leere) Tabelle wird nicht mehr gebraucht.
+        // Sicherheit: nur löschen, wenn sie wirklich leer ist.
+        6 => function (PDO $pdo): void {
+            if ((int) $pdo->query('SELECT COUNT(*) FROM testimonials')->fetchColumn() === 0) {
+                $pdo->exec('DROP TABLE testimonials');
+            }
+        },
     ];
 
     foreach ($steps as $number => $step) {

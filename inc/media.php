@@ -327,9 +327,6 @@ function media_usage(int $id): array
             break;
         }
     }
-    foreach (q('SELECT name FROM testimonials WHERE media_id = ?', [$id])->fetchAll() as $row) {
-        $used[] = ['id' => 0, 'title' => 'Testimonial: ' . $row['name'], 'type' => 'settings'];
-    }
     $fonts = array_column(type_styles(), 'font');
     if ((int) setting('logo_id') === $id || in_array('media:' . $id, $fonts, true)) {
         $used[] = ['id' => 0, 'title' => 'Corporate Design Manual', 'type' => 'settings'];

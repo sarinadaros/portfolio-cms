@@ -700,12 +700,6 @@ figcaption,
 }
 
 /* Block «Testimonial» – Grundgerüst, Gestaltung folgt */
-.testimonials {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: var(--space-m);
-}
-
 .testimonial {
   margin: 0;
 }
