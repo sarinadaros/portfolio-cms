@@ -3,6 +3,7 @@
  *  - Umrechnung der Grössen in pt (1 rem = 16 px, 1 px = 0.75 pt)
  *  - Live-Vorschau jedes Textstils
  *  - eigene Stile hinzufügen und löschen
+ *  - Speichern: Punkt am Button bei ungespeicherten Änderungen, Cmd+S, Warnung beim Verlassen
  */
 (function () {
   'use strict';
@@ -81,4 +82,33 @@
   form.addEventListener('input', updateAll);
   form.addEventListener('change', updateAll);
   updateAll();
+
+  /* Ungespeicherte Änderungen */
+  var dirty = false;
+  var saveButtons = document.querySelectorAll('[data-save], .sticky-save .btn--primary');
+  function markDirty() {
+    dirty = true;
+    saveButtons.forEach(function (b) { b.classList.add('is-dirty'); });
+  }
+  form.addEventListener('input', markDirty);
+  form.addEventListener('change', markDirty);
+  list.addEventListener('click', function (e) {
+    if (e.target.closest('[data-style-remove]')) markDirty();
+  });
+  addButton.addEventListener('click', markDirty);
+  form.addEventListener('submit', function () { dirty = false; });
+
+  document.addEventListener('keydown', function (e) {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    }
+  });
+
+  window.addEventListener('beforeunload', function (e) {
+    if (dirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
 })();

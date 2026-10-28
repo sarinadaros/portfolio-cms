@@ -159,10 +159,12 @@ foreach ($fonts as $fk => $fl) {
 
 $logo = media_get((int) $s['logo_id']);
 
-admin_head('Brand Guidelines', 'brand');
+// Speichern-Button oben rechts (gehört zum Formular «brand-form»)
+$actions = '<button class="btn btn--primary" type="submit" form="brand-form" data-save>Speichern</button>';
+admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
 ?>
 <?php if ($fontFaces !== ''): ?><style><?= $fontFaces ?></style><?php endif; ?>
-<form method="post" class="settings" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">
+<form method="post" id="brand-form" class="settings" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">
   <?= csrf_field() ?>
 
   <section class="panel">
@@ -237,7 +239,7 @@ admin_head('Brand Guidelines', 'brand');
 
   <div class="sticky-save">
     <button class="btn btn--primary" type="submit">Brand Guidelines speichern</button>
-    <span class="hint" style="margin:0">Änderungen siehst du nach dem Speichern auf der Website.</span>
+    <span class="hint" style="margin:0">Änderungen siehst du nach dem Speichern auf der Website. Tipp: <kbd>Cmd</kbd>+<kbd>S</kbd> speichert auch.</span>
   </div>
 </form>
 <?php admin_foot(['picker.js', 'settings.js', 'brand.js']);
