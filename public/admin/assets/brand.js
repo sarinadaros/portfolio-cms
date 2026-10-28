@@ -1,5 +1,5 @@
 /*
- * Brand Guidelines:
+ * Corporate Design Manual:
  *  - Umrechnung der Grössen von pt in px (1 pt = 1.333 px)
  *  - Live-Vorschau jedes Textstils
  *  - eigene Stile hinzufügen und löschen

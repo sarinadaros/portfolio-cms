@@ -309,7 +309,7 @@ function media_usage(int $id): array
     }
     $fonts = array_column(type_styles(), 'font');
     if ((int) setting('logo_id') === $id || in_array('media:' . $id, $fonts, true)) {
-        $used[] = ['id' => 0, 'title' => 'Brand Guidelines', 'type' => 'settings'];
+        $used[] = ['id' => 0, 'title' => 'Corporate Design Manual', 'type' => 'settings'];
     }
     return $used;
 }

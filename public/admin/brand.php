@@ -1,5 +1,5 @@
 <?php
-/** Brand Guidelines: Farben, Textstile, Abstände, Breiten, Logo – gelten für die ganze Website */
+/** Corporate Design Manual: Farben, Textstile, Abstände, Breiten, Logo – gelten für die ganze Website */
 require __DIR__ . '/_init.php';
 require_login();
 
@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $values['logo_id'] = (int) ($_POST['logo_id'] ?? 0);
 
     save_settings($values);
-    flash('Brand Guidelines gespeichert.');
+    flash('Corporate Design Manual gespeichert.');
     redirect(url('admin/brand.php'));
 }
 
@@ -156,7 +156,7 @@ $logo = media_get((int) $s['logo_id']);
 
 // Speichern-Button oben rechts (gehört zum Formular «brand-form»)
 $actions = '<button class="btn btn--primary" type="submit" form="brand-form" data-save>Speichern</button>';
-admin_head('Brand Guidelines', 'brand', ['actions' => $actions]);
+admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 ?>
 <?php if ($fontFaces !== ''): ?><style><?= $fontFaces ?></style><?php endif; ?>
 <form method="post" id="brand-form" class="settings" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">

@@ -53,7 +53,7 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 3. `inc/blocks.php` → `render_block()` (HTML ausgeben)
 4. `public/admin/assets/editor.js` → in `defs` und `order` eintragen
 
-**Brand Guidelines** (`public/admin/brand.php`): Farben in `brand_colors()`, Grundstile h1, h2, h3, lead, body, caption in `type_style_defaults()`, eigene Stile dazu über `type_styles()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`). Grundstile wendet `site.css` unter «Textstile» an, eigene Stile bekommen die Klasse `.t-kürzel` direkt aus `design.php`.
+**Corporate Design Manual** (`public/admin/brand.php`): Farben in `brand_colors()`, Grundstile h1, h2, h3, lead, body, caption in `type_style_defaults()`, eigene Stile dazu über `type_styles()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`). Grundstile wendet `site.css` unter «Textstile» an, eigene Stile bekommen die Klasse `.t-kürzel` direkt aus `design.php`.
 
 **Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 

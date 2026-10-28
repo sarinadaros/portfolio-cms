@@ -320,7 +320,7 @@ function render_block(array $block): string
 
     switch ($type) {
         case 'intro':
-            // Einleitung im Textstil «Lead» aus den Brand Guidelines
+            // Einleitung im Textstil «Lead» aus dem Corporate Design Manual
             $text = tr($d['text'] ?? []);
             if ($text === '') {
                 return '';

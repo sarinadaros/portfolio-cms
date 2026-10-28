@@ -1,6 +1,6 @@
 <?php
 /*
- * Brand Guidelines und Einstellungen als CSS-Variablen.
+ * Corporate Design Manual und Einstellungen als CSS-Variablen.
  * Das eigentliche Design steht in public/assets/css/site.css und nutzt diese Variablen.
  * Textstil «h1» ergibt z. B. --h1-font, --h1-size, --h1-weight, --h1-lh, --h1-ls, --h1-color.
  * Die Grundstile (h1 … caption) wendet site.css an. Für eigene Stile entsteht hier die Klasse .t-kürzel.

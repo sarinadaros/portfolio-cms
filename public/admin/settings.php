@@ -97,7 +97,7 @@ admin_head('Einstellungen', 'settings');
   </section>
 
   <section class="panel">
-    <div class="panel__head"><h2>Icons</h2><p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Brand Guidelines</a> ein.</p></div>
+    <div class="panel__head"><h2>Icons</h2><p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
     <div class="settings-grid">
       <?= $mediaPick('favicon_id', 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
       <?= $mediaPick('share_image_id', 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
@@ -105,7 +105,7 @@ admin_head('Einstellungen', 'settings');
   </section>
 
   <section class="panel" id="darstellung">
-    <div class="panel__head"><h2>Darstellung</h2><p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Brand Guidelines</a> ein.</p></div>
+    <div class="panel__head"><h2>Darstellung</h2><p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
 
     <h3 class="field__label">Projektliste</h3>
     <div class="settings-grid">

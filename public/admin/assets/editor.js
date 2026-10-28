@@ -698,7 +698,7 @@
   /* ---------- Blockliste darstellen ---------- */
 
   /*
-   * Welcher Textstil aus den Brand Guidelines ein Block verwendet (Etikett im Editor).
+   * Welcher Textstil aus dem Corporate Design Manual ein Block verwendet (Etikett im Editor).
    * Muss zu site.css passen. Blöcke ohne Eintrag haben eine eigene Gestaltung (z. B. Buttons).
    */
   var textStyles = {
@@ -781,7 +781,7 @@
     block.data = Object.assign(def.create(), block.data || {});
     var body = el('div', { class: 'block-card__body' });
     var summary = el('span', { class: 'block-card__summary' });
-    var styleTag = el('span', { class: 'block-card__tag', title: 'Textstil aus den Brand Guidelines' });
+    var styleTag = el('span', { class: 'block-card__tag', title: 'Textstil aus dem Corporate Design Manual' });
     summaries.push({ node: summary, styleNode: styleTag, def: def, block: block });
 
     var node = el('div', { class: 'block-card' + (collapsed[block.id] ? ' is-collapsed' : ''), 'data-id': block.id });

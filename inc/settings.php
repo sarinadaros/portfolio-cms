@@ -21,7 +21,7 @@ function setting_defaults(): array
         // Suchmaschinen: solange die Seite nicht offiziell live ist, ausgeschlossen
         'noindex' => true,
 
-        // Brand Guidelines: Farben (Namen siehe brand_colors())
+        // Corporate Design Manual: Farben (Namen siehe brand_colors())
         'color_primary' => '#1c1c1c',
         'color_secondary' => '#6b6b6b',
         'color_bg' => '#f4f2ee',
@@ -30,10 +30,10 @@ function setting_defaults(): array
         'color_surface' => '#e9e6e0',
         'color_muted' => '#6b6b6b',
 
-        // Brand Guidelines: Textstile (Grundstile siehe type_style_defaults(), dazu eigene)
+        // Corporate Design Manual: Textstile (Grundstile siehe type_style_defaults(), dazu eigene)
         'type_styles' => type_style_defaults(),
 
-        // Brand Guidelines: Abstände und Breiten
+        // Corporate Design Manual: Abstände und Breiten
         'space_s' => '24px',
         'space_m' => '48px',
         'space_l' => '80px',
@@ -143,9 +143,9 @@ function font_face_css(string $choice): string
         . 'font-display:swap;font-weight:100 900;}' . "\n";
 }
 
-/* ---------- Brand Guidelines ---------- */
+/* ---------- Corporate Design Manual ---------- */
 
-/** Farben der Brand Guidelines: Einstellung => Name. Auf der Website als Variable, z. B. color_bg => --bg */
+/** Farben des Corporate Design Manuals: Einstellung => Name. Auf der Website als Variable, z. B. color_bg => --bg */
 function brand_colors(): array
 {
     return [
@@ -161,7 +161,7 @@ function brand_colors(): array
 
 /**
  * Die sechs Grundstile (wie Text Styles in Figma). Sie gelten für h1, h2, h3, Fliesstext usw.
- * und können nicht gelöscht werden. Eigene Stile kommen in den Brand Guidelines dazu.
+ * und können nicht gelöscht werden. Eigene Stile kommen im Corporate Design Manual dazu.
  *
  * size/size_m = Grösse Desktop/Mobile in pt, line_height und letter_spacing in % (wie in Figma),
  * color = Name einer Farbe aus brand_colors() ohne «color_», z. B. 'text'.

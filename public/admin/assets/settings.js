@@ -1,4 +1,4 @@
-/* Einstellungen und Brand Guidelines: Farbwähler und Bildauswahl */
+/* Einstellungen und Corporate Design Manual: Farbwähler und Bildauswahl */
 (function () {
   'use strict';
   var CMS = window.CMS;
