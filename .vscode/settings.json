@@ -7,5 +7,6 @@
   "git.enableSmartCommit": true,
   "git.suggestSmartCommit": false,
   "git.postCommitCommand": "sync",
-  "git.confirmSync": false
+  "git.confirmSync": false,
+  "git.useEditorAsCommitInput": false
 }
