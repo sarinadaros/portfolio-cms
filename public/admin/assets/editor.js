@@ -675,23 +675,6 @@
       },
       summary: function (d) { return d.items.length + ' Abschnitte'; }
     },
-    facts: {
-      label: 'Fakten', desc: 'Zahlen oder Stichworte mit Beschreibung',
-      create: function () { return { items: [{ value: { de: '', en: '' }, label: { de: '', en: '' } }], columns: 3 }; },
-      form: function (d, rerender) {
-        return itemList(d, {
-          label: 'Fakt', max: 12,
-          create: function () { return { value: { de: '', en: '' }, label: { de: '', en: '' } }; },
-          fields: function (item) {
-            return [
-              trField(item, 'value', 'Zahl / Stichwort', { placeholder: 'z. B. 120+' }),
-              trField(item, 'label', 'Beschreibung', { placeholder: 'z. B. Projekte umgesetzt' })
-            ];
-          }
-        }, rerender).concat([el('div', { class: 'opts' }, [selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']])])]);
-      },
-      summary: function (d) { return d.items.map(function (f) { return tr(f.value).de; }).filter(Boolean).join(' · '); }
-    },
     logos: {
       label: 'Logos', desc: 'Kunden- oder Partnerlogos im Raster',
       create: function () { return { items: [], columns: 4 }; },
@@ -744,7 +727,7 @@
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
-    'hero', 'buttons', 'links', 'accordion', 'facts', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
+    'hero', 'buttons', 'links', 'accordion', 'logos', 'testimonial', 'divider', 'spacer', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;

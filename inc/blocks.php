@@ -33,7 +33,6 @@ function block_labels(): array
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
         'accordion' => 'Akkordeon',
-        'facts' => 'Fakten',
         'logos' => 'Logos',
         'testimonial' => 'Testimonial',
         'hero' => 'Hero',
@@ -236,16 +235,6 @@ function normalize_block(string $type, array $d): array
                 ];
             }
             return ['items' => $items, 'open_first' => !empty($d['open_first'])];
-
-        case 'facts':
-            $items = [];
-            foreach (block_items($d, 12) as $item) {
-                $items[] = [
-                    'value' => clean_tr($item['value'] ?? ''),
-                    'label' => clean_tr($item['label'] ?? ''),
-                ];
-            }
-            return ['items' => $items, 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3)))];
 
         case 'logos':
             $items = [];
@@ -490,25 +479,6 @@ function render_block(array $block): string
                 return '';
             }
             $inner = '<div class="accordion">' . $inner . '</div>';
-            break;
-
-        case 'facts':
-            foreach ($d['items'] ?? [] as $item) {
-                $value = tr($item['value'] ?? []);
-                $label = tr($item['label'] ?? []);
-                if ($value === '' && $label === '') {
-                    continue;
-                }
-                $inner .= '<div class="facts__item">'
-                    . '<dt class="facts__value">' . e($value) . '</dt>'
-                    . '<dd class="facts__label">' . e($label) . '</dd>'
-                    . '</div>';
-            }
-            if ($inner === '') {
-                return '';
-            }
-            $inner = '<dl class="facts facts--cols-' . (int) ($d['columns'] ?? 3) . '">' . $inner . '</dl>';
-            $width = 'wide';
             break;
 
         case 'logos':
