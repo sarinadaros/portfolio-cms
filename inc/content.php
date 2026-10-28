@@ -89,6 +89,39 @@ function normalize_menu_item(array $in): ?array
     return entry_get($item['entry_id']) ? $item : null;
 }
 
+/** Menüpunkte aus dem Formular der Seite «Header». Ziel kommt als «entry:5» oder «url». */
+function menu_items_from_form(array $rows): array
+{
+    $items = [];
+    foreach ($rows as $in) {
+        $in = (array) $in;
+        $target = (string) ($in['target'] ?? '');
+        if ($target === 'url') {
+            $in['target'] = 'url';
+        } elseif (preg_match('/^entry:(\d+)$/', $target, $m)) {
+            $in['target'] = 'entry';
+            $in['entry_id'] = (int) $m[1];
+        } else {
+            continue;
+        }
+        $item = normalize_menu_item($in);
+        if ($item) {
+            $items[] = $item;
+        }
+        if (count($items) >= 20) {
+            break;
+        }
+    }
+    return $items;
+}
+
+/** Footer-Blöcke aus dem Formular der Seite «Footer»: nur erlaubte Block-Typen */
+function footer_blocks_from_form(string $json): array
+{
+    $blocks = normalize_blocks(json_decode($json, true));
+    return array_values(array_filter($blocks, fn ($b) => in_array($b['type'], footer_block_types(), true)));
+}
+
 /** Alle Menüpunkte (für den Admin), in der gespeicherten Reihenfolge */
 function menu_items(): array
 {

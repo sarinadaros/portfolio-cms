@@ -64,7 +64,11 @@
   }
   form.addEventListener('input', markDirty);
   form.addEventListener('change', markDirty);
-  form.addEventListener('submit', function () { dirty = false; });
+  form.addEventListener('submit', function (e) {
+    // Vorschau speichert nicht, die Änderungen bleiben ungespeichert
+    if (e.submitter && e.submitter.hasAttribute('data-preview')) return;
+    dirty = false;
+  });
   window.addEventListener('beforeunload', function (e) {
     if (dirty) {
       e.preventDefault();

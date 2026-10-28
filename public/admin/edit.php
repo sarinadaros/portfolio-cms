@@ -181,13 +181,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       </div>
     <?php endif; ?>
 
-    <div class="title-fields">
-      <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
-      <?php if (!$isTemplate): ?>
-        <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
-      <?php endif; ?>
-    </div>
-
     <?php if (!$isTemplate): ?>
       <?php // Header: hier nur zur Ansicht, bearbeitet wird er unter «Header» (gilt für alle Seiten) ?>
       <?php $logoMedia = media_get((int) setting('logo_id'), 'image'); ?>
@@ -202,6 +195,19 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         </div>
       </div>
     <?php endif; ?>
+    <?php // Titel: im gleichen Kasten wie die Blöcke, aber fest an dieser Stelle (ergibt Adresse, Menü-Text und Browser-Titel) ?>
+    <div class="block-card block-card--title">
+      <div class="block-card__head">
+        <span class="block-card__type"><?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?></span>
+      </div>
+      <div class="block-card__body">
+        <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
+        <?php if (!$isTemplate): ?>
+          <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
+        <?php endif; ?>
+      </div>
+    </div>
+
     <div class="blocks-editor" data-blocks-editor></div>
     <?php if (!$isTemplate): ?>
       <?php // Footer: hier nur zur Ansicht, bearbeitet wird er unter «Footer» (gilt für alle Seiten) ?>

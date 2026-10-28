@@ -6,27 +6,8 @@ require_login();
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
 
-    // Reihenfolge = Reihenfolge im Formular. Ziel kommt als «entry:5» oder «url».
-    $items = [];
-    foreach ((array) ($_POST['menu'] ?? []) as $in) {
-        $in = (array) $in;
-        $target = (string) ($in['target'] ?? '');
-        if ($target === 'url') {
-            $in['target'] = 'url';
-        } elseif (preg_match('/^entry:(\d+)$/', $target, $m)) {
-            $in['target'] = 'entry';
-            $in['entry_id'] = (int) $m[1];
-        } else {
-            continue;
-        }
-        $item = normalize_menu_item($in);
-        if ($item) {
-            $items[] = $item;
-        }
-        if (count($items) >= 20) {
-            break;
-        }
-    }
+    // Reihenfolge = Reihenfolge im Formular
+    $items = menu_items_from_form((array) ($_POST['menu'] ?? []));
 
     save_settings([
         'menu_items' => $items,
@@ -87,7 +68,9 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
 
 $emptyItem = ['target' => 'entry', 'entry_id' => $pages[0]['id'] ?? 0, 'url' => '', 'label' => [], 'new_tab' => false];
 
-$actions = '<button class="btn btn--primary" type="submit" form="menu-form" data-save>Speichern</button>';
+// Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab
+$actions = '<button class="btn btn--ghost" type="submit" form="menu-form" formaction="' . e(url('admin/preview.php?part=header')) . '" formtarget="_blank" data-preview>Vorschau</button>'
+    . '<button class="btn btn--primary" type="submit" form="menu-form" data-save>Speichern</button>';
 admin_head('Header', 'menu', ['actions' => $actions]);
 ?>
 <form method="post" id="menu-form" class="settings" data-menu-form>

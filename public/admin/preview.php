@@ -1,7 +1,10 @@
 <?php
 /**
- * Vorschau aus dem Editor: zeigt die Seite mit den ungespeicherten Änderungen.
- * Es wird nichts gespeichert. Aufruf nur per POST aus admin/edit.php (Button «Vorschau»).
+ * Vorschau: zeigt die Website mit ungespeicherten Änderungen. Es wird nichts gespeichert.
+ * Aufruf nur per POST (Button «Vorschau»):
+ *   ?id=5          aus dem Editor einer Seite / eines Projekts
+ *   ?part=header   von der Seite «Header» (zeigt die Startseite)
+ *   ?part=footer   von der Seite «Footer» (zeigt die Startseite)
  */
 require __DIR__ . '/_init.php';
 require_login();
@@ -10,6 +13,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect(url('admin/'));
 }
 csrf_check();
+
+header('X-Robots-Tag: noindex, nofollow');
+$admin = true;
+$preview = true;
+$part = (string) ($_GET['part'] ?? '');
+
+// Header oder Footer: ungespeicherte Werte nur für diese Anfrage, angezeigt auf der Startseite
+if ($part === 'header' || $part === 'footer') {
+    if ($part === 'header') {
+        $GLOBALS['setting_preview']['menu_items'] = menu_items_from_form((array) ($_POST['menu'] ?? []));
+        $GLOBALS['setting_preview']['header_sticky'] = !empty($_POST['header_sticky']);
+    } else {
+        $GLOBALS['setting_preview']['footer_blocks'] = footer_blocks_from_form((string) ($_POST['blocks'] ?? '[]'));
+    }
+    set_lang('de');
+    $entry = entry_by_slug('page', 'home', true);
+    $view = $entry ? 'page' : 'notfound';
+    require ROOT . '/inc/views/layout.php';
+    exit;
+}
 
 $entry = entry_get((int) ($_GET['id'] ?? 0));
 if (!$entry) {
@@ -33,9 +56,6 @@ $entry['seo'] = [
     'description' => clean_tr($_POST['seo']['description'] ?? []),
 ];
 
-header('X-Robots-Tag: noindex, nofollow');
 set_lang(($_POST['preview_lang'] ?? '') === 'en' ? 'en' : 'de');
-$admin = true;
-$preview = true;
 $view = $entry['type'] === 'project' ? 'project' : 'page';
 require ROOT . '/inc/views/layout.php';

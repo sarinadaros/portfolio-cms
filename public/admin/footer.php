@@ -5,10 +5,7 @@ require_login();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    // Nur Blöcke, die im Footer erlaubt sind
-    $blocks = normalize_blocks(json_decode((string) ($_POST['blocks'] ?? '[]'), true));
-    $blocks = array_values(array_filter($blocks, fn ($b) => in_array($b['type'], footer_block_types(), true)));
-    save_settings(['footer_blocks' => $blocks]);
+    save_settings(['footer_blocks' => footer_blocks_from_form((string) ($_POST['blocks'] ?? '[]'))]);
     flash('Footer gespeichert.');
     redirect(url('admin/footer.php'));
 }
@@ -20,7 +17,9 @@ $jsData = [
     'types' => footer_block_types(),
 ];
 
-$actions = '<button class="btn btn--primary" type="submit" form="editor-form" data-save>Speichern</button>';
+// Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab
+$actions = '<button class="btn btn--ghost" type="submit" form="editor-form" formaction="' . e(url('admin/preview.php?part=footer')) . '" formtarget="_blank" data-preview>Vorschau</button>'
+    . '<button class="btn btn--primary" type="submit" form="editor-form" data-save>Speichern</button>';
 admin_head('Footer', 'footer', ['actions' => $actions]);
 ?>
 <form id="editor-form" class="editor editor--single" method="post" data-editor-form>

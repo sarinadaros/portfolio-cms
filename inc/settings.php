@@ -77,6 +77,10 @@ function settings_all(): array
 
 function setting(string $key, mixed $default = null): mixed
 {
+    // Vorschau (public/admin/preview.php): ungespeicherte Werte nur für diese Anfrage
+    if (array_key_exists($key, $GLOBALS['setting_preview'] ?? [])) {
+        return $GLOBALS['setting_preview'][$key];
+    }
     $all = settings_all();
     return array_key_exists($key, $all) ? $all[$key] : $default;
 }
