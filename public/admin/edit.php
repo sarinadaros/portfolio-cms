@@ -109,7 +109,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $meta = [
         'year' => mb_substr(trim(strip_tags((string) ($_POST['meta']['year'] ?? ''))), 0, 20),
         'client' => clean_tr($_POST['meta']['client'] ?? []),
-        'role' => clean_tr($_POST['meta']['role'] ?? []),
     ];
     $seo = normalize_seo((array) ($_POST['seo'] ?? []));
     $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
@@ -294,18 +293,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
 
     <?php if (!$isTemplate && $type === 'project'): ?>
       <section class="side-box">
-        <h2>Kategorien</h2>
-        <?php if (categories_all()): ?>
-          <div class="tags">
-            <?php foreach (categories_all() as $cat): ?>
-              <label class="tag"><input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>><span><?= e(tr($cat['name'], 'de')) ?></span></label>
-            <?php endforeach; ?>
-          </div>
-        <?php endif; ?>
-        <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
-      </section>
-
-      <section class="side-box">
         <h2>Projektinfos</h2>
         <label class="field">
           <span class="field__label">Jahr</span>
@@ -319,14 +306,22 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="field__label">Client (EN)</span>
           <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
         </label>
-        <label class="field lang-de">
-          <span class="field__label">Meine Rolle</span>
-          <input type="text" name="meta[role][de]" value="<?= $val($entry['meta']['role'] ?? [], 'de') ?>" placeholder="z. B. Konzept, Schnitt">
-        </label>
-        <label class="field lang-en">
-          <span class="field__label">Role (EN)</span>
-          <input type="text" name="meta[role][en]" value="<?= $val($entry['meta']['role'] ?? [], 'en') ?>">
-        </label>
+        <div class="field">
+          <span class="field__label">Kategorie</span>
+          <?php if (categories_all()): ?>
+            <div class="tags">
+              <?php foreach (categories_all() as $cat): ?>
+                <label class="tag">
+                  <input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>>
+                  <span><?= e(tr($cat['name'], 'de')) ?></span>
+                </label>
+              <?php endforeach; ?>
+            </div>
+          <?php else: ?>
+            <p class="hint">Noch keine Kategorien.</p>
+          <?php endif; ?>
+          <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
+        </div>
       </section>
     <?php endif; ?>
 

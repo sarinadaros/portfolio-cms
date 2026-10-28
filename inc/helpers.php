@@ -197,7 +197,6 @@ function t(string $key): string
         'to_home' => ['de' => 'Zur Startseite', 'en' => 'Back to home'],
         'year' => ['de' => 'Jahr', 'en' => 'Year'],
         'client' => ['de' => 'Kunde', 'en' => 'Client'],
-        'role' => ['de' => 'Rolle', 'en' => 'Role'],
         'categories' => ['de' => 'Kategorie', 'en' => 'Category'],
         'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
         'play_video' => ['de' => 'Video abspielen', 'en' => 'Play video'],

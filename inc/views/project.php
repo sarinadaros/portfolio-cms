@@ -12,7 +12,6 @@ $cover = $entry['layout'] !== 'minimal' ? media_get($entry['cover_id'], 'image')
 $meta = array_filter([
     t('year') => trim((string) ($entry['meta']['year'] ?? '')),
     t('client') => tr($entry['meta']['client'] ?? []),
-    t('role') => tr($entry['meta']['role'] ?? []),
     t('categories') => implode(', ', array_map(fn ($c) => tr($c['name']), $cats)),
 ], fn ($v) => $v !== '');
 

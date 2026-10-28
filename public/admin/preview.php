@@ -49,7 +49,6 @@ $entry['show_title'] = !empty($_POST['show_title']) ? 1 : 0;
 $entry['meta'] = [
     'year' => mb_substr(trim(strip_tags((string) ($_POST['meta']['year'] ?? ''))), 0, 20),
     'client' => clean_tr($_POST['meta']['client'] ?? []),
-    'role' => clean_tr($_POST['meta']['role'] ?? []),
 ];
 $entry['seo'] = normalize_seo((array) ($_POST['seo'] ?? []));
 
