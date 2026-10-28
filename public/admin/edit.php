@@ -106,10 +106,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'client' => clean_tr($_POST['meta']['client'] ?? []),
         'role' => clean_tr($_POST['meta']['role'] ?? []),
     ];
-    $seo = [
-        'title' => clean_tr($_POST['seo']['title'] ?? []),
-        'description' => clean_tr($_POST['seo']['description'] ?? []),
-    ];
+    $seo = normalize_seo((array) ($_POST['seo'] ?? []));
     $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
 
     q('UPDATE entries SET slug = ?, title = ?, seo = ?, meta = ?, blocks = ?, layout = ?, cover_id = ?, status = ?,
@@ -145,6 +142,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $label = $isTemplate ? 'Vorlage' : ($type === 'page' ? 'Seite' : 'Projekt');
 $selectedCats = $isTemplate ? [] : (entry_category_map()[$id] ?? []);
 $mediaIds = blocks_media_ids($entry['blocks']);
+if (!empty($entry['seo']['image_id'])) {
+    $mediaIds[] = (int) $entry['seo']['image_id'];
+}
 if (!empty($entry['cover_id'])) {
     $mediaIds[] = $entry['cover_id'];
 }
@@ -258,13 +258,13 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <?php endforeach; ?>
       </select>
       <?php if (!$isTemplate): ?>
-        <div class="cover-field" data-cover-field>
+        <div class="cover-field" data-image-field>
           <span class="field__label">Titelbild</span>
-          <input type="hidden" name="cover_id" value="<?= (int) $entry['cover_id'] ?>" data-cover-input>
-          <div class="cover-preview" data-cover-preview></div>
+          <input type="hidden" name="cover_id" value="<?= (int) $entry['cover_id'] ?>" data-image-input>
+          <div class="cover-preview" data-image-preview></div>
           <div class="row">
-            <button type="button" class="btn btn--small" data-cover-pick>Bild wählen</button>
-            <button type="button" class="btn btn--small btn--ghost" data-cover-clear>Entfernen</button>
+            <button type="button" class="btn btn--small" data-image-pick>Bild wählen</button>
+            <button type="button" class="btn btn--small btn--ghost" data-image-clear>Entfernen</button>
           </div>
           <p class="hint">Erscheint oben auf der Seite (je nach Layout), in der Projektliste und beim Teilen. Ohne Titelbild nimmt die Projektliste das erste Bild.</p>
         </div>
@@ -310,10 +310,31 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
     <?php if (!$isTemplate): ?>
       <details class="side-box">
         <summary><h2>Suchmaschinen &amp; Teilen</h2></summary>
-        <label class="field lang-de"><span class="field__label">Titel im Browser-Tab</span><input type="text" name="seo[title][de]" value="<?= $val($entry['seo']['title'] ?? [], 'de') ?>" placeholder="leer = automatisch"></label>
+        <?php // Google-Vorschau: zeigt Titel und Beschreibung so, wie Google sie etwa anzeigt (seo.js) ?>
+        <div class="serp" data-serp data-default-title="<?= e(entry_page_title(['seo' => []] + $entry)) ?>" data-default-desc="<?= e(entry_description(['seo' => []] + $entry)) ?>">
+          <span class="serp__url"><?= e(preg_replace('~^https?://~', '', absolute_url(substr(entry_url($entry), strlen(base()))))) ?></span>
+          <span class="serp__title" data-serp-title></span>
+          <span class="serp__desc" data-serp-desc></span>
+        </div>
+        <label class="field lang-de"><span class="field__label">Titel bei Google <output class="counter" data-count-for="seo-title" data-max="60"></output></span><input type="text" name="seo[title][de]" value="<?= $val($entry['seo']['title'] ?? [], 'de') ?>" placeholder="leer = automatisch" data-seo-title id="seo-title"></label>
         <label class="field lang-en"><span class="field__label">Browser title (EN)</span><input type="text" name="seo[title][en]" value="<?= $val($entry['seo']['title'] ?? [], 'en') ?>"></label>
-        <label class="field lang-de"><span class="field__label">Beschreibung</span><textarea name="seo[description][de]" rows="3" maxlength="300" placeholder="leer = Einleitung"><?= $val($entry['seo']['description'] ?? [], 'de') ?></textarea></label>
+        <label class="field lang-de"><span class="field__label">Beschreibung bei Google <output class="counter" data-count-for="seo-desc" data-max="155"></output></span><textarea name="seo[description][de]" rows="3" maxlength="300" placeholder="leer = Einleitung" data-seo-desc id="seo-desc"><?= $val($entry['seo']['description'] ?? [], 'de') ?></textarea></label>
         <label class="field lang-en"><span class="field__label">Description (EN)</span><textarea name="seo[description][en]" rows="3" maxlength="300"><?= $val($entry['seo']['description'] ?? [], 'en') ?></textarea></label>
+        <p class="hint">Ideal: Titel bis etwa 60 Zeichen, Beschreibung bis etwa 155. Längeres schneidet Google ab.</p>
+
+        <div class="cover-field" data-image-field>
+          <span class="field__label">Bild beim Teilen</span>
+          <input type="hidden" name="seo[image_id]" value="<?= (int) ($entry['seo']['image_id'] ?? 0) ?>" data-image-input>
+          <div class="cover-preview" data-image-preview></div>
+          <div class="row">
+            <button type="button" class="btn btn--small" data-image-pick>Bild wählen</button>
+            <button type="button" class="btn btn--small btn--ghost" data-image-clear>Entfernen</button>
+          </div>
+          <p class="hint">Erscheint, wenn jemand den Link teilt (WhatsApp, LinkedIn …). Ideal 1200 × 630 px. Leer = Titelbild.</p>
+        </div>
+
+        <label class="check"><input type="checkbox" name="seo[noindex]" value="1" <?= !empty($entry['seo']['noindex']) ? 'checked' : '' ?>> Nicht bei Google anzeigen</label>
+        <p class="hint">Sinnvoll z. B. für Impressum und Datenschutz. Die Seite bleibt erreichbar, erscheint aber nicht in Suchergebnissen und nicht in der Sitemap.</p>
       </details>
     <?php endif; ?>
 
@@ -334,4 +355,4 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
 </form>
 
 <script type="application/json" id="editor-data"><?= json_encode($jsData, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-<?php admin_foot(['picker.js', 'editor.js']);
+<?php admin_foot(['picker.js', 'editor.js', 'seo.js']);

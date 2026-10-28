@@ -291,10 +291,11 @@ function media_delete(int $id): void
 function media_usage(int $id): array
 {
     $used = [];
-    $rows = q('SELECT id, type, title, cover_id, blocks, deleted_at FROM entries')->fetchAll();
+    $rows = q('SELECT id, type, title, cover_id, blocks, seo, deleted_at FROM entries')->fetchAll();
     foreach ($rows as $row) {
         $hit = (int) $row['cover_id'] === $id
-            || preg_match('~"media_id":' . $id . '[,}]~', $row['blocks']);
+            || preg_match('~"media_id":' . $id . '[,}]~', $row['blocks'])
+            || (int) (json_decode_array($row['seo'])['image_id'] ?? 0) === $id;
         if ($hit) {
             $title = tr(json_decode_array($row['title']), 'de') . ($row['deleted_at'] ? ' (im Papierkorb)' : '');
             $used[] = ['id' => (int) $row['id'], 'title' => $title, 'type' => $row['type']];

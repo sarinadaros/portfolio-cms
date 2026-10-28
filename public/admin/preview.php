@@ -51,10 +51,7 @@ $entry['meta'] = [
     'client' => clean_tr($_POST['meta']['client'] ?? []),
     'role' => clean_tr($_POST['meta']['role'] ?? []),
 ];
-$entry['seo'] = [
-    'title' => clean_tr($_POST['seo']['title'] ?? []),
-    'description' => clean_tr($_POST['seo']['description'] ?? []),
-];
+$entry['seo'] = normalize_seo((array) ($_POST['seo'] ?? []));
 
 set_lang(($_POST['preview_lang'] ?? '') === 'en' ? 'en' : 'de');
 $view = $entry['type'] === 'project' ? 'project' : 'page';

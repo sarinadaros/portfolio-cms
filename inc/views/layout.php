@@ -6,12 +6,10 @@ if ($view === 'notfound') {
     $pageTitle = t('not_found') . ' – ' . $siteTitle;
     $description = '';
 } else {
-    $isHome = $entry['type'] === 'page' && $entry['slug'] === 'home';
-    $seoTitle = tr($entry['seo']['title'] ?? []);
-    $pageTitle = $seoTitle !== '' ? $seoTitle : ($isHome ? $siteTitle . ' – ' . tr(setting('tagline')) : entry_title($entry) . ' – ' . $siteTitle);
-    $description = tr($entry['seo']['description'] ?? []) ?: (blocks_intro_text($entry['blocks']) ?: tr(setting('meta_description')));
+    $pageTitle = entry_page_title($entry);
+    $description = entry_description($entry);
 }
-$shareImage = $entry ? (entry_cover($entry) ?? media_get((int) setting('share_image_id'))) : media_get((int) setting('share_image_id'));
+$shareImage = entry_share_image($entry);
 $favicon = media_get((int) setting('favicon_id'));
 $logo = media_get((int) setting('logo_id'));
 
@@ -31,7 +29,7 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= e($pageTitle) ?></title>
 <?php if ($description !== ''): ?><meta name="description" content="<?= e(mb_substr($description, 0, 300)) ?>"><?php endif; ?>
-<?php if (setting('noindex') || ($entry && $entry['status'] !== 'published')): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
+<?php if (entry_noindex($entry)): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
 <?php if ($entry): ?>
 <link rel="canonical" href="<?= e(absolute_url(substr(entry_url($entry), strlen(base())))) ?>">
 <?php if (en_enabled()): ?>

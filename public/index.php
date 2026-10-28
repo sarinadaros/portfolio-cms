@@ -42,6 +42,9 @@ if ($parts === ['sitemap.xml']) {
     header('Content-Type: application/xml; charset=utf-8');
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
     foreach (array_merge(entries('page'), entries('project')) as $entry) {
+        if (!empty($entry['seo']['noindex'])) {
+            continue; // «Nicht bei Google anzeigen»
+        }
         foreach (en_enabled() ? ['de', 'en'] : ['de'] as $l) {
             $loc = absolute_url(substr(entry_url($entry, $l), strlen(base())));
             echo '  <url><loc>' . e($loc) . '</loc><lastmod>' . e(substr($entry['updated_at'], 0, 10)) . '</lastmod></url>' . "\n";

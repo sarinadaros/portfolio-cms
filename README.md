@@ -24,7 +24,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Flüssiges Scrolling:** Lenis, sanftes Einblenden beim Scrollen, Kopfzeile verschwindet beim Runterscrollen. Respektiert «Bewegung reduzieren»
 - **Responsive** von Handy bis grossem Bildschirm, auch im Admin
 - **Mehrsprachig vorbereitet:** Englisch ist eingebaut, aber ausgeschaltet und im Admin ausgeblendet (einschalten über `english_enabled` in `inc/settings.php`); fehlende Übersetzungen zeigen Deutsch
-- **SEO:** Titel und Beschreibung pro Seite, Teilen-Vorschau, Sitemap, `noindex` während der Testphase
+- **SEO:** pro Seite Titel und Beschreibung mit Google-Vorschau und Zeichenzähler, eigenes Bild beim Teilen, «Nicht bei Google anzeigen» (z. B. Impressum); Hinweis bei Bildern ohne Alt-Text; Teilen-Vorschau, Sitemap, `noindex` während der Testphase
 - **Backup:** Datenbank im Admin herunterladen
 
 ## Technik

@@ -267,12 +267,17 @@
     var wrap = el('div', { class: 'field', style: 'margin:.6rem 0 0' });
     wrap.appendChild(el('span', { class: 'field__label', text: 'Alt-Text (Bildbeschreibung, gilt überall)' }));
     var note = el('span', { class: 'saved-note', text: 'gespeichert' });
+    // Hinweis, solange der deutsche Alt-Text fehlt (wichtig für Google und für blinde Menschen)
+    var missing = el('p', { class: 'alt-missing', text: 'Alt-Text fehlt: wichtig für Google und Barrierefreiheit.' });
+    var checkMissing = function (value) { missing.hidden = value.trim() !== ''; };
     ['de', 'en'].forEach(function (lang) {
       var input = el('input', { type: 'text', class: 'lang-' + lang, placeholder: lang === 'de' ? 'Was ist auf dem Bild zu sehen?' : 'Alt text (English)' });
       input.value = (m.alt && m.alt[lang]) || '';
+      if (lang === 'de') checkMissing(input.value);
       var timer;
       input.addEventListener('input', function (e) {
         e.stopPropagation(); // betrifft nicht den Seiteninhalt
+        if (lang === 'de') checkMissing(input.value);
         clearTimeout(timer);
         timer = setTimeout(function () {
           var payload = { id: m.id };
@@ -288,6 +293,7 @@
       wrap.appendChild(input);
     });
     wrap.appendChild(note);
+    wrap.appendChild(missing);
     return wrap;
   }
 
@@ -868,26 +874,26 @@
 
   /* ---------- Titelbild ---------- */
 
-  var cover = document.querySelector('[data-cover-field]');
-  if (cover) {
-    var coverInput = cover.querySelector('[data-cover-input]');
-    var coverPreview = cover.querySelector('[data-cover-preview]');
-    var showCover = function () {
-      coverPreview.innerHTML = '';
-      var m = CMS.media[coverInput.value];
-      if (m && m.thumb) coverPreview.appendChild(el('img', { src: m.thumb, alt: '' }));
-      cover.querySelector('[data-cover-clear]').hidden = !m;
+  /* Einzelnes Bild in der Seitenspalte (Titelbild, Bild beim Teilen) */
+  document.querySelectorAll('[data-image-field]').forEach(function (box) {
+    var input = box.querySelector('[data-image-input]');
+    var preview = box.querySelector('[data-image-preview]');
+    var show = function () {
+      preview.innerHTML = '';
+      var m = CMS.media[input.value];
+      if (m && m.thumb) preview.appendChild(el('img', { src: m.thumb, alt: '' }));
+      box.querySelector('[data-image-clear]').hidden = !m;
     };
-    cover.querySelector('[data-cover-pick]').addEventListener('click', function () {
+    box.querySelector('[data-image-pick]').addEventListener('click', function () {
       CMS.pickMedia({ kind: 'image' }).then(function (items) {
-        if (items && items[0]) { coverInput.value = items[0].id; markDirty(); showCover(); }
+        if (items && items[0]) { input.value = items[0].id; markDirty(); show(); }
       });
     });
-    cover.querySelector('[data-cover-clear]').addEventListener('click', function () {
-      coverInput.value = 0; markDirty(); showCover();
+    box.querySelector('[data-image-clear]').addEventListener('click', function () {
+      input.value = 0; markDirty(); show();
     });
-    showCover();
-  }
+    show();
+  });
 
   /* ---------- Sprache umschalten ---------- */
 

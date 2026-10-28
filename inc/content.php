@@ -258,6 +258,59 @@ function entry_categories(int $entryId): array
     return $out;
 }
 
+/* ---------- SEO ---------- */
+
+/** SEO-Felder aus dem Editor prüfen: Titel, Beschreibung, Teilen-Bild, «nicht bei Google» */
+function normalize_seo(array $in): array
+{
+    return [
+        'title' => clean_tr($in['title'] ?? []),
+        'description' => clean_tr($in['description'] ?? []),
+        'image_id' => max(0, (int) ($in['image_id'] ?? 0)),
+        'noindex' => !empty($in['noindex']),
+    ];
+}
+
+/** Titel im Browser-Tab und bei Google: eigener SEO-Titel, sonst «Seite – Name der Website» */
+function entry_page_title(array $entry): string
+{
+    $seoTitle = tr($entry['seo']['title'] ?? []);
+    if ($seoTitle !== '') {
+        return $seoTitle;
+    }
+    $siteTitle = (string) setting('site_title');
+    if ($entry['type'] === 'page' && $entry['slug'] === 'home') {
+        $tagline = tr(setting('tagline'));
+        return $tagline !== '' ? $siteTitle . ' – ' . $tagline : $siteTitle;
+    }
+    return entry_title($entry) . ' – ' . $siteTitle;
+}
+
+/** Beschreibung bei Google: eigene, sonst die Einleitung, sonst die allgemeine aus den Einstellungen */
+function entry_description(array $entry): string
+{
+    return tr($entry['seo']['description'] ?? [])
+        ?: (blocks_intro_text($entry['blocks']) ?: tr(setting('meta_description')));
+}
+
+/** Bild beim Teilen: eigenes Teilen-Bild, sonst Titelbild, sonst das allgemeine aus den Einstellungen */
+function entry_share_image(?array $entry): ?array
+{
+    if ($entry) {
+        $image = media_get((int) ($entry['seo']['image_id'] ?? 0), 'image') ?? entry_cover($entry);
+        if ($image) {
+            return $image;
+        }
+    }
+    return media_get((int) setting('share_image_id'), 'image');
+}
+
+/** Soll Google die Seite auslassen? (Testphase, Entwurf oder Häkchen «Nicht bei Google») */
+function entry_noindex(?array $entry): bool
+{
+    return setting('noindex') || ($entry && ($entry['status'] !== 'published' || !empty($entry['seo']['noindex'])));
+}
+
 /** Titelbild eines Projekts: gewähltes Titelbild, sonst das erste Bild aus den Blöcken */
 function entry_cover(array $entry): ?array
 {
