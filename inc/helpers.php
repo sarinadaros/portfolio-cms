@@ -73,6 +73,12 @@ function absolute_url(string $path = ''): string
     return $site . '/' . ltrim($path, '/');
 }
 
+/** Volle Adresse zu einem Pfad, der schon mit base() beginnt (z. B. aus entry_url() oder media_src()) */
+function full_url(string $path): string
+{
+    return absolute_url(substr($path, strlen(base())));
+}
+
 /** Weiterleiten und abbrechen */
 function redirect(string $to, int $code = 302): never
 {

@@ -46,7 +46,7 @@ if ($parts === ['sitemap.xml']) {
             continue; // «Nicht bei Google anzeigen»
         }
         foreach (en_enabled() ? ['de', 'en'] : ['de'] as $l) {
-            $loc = absolute_url(substr(entry_url($entry, $l), strlen(base())));
+            $loc = full_url(entry_url($entry, $l));
             echo '  <url><loc>' . e($loc) . '</loc><lastmod>' . e(substr($entry['updated_at'], 0, 10)) . '</lastmod></url>' . "\n";
         }
     }

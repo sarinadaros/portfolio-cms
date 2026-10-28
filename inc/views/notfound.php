@@ -1,3 +1,4 @@
+<?php /** Vorlage: Seite nicht gefunden (404) */ ?>
 <article class="entry entry--page">
   <header class="entry-head w-wide">
     <h1 class="entry-title"><?= e(t('not_found')) ?></h1>

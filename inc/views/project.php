@@ -8,7 +8,7 @@
  */
 $cats = entry_categories($entry['id']);
 // Auf der Projektseite nur ein ausdrücklich gewähltes Titelbild zeigen (sonst doppelt mit dem ersten Bild-Block)
-$cover = $entry['layout'] !== 'minimal' && $entry['cover_id'] ? media_get($entry['cover_id']) : null;
+$cover = $entry['layout'] !== 'minimal' ? media_get($entry['cover_id'], 'image') : null;
 $meta = array_filter([
     t('year') => trim((string) ($entry['meta']['year'] ?? '')),
     t('client') => tr($entry['meta']['client'] ?? []),
@@ -48,7 +48,9 @@ if ($next && $next['id'] === $entry['id']) {
   </header>
 
   <?php if ($entry['layout'] === 'standard' && $cover): ?>
-    <section class="block w-wide" data-reveal><figure class="media"><?= img_tag($cover, '(max-width: 1400px) 100vw, 1400px', entry_title($entry), '', false) ?></figure></section>
+    <section class="block w-wide" data-reveal>
+      <figure class="media"><?= img_tag($cover, '(max-width: 1400px) 100vw, 1400px', entry_title($entry), '', false) ?></figure>
+    </section>
   <?php endif; ?>
 
   <div class="blocks">

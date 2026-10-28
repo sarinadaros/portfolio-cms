@@ -11,7 +11,7 @@ if ($view === 'notfound') {
 }
 $shareImage = entry_share_image($entry);
 $favicon = media_get((int) setting('favicon_id'));
-$logo = media_get((int) setting('logo_id'));
+$logo = media_get((int) setting('logo_id'), 'image');
 
 $bodyClass = 'view-' . $view;
 if (setting('header_sticky')) {
@@ -20,7 +20,6 @@ if (setting('header_sticky')) {
 if (!setting('animations')) {
     $bodyClass .= ' no-anim';
 }
-$currentPath = $entry ? entry_url($entry) : lurl('');
 ?>
 <!doctype html>
 <html lang="<?= e(lang()) ?>">
@@ -31,15 +30,15 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 <?php if ($description !== ''): ?><meta name="description" content="<?= e(mb_substr($description, 0, 300)) ?>"><?php endif; ?>
 <?php if (entry_noindex($entry)): ?><meta name="robots" content="noindex, nofollow"><?php endif; ?>
 <?php if ($entry): ?>
-<link rel="canonical" href="<?= e(absolute_url(substr(entry_url($entry), strlen(base())))) ?>">
+<link rel="canonical" href="<?= e(full_url(entry_url($entry))) ?>">
 <?php if (en_enabled()): ?>
-<link rel="alternate" hreflang="de" href="<?= e(absolute_url(substr(entry_url($entry, 'de'), strlen(base())))) ?>">
-<link rel="alternate" hreflang="en" href="<?= e(absolute_url(substr(entry_url($entry, 'en'), strlen(base())))) ?>">
+<link rel="alternate" hreflang="de" href="<?= e(full_url(entry_url($entry, 'de'))) ?>">
+<link rel="alternate" hreflang="en" href="<?= e(full_url(entry_url($entry, 'en'))) ?>">
 <?php endif; ?>
 <meta property="og:title" content="<?= e($pageTitle) ?>">
 <meta property="og:type" content="website">
 <?php if ($description !== ''): ?><meta property="og:description" content="<?= e(mb_substr($description, 0, 300)) ?>"><?php endif; ?>
-<?php if ($shareImage): ?><meta property="og:image" content="<?= e(absolute_url(substr(media_src($shareImage, 1600), strlen(base())))) ?>"><?php endif; ?>
+<?php if ($shareImage): ?><meta property="og:image" content="<?= e(full_url(media_src($shareImage, 1600))) ?>"><?php endif; ?>
 <?php endif; ?>
 <?php if ($favicon): ?><link rel="icon" href="<?= e(media_src($favicon, 800)) ?>"><?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">
@@ -51,7 +50,7 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 <header class="site-header" data-header>
   <div class="site-header__inner">
     <a class="logo" href="<?= e(lurl('')) ?>">
-      <?php if ($logo && $logo['kind'] === 'image'): ?>
+      <?php if ($logo): ?>
         <?= img_tag($logo, '200px', $siteTitle, 'logo__img', false) ?>
       <?php else: ?>
         <?= e($siteTitle) ?>
@@ -96,10 +95,16 @@ $currentPath = $entry ? entry_url($entry) : lurl('');
 </footer>
 
 <?php if ($admin): ?>
+  <?php // Leiste unten rechts, nur wenn du angemeldet bist ?>
   <div class="admin-bar">
-    <?php if (!empty($preview)): ?><span class="admin-bar__draft">Vorschau – noch nicht gespeichert</span>
-    <?php elseif ($entry && $entry['status'] !== 'published'): ?><span class="admin-bar__draft">Entwurf – nur für dich sichtbar</span><?php endif; ?>
-    <?php if ($entry): ?><a href="<?= e(url('admin/edit.php?id=' . $entry['id'])) ?>">Bearbeiten</a><?php endif; ?>
+    <?php if (!empty($preview)): ?>
+      <span class="admin-bar__draft">Vorschau – noch nicht gespeichert</span>
+    <?php elseif ($entry && $entry['status'] !== 'published'): ?>
+      <span class="admin-bar__draft">Entwurf – nur für dich sichtbar</span>
+    <?php endif; ?>
+    <?php if ($entry): ?>
+      <a href="<?= e(url('admin/edit.php?id=' . $entry['id'])) ?>">Bearbeiten</a>
+    <?php endif; ?>
     <a href="<?= e(url('admin/')) ?>">Admin</a>
   </div>
 <?php endif; ?>

@@ -338,7 +338,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <summary><h2>Suchmaschinen &amp; Teilen</h2></summary>
         <?php // Google-Vorschau: zeigt Titel und Beschreibung so, wie Google sie etwa anzeigt (seo.js) ?>
         <div class="serp" data-serp data-default-title="<?= e(entry_page_title(['seo' => []] + $entry)) ?>" data-default-desc="<?= e(entry_description(['seo' => []] + $entry)) ?>">
-          <span class="serp__url"><?= e(preg_replace('~^https?://~', '', absolute_url(substr(entry_url($entry), strlen(base()))))) ?></span>
+          <span class="serp__url"><?= e(preg_replace('~^https?://~', '', full_url(entry_url($entry)))) ?></span>
           <span class="serp__title" data-serp-title></span>
           <span class="serp__desc" data-serp-desc></span>
         </div>
