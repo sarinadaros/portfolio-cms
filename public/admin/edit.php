@@ -306,17 +306,22 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="field__label">Client (EN)</span>
           <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
         </label>
-        <div class="field">
+        <div class="field" data-cat-select>
           <span class="field__label">Kategorie</span>
           <?php if (categories_all()): ?>
-            <div class="tags">
-              <?php foreach (categories_all() as $cat): ?>
-                <label class="tag">
-                  <input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>>
-                  <span><?= e(tr($cat['name'], 'de')) ?></span>
-                </label>
-              <?php endforeach; ?>
-            </div>
+            <?php // Dropdown mit Kästchen; die gewählten stehen darunter mit × zum Entfernen (Skript in editor.js) ?>
+            <details class="cat-select">
+              <summary class="cat-select__toggle">Kategorie wählen</summary>
+              <div class="cat-select__list">
+                <?php foreach (categories_all() as $cat): ?>
+                  <label class="check">
+                    <input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" data-cat-name="<?= e(tr($cat['name'], 'de')) ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>>
+                    <?= e(tr($cat['name'], 'de')) ?>
+                  </label>
+                <?php endforeach; ?>
+              </div>
+            </details>
+            <div class="cat-chips" data-cat-chips></div>
           <?php else: ?>
             <p class="hint">Noch keine Kategorien.</p>
           <?php endif; ?>

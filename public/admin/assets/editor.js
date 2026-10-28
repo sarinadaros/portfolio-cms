@@ -999,6 +999,36 @@
     });
   }
 
+  /* Kategorien eines Projekts: Dropdown mit Kästchen, gewählte als Etiketten mit × */
+  var catBox = document.querySelector('[data-cat-select]');
+  var chips = catBox && catBox.querySelector('[data-cat-chips]');
+  if (chips) {
+    var boxes = catBox.querySelectorAll('input[type=checkbox]');
+    var showChips = function () {
+      chips.innerHTML = '';
+      boxes.forEach(function (box) {
+        if (!box.checked) return;
+        var name = box.getAttribute('data-cat-name');
+        chips.appendChild(el('span', { class: 'cat-chip' }, [
+          el('span', { text: name }),
+          // × entfernt die Kategorie nur von diesem Projekt
+          el('button', { type: 'button', class: 'cat-chip__remove', 'aria-label': name + ' entfernen', text: '×', onclick: function () {
+            box.checked = false;
+            markDirty();
+            showChips();
+          } })
+        ]));
+      });
+    };
+    boxes.forEach(function (box) { box.addEventListener('change', showChips); });
+    // Dropdown schliessen, wenn man daneben klickt
+    var dropdown = catBox.querySelector('details');
+    document.addEventListener('click', function (e) {
+      if (dropdown.open && !dropdown.contains(e.target)) dropdown.open = false;
+    });
+    showChips();
+  }
+
   /* ---------- Sprache umschalten ---------- */
 
   document.querySelectorAll('[data-edit-lang]').forEach(function (b) {
