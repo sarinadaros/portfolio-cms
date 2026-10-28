@@ -104,6 +104,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $title['de'] = tr($entry['title'], 'de') ?: 'Ohne Titel';
     }
     $slugInput = trim((string) ($_POST['slug'] ?? ''));
+    // Neues Projekt aus der Sidebar heisst zuerst «Neues Projekt»: Solange die Adresse noch
+    // «neues-projekt» ist und nicht selbst geändert wurde, folgt sie dem richtigen Titel.
+    if (preg_match('/^neues-projekt(-\d+)?$/', $entry['slug']) && $slugInput === $entry['slug']) {
+        $slugInput = '';
+    }
     $slug = $isHome ? 'home' : unique_slug($type, $slugInput !== '' ? $slugInput : $title['de'], $id);
     $status = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
     $meta = [

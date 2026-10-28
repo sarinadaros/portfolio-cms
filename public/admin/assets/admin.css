@@ -2214,3 +2214,51 @@ dialog::backdrop {
   background: var(--a-accent);
   color: #fff;
 }
+
+/* Sidebar: «+ Neu» bei Projekten mit Auswahl der Vorlage */
+.sidebar__new {
+  position: relative;
+}
+
+.sidebar__new > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.sidebar__new > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar__menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 40;
+  min-width: 12rem;
+  display: grid;
+  padding: 0.3rem;
+  background: var(--a-panel);
+  border: 1px solid var(--a-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--a-shadow);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.sidebar__menu button {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--a-text);
+  text-align: left;
+  padding: 0.4rem 0.55rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sidebar__menu button:hover,
+.sidebar__menu button:focus-visible {
+  background: var(--a-bg);
+}

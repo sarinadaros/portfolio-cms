@@ -107,7 +107,22 @@ function admin_sidebar(string $active): void
     </div>
 
     <div class="sidebar__group">
-      <div class="sidebar__group-head"><span>Projekte</span><a class="sidebar__add" href="<?= e(url('admin/new.php?type=project')) ?>" title="Neues Projekt">+ Neu</a></div>
+      <div class="sidebar__group-head">
+        <span>Projekte</span>
+        <?php // «+ Neu» klappt die Vorlagen auf; ein Klick legt das Projekt an und öffnet den Editor ?>
+        <details class="sidebar__new" data-close-outside>
+          <summary class="sidebar__add" title="Neues Projekt">+ Neu</summary>
+          <form class="sidebar__menu" method="post" action="<?= e(url('admin/new.php?type=project')) ?>">
+            <?= csrf_field() ?>
+            <input type="hidden" name="type" value="project">
+            <input type="hidden" name="quick" value="1">
+            <button type="submit" name="template" value="0">Leer</button>
+            <?php foreach (q("SELECT id, name FROM templates WHERE type = 'project' ORDER BY name")->fetchAll() as $tpl): ?>
+              <button type="submit" name="template" value="<?= (int) $tpl['id'] ?>"><?= e($tpl['name']) ?></button>
+            <?php endforeach; ?>
+          </form>
+        </details>
+      </div>
       <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
       <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>
     </div>

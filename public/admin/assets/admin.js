@@ -148,6 +148,13 @@
     });
   };
 
+  /* Aufklapp-Menüs (z. B. «+ Neu» bei Projekten) schliessen, wenn man daneben klickt */
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('details[data-close-outside][open]').forEach(function (d) {
+      if (!d.contains(e.target)) d.open = false;
+    });
+  });
+
   /* Übersicht: Reihenfolge speichern */
   document.querySelectorAll('[data-sortable]').forEach(function (list) {
     CMS.sortable(list, '.list__row', function () {

@@ -10,7 +10,11 @@ $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    // Aus der Sidebar (Projekte → + Neu) kommt kein Titel: dann «Neues Projekt», im Editor änderbar
     $title = trim((string) ($_POST['title'] ?? ''));
+    if ($title === '' && !empty($_POST['quick'])) {
+        $title = $type === 'project' ? 'Neues Projekt' : 'Neue Seite';
+    }
     if ($title === '') {
         $error = 'Bitte einen Titel eingeben.';
     } else {
