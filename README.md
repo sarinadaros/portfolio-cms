@@ -21,7 +21,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste, Animationen
 - **Flüssiges Scrolling:** Lenis, sanftes Einblenden beim Scrollen, Kopfzeile verschwindet beim Runterscrollen. Respektiert «Bewegung reduzieren»
 - **Responsive** von Handy bis grossem Bildschirm, auch im Admin
-- **Mehrsprachig (optional):** Englisch in den Einstellungen einschalten; fehlende Übersetzungen zeigen Deutsch
+- **Mehrsprachig vorbereitet:** Englisch ist eingebaut, aber ausgeschaltet und im Admin ausgeblendet (einschalten über `english_enabled` in `inc/settings.php`); fehlende Übersetzungen zeigen Deutsch
 - **SEO:** Titel und Beschreibung pro Seite, Teilen-Vorschau, Sitemap, `noindex` während der Testphase
 - **Backup:** Datenbank im Admin herunterladen
 

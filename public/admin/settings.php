@@ -69,7 +69,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'contact_email' => filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : '',
         'favicon_id' => (int) ($_POST['favicon_id'] ?? 0),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
-        'english_enabled' => !empty($_POST['english_enabled']),
         'noindex' => !empty($_POST['noindex']),
         'grid_columns' => $int('grid_columns', 1, 4),
         'card_ratio' => $choice('card_ratio', ['4/3', '3/2', '16/9', '1/1', '3/4']),
@@ -160,11 +159,7 @@ admin_head('Einstellungen', 'settings');
     <p class="hint">Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, sieht automatisch keine Animationen.</p>
   </section>
 
-  <section class="panel">
-    <div class="panel__head"><h2>Sprachen</h2></div>
-    <label class="check"><input type="checkbox" name="english_enabled" value="1" <?= $chk('english_enabled') ?>> Englisch einschalten</label>
-    <p class="hint">Dann gibt es auf der Website einen DE/EN-Umschalter und im Editor englische Felder. Fehlt eine Übersetzung, erscheint der deutsche Text. Ausschalten löscht keine englischen Texte.</p>
-  </section>
+  <?php /* Englisch ist ausgeblendet (nicht gebraucht). Zum Einschalten: 'english_enabled' in inc/settings.php auf true setzen. */ ?>
 
   <section class="panel">
     <div class="panel__head"><h2>Footer</h2></div>
