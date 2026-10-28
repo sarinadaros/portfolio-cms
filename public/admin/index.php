@@ -35,6 +35,14 @@ admin_head('Übersicht', 'overview');
 <div class="overview">
   <section class="panel">
     <div class="panel__head">
+      <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
+      <p class="hint">Ziehen ändert die Reihenfolge hier in der Übersicht. Menü und Footer stellst du unter «Header» und «Footer» zusammen.</p>
+    </div>
+    <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head">
       <h2>Projekte <span class="count"><?= count($projects) ?></span></h2>
       <p class="hint">Ziehen ändert die Reihenfolge auf der Website.</p>
     </div>
@@ -43,14 +51,6 @@ admin_head('Übersicht', 'overview');
     <?php else: ?>
       <p class="empty">Noch keine Projekte. Links bei «Projekte» auf <strong>+ Neu</strong> klicken.</p>
     <?php endif; ?>
-  </section>
-
-  <section class="panel">
-    <div class="panel__head">
-      <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
-      <p class="hint">Ziehen ändert die Reihenfolge hier in der Übersicht. Menü und Footer stellst du unter «Header» und «Footer» zusammen.</p>
-    </div>
-    <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
   </section>
 </div>
 <?php admin_foot();

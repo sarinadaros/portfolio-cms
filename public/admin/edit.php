@@ -198,7 +198,13 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
     <?php // Titel: im gleichen Kasten wie die Blöcke, aber fest an dieser Stelle (ergibt Adresse, Menü-Text und Browser-Titel) ?>
     <div class="block-card block-card--title">
       <div class="block-card__head">
-        <span class="block-card__type"><?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?></span>
+        <?php if ($isTemplate): ?>
+          <span class="block-card__type">Name der Vorlage</span>
+        <?php else: ?>
+          <?php // H1 = Hauptüberschrift. Ohne sichtbaren Titel wird die erste Überschrift zur H1. ?>
+          <span class="block-card__type">Titel</span>
+          <span class="block-card__lock" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
+        <?php endif; ?>
       </div>
       <div class="block-card__body">
         <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>

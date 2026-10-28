@@ -895,6 +895,15 @@
     show();
   });
 
+  /* Titel-Kasten: «H1» oder «nicht sichtbar», je nach Häkchen «Titel auf der Seite anzeigen» */
+  var titleLevel = document.querySelector('[data-title-level]');
+  var showTitle = form.querySelector('input[type=checkbox][name="show_title"]');
+  if (titleLevel && showTitle) {
+    showTitle.addEventListener('change', function () {
+      titleLevel.textContent = titleLevel.getAttribute(showTitle.checked ? 'data-shown' : 'data-hidden');
+    });
+  }
+
   /* ---------- Sprache umschalten ---------- */
 
   document.querySelectorAll('[data-edit-lang]').forEach(function (b) {
