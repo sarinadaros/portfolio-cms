@@ -69,6 +69,25 @@
     return wrap;
   }
 
+  /**
+   * Textstil als Formatierung: kleine Auswahl in einer Leiste direkt über dem Feld (wie die Leiste im Text).
+   * styleSelect() erzeugt die Auswahl, withFormatBar() setzt sie über die Eingabefelder eines trField().
+   */
+  function styleSelect(obj, key, label, options) {
+    var s = el('select', { class: 'format-select', 'aria-label': label, title: label });
+    options.forEach(function (o) { s.appendChild(el('option', { value: String(o[0]), text: o[1] })); });
+    s.value = String(obj[key]);
+    s.addEventListener('change', function () { obj[key] = s.value; refreshSummary(); });
+    return el('label', { class: 'format-style' }, [el('span', { text: 'Stil' }), s]);
+  }
+  function withFormatBar(field, makeSelect) {
+    var bar = el('div', { class: 'rte__bar format-bar' }, [makeSelect()]);
+    var firstInput = field.querySelector('input, textarea');
+    field.insertBefore(bar, firstInput);
+    field.classList.add('format-field');
+    return field;
+  }
+
   /** Einfaches Textfeld ohne Übersetzung (z. B. Name, Firma) */
   function textField(obj, key, label, placeholder) {
     var input = el('input', { type: 'text', placeholder: placeholder || '' });
@@ -105,17 +124,18 @@
   }
 
   /** Text mit Formatierung (fett, kursiv, Link, Zwischentitel, Listen) in DE und EN */
-  function richField(obj, key, label, placeholder) {
+  // makeExtra (optional): erzeugt z. B. die Textstil-Auswahl, die vorne in der Textleiste steht
+  function richField(obj, key, label, placeholder, makeExtra) {
     obj[key] = tr(obj[key]);
     var wrap = el('div', { class: 'field' });
     if (label) wrap.appendChild(el('span', { class: 'field__label', text: label }));
     ['de', 'en'].forEach(function (lang) {
-      wrap.appendChild(rte(obj[key], lang, (placeholder || 'Text schreiben …') + (lang === 'en' ? ' (English)' : '')));
+      wrap.appendChild(rte(obj[key], lang, (placeholder || 'Text schreiben …') + (lang === 'en' ? ' (English)' : ''), makeExtra));
     });
     return wrap;
   }
 
-  function rte(target, lang, placeholder) {
+  function rte(target, lang, placeholder, makeExtra) {
     var area = el('div', { class: 'rte__area', contenteditable: 'true', 'data-placeholder': placeholder, role: 'textbox', 'aria-multiline': 'true' });
     area.innerHTML = target[lang] || '';
     var sync = function () {
@@ -289,6 +309,10 @@
         cmd('removeFormat'); cmd('unlink'); cmd('formatBlock', '<p>'); markActive();
       })
     ]);
+    if (makeExtra) {
+      bar.insertBefore(el('span', { class: 'sep' }), bar.firstChild);
+      bar.insertBefore(makeExtra(), bar.firstChild);
+    }
     var wrapNode = el('div', { class: 'rte lang-' + lang }, [bar, area, bubble]);
     return wrapNode;
   }
@@ -541,19 +565,15 @@
       label: 'Einleitung', desc: 'Kurzer Einstieg im Stil «Lead»',
       create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', text: { de: '', en: '' }, text_style: 'lead' }; },
       form: function (d) {
-        // Gleicher Aufbau wie beim Text-Block: Feld, direkt darunter sein Textstil
+        // Gleicher Aufbau wie beim Text-Block: Textstil als Formatierung direkt über dem Feld
         if (!d.heading_size) d.heading_size = 'l';
         if (!d.text_style) d.text_style = 'lead';
         var styles = data.textStyles || [['lead', 'Lead']];
         return [
-          trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über der Einleitung' }),
-          el('div', { class: 'opts opts--tight' }, [
-            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']], refreshSummary)
-          ]),
-          trField(d, 'text', 'Einleitung', { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 4 }),
-          el('div', { class: 'opts opts--tight' }, [
-            selectField(d, 'text_style', 'Textstil Einleitung', styles, refreshSummary)
-          ]),
+          withFormatBar(trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über der Einleitung' }),
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
+          withFormatBar(trField(d, 'text', 'Einleitung', { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 4 }),
+            function () { return styleSelect(d, 'text_style', 'Textstil Einleitung', styles); }),
           el('p', { class: 'hint', text: 'Die Einleitung dient auch als Beschreibung für Google.' })
         ];
       },
@@ -569,16 +589,10 @@
         if (!d.text_style) d.text_style = 'body';
         var styles = data.textStyles || [['body', 'Body']];
         return [
-          // Überschrift, direkt darunter ihr Textstil
-          trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über dem Text' }),
-          el('div', { class: 'opts opts--tight' }, [
-            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']], refreshSummary)
-          ]),
-          // Text, direkt darunter sein Textstil (z. B. Body, Lead oder H2)
-          richField(d, 'html'),
-          el('div', { class: 'opts opts--tight' }, [
-            selectField(d, 'text_style', 'Textstil Text', styles, refreshSummary)
-          ]),
+          // Textstil als Formatierung: bei der Überschrift in einer Leiste darüber, beim Text vorne in der Textleiste
+          withFormatBar(trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über dem Text' }),
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
+          richField(d, 'html', null, null, function () { return styleSelect(d, 'text_style', 'Textstil Text', styles); }),
           checkField(d, 'collapsible', 'Aufklappbar: auf der Website nur die Überschrift zeigen, Text öffnet sich per Klick (braucht eine Überschrift)')
         ];
       },
@@ -1138,8 +1152,6 @@
       titleBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
       titleSummary.textContent = closed ? titleInput.value : '';
     };
-    var titleBurger = titleCard.querySelector('[data-title-burger]');
-    if (titleBurger) titleBurger.addEventListener('click', function () { titleCard.classList.toggle('tools-open'); });
     titleCard.querySelector('.block-card__head').addEventListener('click', function (e) {
       if (e.target.closest('a, input, select, label, .block-card__tools') || (e.target.closest('button') && e.target !== titleBtn)) return;
       toggleTitle();

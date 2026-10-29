@@ -220,23 +220,21 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="block-card__tag" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
         <?php endif; ?>
         <span class="block-card__summary" data-title-summary></span>
+        <button type="button" class="icon-btn chev" data-title-collapse aria-expanded="true" aria-label="Titel ein- oder ausklappen" title="Ein-/Ausklappen"></button>
+      </div>
+      <div class="block-card__body">
         <?php if (!$isTemplate): ?>
-          <?php // ☰-Menü wie bei den Blöcken: Einstellungen des Titels (Textstil) ?>
-          <button type="button" class="icon-btn block-card__burger" data-title-burger title="Einstellungen" aria-label="Einstellungen des Titels">☰</button>
-          <span class="block-card__tools">
-            <label class="field">
-              <span class="field__label">Textstil Titel</span>
-              <select name="meta[title_style]">
+          <?php // Textstil des Titels als Formatierung direkt über dem Feld (wie beim Text-Block) ?>
+          <div class="rte__bar format-bar format-bar--box">
+            <label class="format-style"><span>Stil</span>
+              <select class="format-select" name="meta[title_style]" aria-label="Textstil Titel" title="Textstil Titel">
                 <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
                   <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['title_style'] ?? 'h1') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
                 <?php endforeach; ?>
               </select>
             </label>
-          </span>
+          </div>
         <?php endif; ?>
-        <button type="button" class="icon-btn chev" data-title-collapse aria-expanded="true" aria-label="Titel ein- oder ausklappen" title="Ein-/Ausklappen"></button>
-      </div>
-      <div class="block-card__body">
         <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
         <?php if (!$isTemplate): ?>
           <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
@@ -259,20 +257,22 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <button type="button" class="icon-btn chev" data-fixed-collapse aria-expanded="false" aria-label="Projektinfos ein- oder ausklappen" title="Ein-/Ausklappen"></button>
         </div>
         <div class="block-card__body">
+          <?php // Textstil der Projektinfos als Formatierung zuoberst im Kasten ?>
+          <div class="rte__bar format-bar format-bar--box">
+            <label class="format-style"><span>Stil</span>
+              <select class="format-select" name="meta[info_style]" aria-label="Textstil Projektinfos" title="Textstil Projektinfos">
+                <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
+                  <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['info_style'] ?? 'caption') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </label>
+          </div>
           <?php // Ausgeschaltet: Felder bleiben gespeichert, das Band erscheint nur nicht auf der Website ?>
           <input type="hidden" name="meta[show_info]" value="0">
           <label class="check"><input type="checkbox" name="meta[show_info]" value="1" data-show-info <?= ($entry['meta']['show_info'] ?? true) ? 'checked' : '' ?>> Projektinfos auf der Website anzeigen</label>
           <label class="field">
             <span class="field__label">Jahr</span>
             <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
-          </label>
-          <label class="field">
-            <span class="field__label">Textstil Projektinfos</span>
-            <select name="meta[info_style]">
-              <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
-                <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['info_style'] ?? 'caption') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
-              <?php endforeach; ?>
-            </select>
           </label>
           <label class="field lang-de">
             <span class="field__label">Kunde / Kontext</span>

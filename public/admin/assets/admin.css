@@ -2277,14 +2277,52 @@ dialog::backdrop {
 
 /* Titel im Editor: Kasten wie ein Block, fest oben */
 .block-card--title {
-  position: relative; /* für das ☰-Menü */
   margin-bottom: 1rem;
 }
 
-/* ☰-Menü im Titel: Auswahl Textstil */
-.block-card--title .block-card__tools .field {
-  margin: 0;
-  min-width: 12rem;
+/* Textstil als Formatierung: Leiste direkt über dem Feld, gleich wie die Leiste im Text */
+.format-field > .format-bar {
+  border: 1px solid var(--a-line);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: var(--a-panel);
+}
+
+.format-field > .format-bar + input,
+.format-field > .format-bar + textarea {
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.format-bar--box {
+  border: 1px solid var(--a-line);
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
+  background: var(--a-panel);
+}
+
+.format-style {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+  color: var(--a-muted);
+}
+
+select.format-select {
+  font: inherit;
+  font-size: 0.85rem;
+  height: 1.9rem;
+  width: auto;
+  padding-block: 0;
+  border: 0;
+  border-radius: 4px;
+  background-color: transparent;
+  cursor: pointer;
+}
+
+select.format-select:hover {
+  background-color: var(--a-bg);
 }
 
 /* SEO im Editor: Google-Vorschau, Zeichenzähler, fehlender Alt-Text */
