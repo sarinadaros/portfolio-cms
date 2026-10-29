@@ -158,11 +158,20 @@ $jsData = [
     'blocks' => $entry['blocks'],
     'media' => media_map_for_js($mediaIds),
     'categories' => array_values(array_map(fn ($c) => ['id' => $c['id'], 'name' => tr($c['name'], 'de')], categories_all())),
-    // Für den Block «Testimonial»: Auswahlliste der Projekte
-    'projects' => array_map(fn ($p) => [
-        'id' => $p['id'],
-        'name' => entry_title($p) . ($p['status'] === 'published' ? '' : ' (Entwurf)'),
-    ], entries('project', false)),
+    // Für «Testimonial» (Auswahlliste) und «Projektliste» (Vorschau: Bild, Link, sichtbar oder nicht)
+    'projects' => array_map(function ($p) {
+        $cover = entry_cover($p);
+        return [
+            'id' => $p['id'],
+            'name' => entry_title($p) . ($p['status'] === 'published' ? '' : ' (Entwurf)'),
+            'title' => entry_title($p),
+            'published' => $p['status'] === 'published',
+            'url' => entry_url($p),
+            'edit' => url('admin/edit.php?id=' . $p['id']),
+            'thumb' => $cover ? media_src($cover, 400) : '',
+            'cats' => entry_category_map()[$p['id']] ?? [],
+        ];
+    }, entries('project', false)),
     'type' => $type,
     // Für den Text-Block: Auswahl des Textstils aus dem Corporate Design Manual
     'textStyles' => type_style_options(),

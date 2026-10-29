@@ -192,7 +192,11 @@ function normalize_block(string $type, array $d): array
             foreach (block_items($d, 200) as $item) {
                 $mediaId = (int) ($item['media_id'] ?? 0);
                 if ($mediaId > 0) {
-                    $items[] = ['media_id' => $mediaId, 'caption' => clean_tr($item['caption'] ?? '')];
+                    $items[] = [
+                        'media_id' => $mediaId,
+                        'caption' => clean_tr($item['caption'] ?? ''),
+                        'url' => clean_url($item['url'] ?? ''), // mit Link: Klick führt dorthin statt in die Lightbox
+                    ];
                 }
             }
             return [
@@ -533,10 +537,17 @@ function render_gallery(array $d, string $blockId): string
         if (!$image) {
             continue;
         }
+        $caption = tr($item['caption'] ?? []);
+        $img = img_tag($image, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw');
+        if (($item['url'] ?? '') !== '') {
+            // Bild mit Link (z. B. zu einem Projekt): Bildunterschrift erscheint beim Darüberfahren
+            $html .= '<a class="gallery__item gallery__item--link" href="' . e($item['url']) . '">' . $img
+                . ($caption !== '' ? '<span class="gallery__label">' . e($caption) . '</span>' : '')
+                . '</a>';
+            continue;
+        }
         $html .= '<a class="gallery__item" href="' . e(media_src($image, 2400)) . '" data-lightbox="' . $group . '"'
-            . ' data-caption="' . e(tr($item['caption'] ?? [])) . '" data-alt="' . e(tr($image['alt'])) . '">'
-            . img_tag($image, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw')
-            . '</a>';
+            . ' data-caption="' . e($caption) . '" data-alt="' . e(tr($image['alt'])) . '">' . $img . '</a>';
     }
     return $html . '</div>';
 }
@@ -665,15 +676,16 @@ function render_project_grid(array $d): string
     if (!empty($d['limit'])) {
         $projects = array_slice($projects, 0, (int) $d['limit']);
     }
-    if (!$projects) {
-        return '<p class="muted">' . e(t('no_projects')) . '</p>';
-    }
-
     $html = '';
     $title = tr($d['title'] ?? []);
     if ($title !== '') {
         $tag = heading_tag();
         $html .= '<' . $tag . ' class="project-section__title t-h2">' . e($title) . '</' . $tag . '>';
+    }
+    // Noch keine veröffentlichten Projekte: Titel trotzdem zeigen, Hinweis in der normalen Textfarbe
+    if (!$projects) {
+        $html .= '<p class="project-section__empty">' . e(t('no_projects')) . '</p>';
+        return '<div class="project-section">' . $html . '</div>';
     }
     if (!empty($d['filter']) && !$only) {
         $html .= render_project_filter($projects, $map);

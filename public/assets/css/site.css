@@ -830,6 +830,39 @@ figcaption,
   transform: scale(1.03);
 }
 
+/* Galerie-Bild mit Link (Bildraster): feine Linie wie im Hero, beim Darüberfahren
+   erscheint die Bildunterschrift auf einer Fläche in der Akzentfarbe */
+.gallery__item--link {
+  position: relative;
+  cursor: pointer;
+  border: 1px solid var(--text);
+  border-radius: 0;
+}
+
+.gallery__item--link:hover img {
+  transform: none;
+}
+
+.gallery__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-s);
+  text-align: center;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: var(--h3-font);
+  font-size: var(--h3-size);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gallery__item--link:hover .gallery__label,
+.gallery__item--link:focus-visible .gallery__label {
+  opacity: 1;
+}
+
 
 
 
@@ -1047,6 +1080,11 @@ figcaption,
 .project-section__title {
   text-align: center;
   margin: 0 0 var(--space-l);
+}
+
+.project-section__empty {
+  text-align: center;
+  margin: 0;
 }
 
 .project-section__more {
