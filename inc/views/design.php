@@ -80,11 +80,12 @@ foreach ($styles as $st) {
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   .project-layout { grid-template-columns: minmax(0, 1fr); }
   .project-aside { position: static; }
-  /* Hero auf dem Handy: Bild mit fester Höhe, Box eingerückt und über den unteren Bildrand */
-  .hero-block { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .hero-block__media { order: 0 !important; border-left: 0 !important; border-right: 0 !important; }
-  .hero-block__img { height: 65vh; min-height: 18rem; }
-  .hero-block__box { margin: -5rem var(--gutter) 0 !important; padding: var(--space-m) var(--space-s); }
+  /* Hero auf dem Handy gleich wie auf dem Desktop (Bild und Box nebeneinander, Box überlappt),
+     nur kompakter, damit der Titel in die schmale Box passt */
+  .hero-block__box { padding: var(--space-s) 0.75rem; }
+  .hero-block__title { font-size: min(var(--h1-size), 7vw); }
+  .hero-block__subtitle { font-size: min(var(--body-size), 3.6vw); }
+  .hero-block__button { margin-top: var(--space-s); font-size: min(var(--body-size), 3.4vw); padding: 0.5em 1.1em; }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
   :root {
 <?php foreach ($styles as $key => $st): ?>
