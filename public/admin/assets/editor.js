@@ -990,9 +990,13 @@
       var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none';
       toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
+    // Kleine Überschrift einer Gruppe im Fenster (Raster, Hintergrund, Abstand)
+    var group = function (title) { opts.appendChild(el('p', { class: 'style-pop__group', text: title })); };
+
     var fill = function () {
       opts.innerHTML = '';
       // Raster mit 3 Spalten: wie viele Spalten der Block belegt und wo er beginnt
+      group('Raster');
       opts.appendChild(selectField(s, 'span', 'Spalten', [
         ['full', '3 Spalten (ganze Breite)'],
         ['twothirds', '2 Spalten'],
@@ -1009,9 +1013,10 @@
         // Nur neben anderen Blöcken sinnvoll: Ausrichtung in der Höhe und Überlappen des Nachbarn
         opts.appendChild(selectField(s, 'valign', 'Vertikal', [['start', 'Oben'], ['center', 'Mitte'], ['end', 'Unten']], mark));
         opts.appendChild(selectField(s, 'overlap', 'Überlappen', [['none', 'Kein'], ['left', 'Ragt nach links'], ['right', 'Ragt nach rechts']], mark));
-        opts.appendChild(el('p', { class: 'hint', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
+        opts.appendChild(el('p', { class: 'hint style-pop__wide', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
       }
-      opts.appendChild(selectField(s, 'bg', 'Hintergrund', [
+      group('Hintergrund');
+      opts.appendChild(selectField(s, 'bg', 'Farbe', [
         ['none', 'Keiner'],
         ['surface', 'Fläche'],
         ['accent', 'Akzentfarbe'],
@@ -1020,12 +1025,19 @@
       if (s.bg !== 'none') {
         opts.appendChild(selectField(s, 'bg_mode', 'Form', [['band', 'Band (ganze Breite)'], ['box', 'Fläche (Inhaltsbreite)']]));
       }
-      opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions, mark));
-      opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions, mark));
+      group('Abstand');
+      opts.appendChild(selectField(s, 'pt', 'Oben', spaceOptions, mark));
+      opts.appendChild(selectField(s, 'pb', 'Unten', spaceOptions, mark));
       mark();
     };
     fill();
-    return el('details', { class: 'style-pop', 'data-close-outside': '' }, [toggle, opts]);
+    var pop = el('details', { class: 'style-pop', 'data-close-outside': '' }, [toggle, opts]);
+    // Fenster nicht über den linken Bildschirmrand hinaus: dann nach rechts aufgehen lassen
+    pop.addEventListener('toggle', function () {
+      opts.classList.remove('is-right');
+      if (pop.open && opts.getBoundingClientRect().left < 8) opts.classList.add('is-right');
+    });
+    return pop;
   }
 
   function render(focusId) {

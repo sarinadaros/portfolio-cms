@@ -2567,3 +2567,50 @@ dialog::backdrop {
   border-radius: 4px;
   text-decoration: none;
 }
+
+/* Fenster «Einstellungen» eines Blocks: breiter, 2 Spalten, in Gruppen, bei wenig Platz scrollbar */
+.style-pop__panel {
+  width: min(26rem, 92vw);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+  padding: 0.85rem 0.9rem 0.95rem;
+  max-height: min(70vh, 34rem);
+  overflow-y: auto;
+}
+
+.style-pop__panel select {
+  width: 100%;
+}
+
+/* Gruppen-Überschrift und Hinweis gehen über beide Spalten */
+.style-pop__group,
+.style-pop__wide {
+  grid-column: 1 / -1;
+}
+
+.style-pop__group {
+  margin: 0.35rem 0 -0.1rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--a-line);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--a-muted);
+}
+
+.style-pop__group:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.style-pop__wide {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.style-pop__panel.is-right {
+  right: auto;
+  left: 0;
+}
