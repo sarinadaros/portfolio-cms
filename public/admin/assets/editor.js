@@ -864,6 +864,13 @@
     return wrap;
   }
 
+  // Schmale Kästen (unter 480 px) bekommen die Klasse is-narrow: dann ☰-Menü statt Knopfleiste (admin.css)
+  var narrowWatch = window.ResizeObserver ? new ResizeObserver(function (entries) {
+    entries.forEach(function (entry) {
+      entry.target.classList.toggle('is-narrow', entry.contentRect.width < 480);
+    });
+  }) : null;
+
   function card(block, index) {
     var def = defs[block.type];
     if (!def) return null;
@@ -972,6 +979,7 @@
     node.appendChild(head);
     node.appendChild(confirmBar);
     node.appendChild(body);
+    if (narrowWatch) narrowWatch.observe(node);
     return node;
   }
 
@@ -1032,16 +1040,36 @@
     };
     fill();
     var pop = el('details', { class: 'style-pop', 'data-close-outside': '' }, [toggle, opts]);
-    // Fenster nicht über den linken Bildschirmrand hinaus: dann nach rechts aufgehen lassen
+
+    // Fenster immer ganz sichtbar: unter dem Knopf, aber nie unter der Sidebar oder über den Fensterrand hinaus
+    var place = function () {
+      if (!pop.open) return;
+      var btn = toggle.getBoundingClientRect();
+      var main = document.querySelector('.main');
+      var minLeft = (main ? main.getBoundingClientRect().left : 0) + 8;
+      var width = opts.offsetWidth;
+      var left = Math.min(btn.right - width, window.innerWidth - width - 8);
+      opts.style.left = Math.max(minLeft, left) + 'px';
+      opts.style.top = (btn.bottom + 6) + 'px';
+      opts.style.maxHeight = Math.max(200, window.innerHeight - btn.bottom - 16) + 'px';
+    };
     pop.addEventListener('toggle', function () {
-      opts.classList.remove('is-right');
-      if (pop.open && opts.getBoundingClientRect().left < 8) opts.classList.add('is-right');
+      opts.classList.toggle('is-floating', pop.open);
+      if (pop.open) {
+        place();
+        window.addEventListener('scroll', place, true);
+        window.addEventListener('resize', place);
+      } else {
+        window.removeEventListener('scroll', place, true);
+        window.removeEventListener('resize', place);
+      }
     });
     return pop;
   }
 
   function render(focusId) {
     summaries = [];
+    if (narrowWatch) narrowWatch.disconnect();
     root.innerHTML = '';
     if (!blocks.length) {
       root.appendChild(el('p', { class: 'blocks-empty', text: 'Noch keine Blöcke. Füge Text, Bilder, Videos oder eine Galerie hinzu.' }));

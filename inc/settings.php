@@ -100,7 +100,25 @@ function font_stacks(): array
         'grotesk' => ['label' => 'Helvetica / Arial', 'css' => '"Helvetica Neue", Helvetica, Arial, sans-serif'],
         'serif' => ['label' => 'Serif (Georgia)', 'css' => 'Georgia, "Times New Roman", Times, serif'],
         'mono' => ['label' => 'Monospace', 'css' => 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'],
+        // Freie Schrift im Projekt (public/assets/fonts/), sehr ähnlich wie Nimbus Roman, mit Kursiv und Fett
+        'termes' => [
+            'label' => 'TeX Gyre Termes (wie Nimbus Roman)',
+            'css' => '"TeX Gyre Termes", "Times New Roman", Times, serif',
+            'files' => [
+                // Schnitt => Datei in public/assets/fonts/tex-gyre-termes/
+                '400 normal' => 'texgyretermes-regular.woff2',
+                '400 italic' => 'texgyretermes-italic.woff2',
+                '700 normal' => 'texgyretermes-bold.woff2',
+                '700 italic' => 'texgyretermes-bolditalic.woff2',
+            ],
+        ],
     ];
+}
+
+/** Adresse einer eingebauten Schriftdatei, z. B. für die Schrift «termes» */
+function builtin_font_url(string $file): string
+{
+    return asset('assets/fonts/tex-gyre-termes/' . $file);
 }
 
 /** Alle wählbaren Schriften: eingebaute + hochgeladene (Wert 'media:ID') */
@@ -130,6 +148,20 @@ function font_css(string $choice): string
 /** @font-face für eine hochgeladene Schrift (leer bei eingebauten Schriften) */
 function font_face_css(string $choice): string
 {
+    // Eingebaute Schrift mit eigenen Dateien (z. B. «termes»): ein @font-face pro Schnitt,
+    // dann nimmt der Browser für Kursiv und Fett automatisch die richtige Datei
+    $builtin = font_stacks()[$choice]['files'] ?? [];
+    if ($builtin) {
+        $css = '';
+        $family = trim(explode(',', font_stacks()[$choice]['css'])[0]);
+        foreach ($builtin as $variant => $fileName) {
+            [$weight, $style] = explode(' ', $variant);
+            $css .= '@font-face{font-family:' . $family . ';src:url("' . e(builtin_font_url($fileName)) . '") format("woff2");'
+                . 'font-weight:' . $weight . ';font-style:' . $style . ';font-display:swap;}' . "\n";
+        }
+        return $css;
+    }
+
     $file = preg_match('/^media:(\d+)$/', $choice, $m) ? media_get((int) $m[1], 'font') : null;
     if (!$file) {
         return '';

@@ -2468,9 +2468,8 @@ dialog::backdrop {
 }
 
 /* Schmale Block-Kästen (z. B. «1 Spalte»): Knöpfe in einem ☰-Menü statt in der Kopfzeile.
-   Entscheidet die tatsächliche Breite des Kastens (Container Query). */
+   Die Klasse is-narrow setzt editor.js, sobald ein Kasten schmaler als 480 px ist. */
 .blocks-editor > .block-card {
-  container-type: inline-size;
   position: relative;
 }
 
@@ -2478,42 +2477,34 @@ dialog::backdrop {
   display: none;
 }
 
-@container (max-width: 480px) {
-  .block-card__burger {
-    display: inline-flex;
-    margin-left: auto;
-  }
+.block-card.is-narrow .block-card__burger {
+  display: inline-flex;
+  margin-left: auto;
+}
 
-  .block-card__summary {
-    display: none;
-  }
+.block-card.is-narrow .block-card__summary {
+  display: none;
+}
 
-  .block-card__tools {
-    display: none;
-    position: absolute;
-    top: 2.3rem;
-    right: 0.4rem;
-    z-index: 30;
-    flex-direction: row; /* Knöpfe nebeneinander */
-    align-items: center;
-    gap: 0.15rem;
-    white-space: nowrap;
-    padding: 0.35rem;
-    background: var(--a-panel);
-    border: 1px solid var(--a-line-strong);
-    border-radius: 8px;
-    box-shadow: var(--a-shadow);
-  }
+.block-card.is-narrow .block-card__tools {
+  display: none;
+  position: absolute;
+  top: 2.3rem;
+  right: 0.4rem;
+  z-index: 30;
+  flex-direction: row; /* Knöpfe nebeneinander */
+  align-items: center;
+  gap: 0.15rem;
+  white-space: nowrap;
+  padding: 0.35rem;
+  background: var(--a-panel);
+  border: 1px solid var(--a-line-strong);
+  border-radius: 8px;
+  box-shadow: var(--a-shadow);
+}
 
-  .block-card.tools-open .block-card__tools {
-    display: flex;
-  }
-
-  /* Fenster «Einstellungen» öffnet unter dem Menü, rechtsbündig */
-  .block-card__tools .style-pop__panel {
-    right: 0;
-    top: calc(100% + 0.5rem);
-  }
+.block-card.is-narrow.tools-open .block-card__tools {
+  display: flex;
 }
 
 /* Leiste bei markiertem Text: Adresse + «Link» / «Button» */
@@ -2610,7 +2601,9 @@ dialog::backdrop {
   font-size: 0.75rem;
 }
 
-.style-pop__panel.is-right {
+/* Offenes Fenster liegt fest im sichtbaren Bereich (Position berechnet editor.js) */
+.style-pop__panel.is-floating {
+  position: fixed;
   right: auto;
-  left: 0;
+  z-index: 60;
 }

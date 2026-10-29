@@ -48,6 +48,11 @@ foreach ($styles as $st) {
     if ($file) {
         $preload[$file['url']] = str_ends_with($file['filename'], '.woff2') ? 'font/woff2' : 'font/woff';
     }
+    // Eingebaute Schrift: nur den Normalschnitt vorladen, die anderen lädt der Browser bei Bedarf
+    $builtin = font_stacks()[$st['font']]['files'] ?? [];
+    if ($builtin) {
+        $preload[builtin_font_url(reset($builtin))] = 'font/woff2';
+    }
 }
 ?>
 <?php foreach ($preload as $href => $type): ?>

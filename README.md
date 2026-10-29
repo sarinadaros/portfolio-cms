@@ -53,6 +53,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 | Datenbank | SQLite (eine Datei) | keine Einrichtung, einfaches Backup |
 | Frontend | HTML, CSS, wenig JavaScript | volle Kontrolle über das Design |
 | Admin | Vanilla JavaScript | keine Build-Tools nötig |
+| Schrift | [TeX Gyre Termes](https://www.gust.org.pl/projects/e-foundry/tex-gyre/termes) (lokal in `public/assets/fonts/`, GUST Font License) | freie Schrift ähnlich Nimbus Roman, mit Kursiv und Fett, ohne externe Server |
 
 Blöcke werden pro Seite als JSON gespeichert, übersetzbare Felder als `{"de": "...", "en": "..."}`.
 Datenbank-Änderungen laufen über Migrationen (`PRAGMA user_version` in `inc/db.php`).
