@@ -241,6 +241,7 @@ function normalize_block(string $type, array $d): array
                     'label' => clean_tr($item['label'] ?? ''),
                     'url' => clean_url($item['url'] ?? ''),
                     'new_tab' => !empty($item['new_tab']),
+                    'preview' => !empty($item['preview']), // Figma-Link: als Vorschau einbetten
                 ];
             }
             return ['items' => $items];
@@ -471,8 +472,19 @@ function render_block(array $block): string
             break;
 
         case 'links':
+            $previews = '';
             foreach ($d['items'] ?? [] as $item) {
                 if (($item['url'] ?? '') === '') {
+                    continue;
+                }
+                // Figma-Link mit «Als Vorschau einbetten»: Vorschau statt Listeneintrag
+                $figma = !empty($item['preview']) ? figma_embed_url($item['url']) : '';
+                if ($figma !== '') {
+                    $label = tr($item['label'] ?? []);
+                    $previews .= '<figure class="media figma-embed"><div class="embed" style="--embed-ratio:16/10">'
+                        . '<iframe src="' . e($figma) . '" title="' . e($label !== '' ? $label : 'Figma') . '" loading="lazy" allowfullscreen></iframe>'
+                        . '</div>' . ($label !== '' ? '<figcaption><a href="' . e($item['url']) . '" target="_blank" rel="noopener noreferrer">' . e($label) . '</a></figcaption>' : '')
+                        . '</figure>';
                     continue;
                 }
                 // Ohne Text: Adresse anzeigen (bei E-Mail ohne «mailto:»)
@@ -483,10 +495,10 @@ function render_block(array $block): string
                 $newTab = !empty($item['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
                 $inner .= '<li><a href="' . e($item['url']) . '"' . $newTab . '>' . e($label) . '</a></li>';
             }
-            if ($inner === '') {
+            if ($inner === '' && $previews === '') {
                 return '';
             }
-            $inner = '<ul class="link-list">' . $inner . '</ul>';
+            $inner = ($inner !== '' ? '<ul class="link-list">' . $inner . '</ul>' : '') . $previews;
             $width = 'wide';
             break;
 
@@ -770,6 +782,15 @@ function video_source(array $d): string
         }
     }
     return $source;
+}
+
+/** Figma-Link (Design, Prototyp, Board) in die offizielle Einbettung umwandeln, sonst leer */
+function figma_embed_url(string $url): string
+{
+    if (!preg_match('~^https://(www\.)?figma\.com/(file|design|proto|board|slides)/[A-Za-z0-9]+~', $url)) {
+        return '';
+    }
+    return 'https://www.figma.com/embed?embed_host=share&url=' . rawurlencode($url);
 }
 
 /** YouTube-/Vimeo-Adresse in eine Einbettung umwandeln (YouTube ohne Cookies, Vimeo mit «Do not track») */

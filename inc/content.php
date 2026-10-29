@@ -277,6 +277,8 @@ function normalize_meta(array $in): array
         'info_style' => pick($in['info_style'] ?? '', $styles, 'caption'),
         // Projektinfos auf der Website zeigen (Standard: ja, auch bei älteren Projekten ohne diesen Wert)
         'show_info' => (string) ($in['show_info'] ?? '1') !== '0',
+        // Bildmittelpunkt des Titelbilds beim Zuschneiden, z. B. «50% 30%» (x y)
+        'cover_focus' => preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', (string) ($in['cover_focus'] ?? '')) ? (string) $in['cover_focus'] : '50% 50%',
     ];
 }
 

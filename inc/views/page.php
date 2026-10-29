@@ -11,7 +11,7 @@ $GLOBALS['need_h1'] = !$entry['show_title'];
   <?php endif; ?>
 
   <?php if ($entry['layout'] === 'hero' && $entry['cover_id'] && ($cover = media_get($entry['cover_id']))): ?>
-    <div class="hero"><?= img_tag($cover, '100vw', '', 'hero__img', false) ?></div>
+    <div class="hero" style="--focus: <?= e($entry['meta']['cover_focus'] ?? '50% 50%') ?>"><?= img_tag($cover, '100vw', '', 'hero__img', false) ?></div>
   <?php endif; ?>
 
   <?php

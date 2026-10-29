@@ -27,7 +27,7 @@ Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf e
 - **Datenbank:** SQLite in `data/cms.sqlite`, Zugriff über `db()` und `q()` in `inc/db.php`.
 - **Datenbank-Änderungen nur über Migrationen** in `inc/db.php`: neuen Schritt unten anhängen (nächste Nummer), bestehende Schritte nie ändern. Bestehende Inhalte müssen erhalten bleiben.
 - **Externe Bibliotheken** nur lokal einbinden (in `public/assets/js/vendor/`), keine CDNs (Datenschutz).
-- Besucher bekommen **keine Cookies**.
+- Besucher bekommen **keine Cookies**. Ausnahme (von Sarina so entschieden): Figma-Vorschau im Block «Links» lädt Figma direkt, Figma kann dabei Cookies setzen; muss in der Datenschutzerklärung stehen.
 
 ## Aufbau
 

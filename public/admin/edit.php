@@ -383,12 +383,14 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <div class="cover-field" data-image-field>
           <span class="field__label">Titelbild</span>
           <input type="hidden" name="cover_id" value="<?= (int) $entry['cover_id'] ?>" data-image-input>
+          <?php // Bildmittelpunkt: Klick ins Vorschaubild (editor.js); bestimmt, wo das Bild beim Zuschneiden bleibt ?>
+          <input type="hidden" name="meta[cover_focus]" value="<?= e($entry['meta']['cover_focus'] ?? '50% 50%') ?>" data-focus-input>
           <div class="cover-preview" data-image-preview></div>
           <div class="row">
             <button type="button" class="btn btn--small" data-image-pick>Bild wählen</button>
             <button type="button" class="btn btn--small btn--ghost" data-image-clear>Entfernen</button>
           </div>
-          <p class="hint">Erscheint oben auf der Seite (je nach Layout) und beim Teilen.</p>
+          <p class="hint">Erscheint oben auf der Seite (je nach Layout) und beim Teilen. Klick ins Bild, um den Mittelpunkt zu setzen: Diese Stelle bleibt beim Zuschneiden («Grosses Titelbild oben») immer sichtbar.</p>
         </div>
       <?php endif; ?>
     </details>

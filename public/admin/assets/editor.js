@@ -896,6 +896,7 @@
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse' }), url]),
             el('div', { class: 'opts' }, [
               checkField(item, 'new_tab', 'In neuem Tab öffnen'),
+              checkField(item, 'preview', 'Als Vorschau einbetten (Figma-Link)'),
               d.items.length > 1 ? el('button', { type: 'button', class: 'btn btn--small', text: 'Entfernen', onclick: function () {
                 d.items.splice(i, 1); markDirty(); rerender();
               } }) : null
@@ -907,7 +908,7 @@
           d.items.length < 20 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Link', onclick: function () {
             d.items.push({ label: { de: '', en: '' }, url: '', new_tab: false }); markDirty(); rerender();
           } }) : null,
-          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: mailto:name@beispiel.ch. Ohne Text wird die Adresse angezeigt.' })
+          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: mailto:name@beispiel.ch. Ohne Text wird die Adresse angezeigt. Figma: Link aus «Teilen» kopieren und «Als Vorschau einbetten» wählen; in Figma muss «Jeder mit dem Link» Zugriff haben. Hinweis: Figma kann dabei Cookies setzen (in der Datenschutzerklärung erwähnen).' })
         ];
       },
       summary: function (d) { return d.items.map(function (l) { return tr(l.label).de || l.url; }).filter(Boolean).join(' · '); }
@@ -1308,10 +1309,34 @@
   document.querySelectorAll('[data-image-field]').forEach(function (box) {
     var input = box.querySelector('[data-image-input]');
     var preview = box.querySelector('[data-image-preview]');
+    var focusInput = box.querySelector('[data-focus-input]');
     var show = function () {
       preview.innerHTML = '';
       var m = CMS.media[input.value];
-      if (m && m.thumb) preview.appendChild(el('img', { src: m.thumb, alt: '' }));
+      if (m && m.thumb) {
+        var img = el('img', { src: m.thumb, alt: '' });
+        preview.appendChild(img);
+        // Bildmittelpunkt: ganzes Bild zeigen, Klick setzt den Punkt (Prozent von links und oben)
+        if (focusInput) {
+          preview.classList.add('cover-preview--focus');
+          var dot = el('span', { class: 'focus-dot', title: 'Bildmittelpunkt' });
+          var place = function () {
+            var p = focusInput.value.split(' ');
+            dot.style.left = p[0];
+            dot.style.top = p[1];
+          };
+          img.addEventListener('click', function (e) {
+            var r = img.getBoundingClientRect();
+            var x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)));
+            var y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)));
+            focusInput.value = x + '% ' + y + '%';
+            place();
+            markDirty();
+          });
+          preview.appendChild(dot);
+          place();
+        }
+      }
       box.querySelector('[data-image-clear]').hidden = !m;
     };
     box.querySelector('[data-image-pick]').addEventListener('click', function () {

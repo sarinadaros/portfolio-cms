@@ -664,6 +664,7 @@ figcaption,
   width: 100%;
   height: min(75vh, 50vw);
   object-fit: cover;
+  object-position: var(--focus, 50% 50%); /* Bildmittelpunkt aus dem Editor (Layout → Titelbild) */
 }
 
 .layout-hero .entry-head {
@@ -771,6 +772,16 @@ figcaption,
 /* Eigene Videos (Upload, MP4-Link) behalten ihr Format, sind aber höchstens 70 % der Fensterhöhe */
 .media video {
   max-height: 70vh;
+}
+
+/* Figma-Vorschau (Block «Links»): volle Inhaltsbreite, höchstens 80 % der Fensterhöhe, Link darunter */
+.figma-embed + .figma-embed,
+.link-list + .figma-embed {
+  margin-top: var(--space-m);
+}
+
+.figma-embed .embed {
+  max-height: 80vh;
 }
 
 .embed iframe {

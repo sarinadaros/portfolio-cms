@@ -15,11 +15,11 @@ ini_set('display_errors', $GLOBALS['config']['debug'] ? '1' : '0');
 date_default_timezone_set('Europe/Zurich');
 mb_internal_encoding('UTF-8');
 
-// Content-Security-Policy: Der Browser lädt Skripte nur von dieser Website, Videos nur von YouTube/Vimeo.
+// Content-Security-Policy: Der Browser lädt Skripte nur von dieser Website, Einbettungen nur von YouTube/Vimeo/Figma.
 // So können eingeschleuste Skripte nicht ausgeführt werden.
 header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
     . "img-src 'self' data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self'; "
-    . "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; "
+    . "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.figma.com https://embed.figma.com; "
     . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
 
 require ROOT . '/inc/helpers.php';

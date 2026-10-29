@@ -856,6 +856,31 @@ details.side-box[open] summary {
   background: var(--a-bg);
 }
 
+/* Titelbild mit Bildmittelpunkt: ganzes Bild zeigen, Punkt zum Anklicken */
+.cover-preview--focus {
+  position: relative;
+  margin-bottom: 0.5rem;
+}
+
+.cover-preview--focus img {
+  display: block;
+  aspect-ratio: auto;
+  margin-bottom: 0;
+  cursor: crosshair;
+}
+
+.focus-dot {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6), 0 1px 4px rgba(0, 0, 0, 0.4);
+  background: var(--a-accent);
+  pointer-events: none;
+}
+
 
 
 
