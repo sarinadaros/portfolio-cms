@@ -1,6 +1,14 @@
 # In diesem Ordner nie Skripte ausführen
-<FilesMatch "\.(php\d?|phps|pht|phtm|phtml|phar|pl|py|cgi|sh|shtml|asp|aspx|jsp|htm|html|svg|js)$">
+<FilesMatch "\.(php\d?|phps|pht|phtm|phtml|phar|pl|py|cgi|sh|shtml|asp|aspx|jsp|htm|html|js)$">
   Require all denied
 </FilesMatch>
 Options -Indexes -ExecCGI
 RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phps .pht .phar
+
+# SVG (bereinigt beim Hochladen): zusätzlich darf der Browser darin nie Code ausführen
+<IfModule mod_headers.c>
+  <FilesMatch "\.svg$">
+    Header set Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; img-src data:"
+    Header set X-Content-Type-Options "nosniff"
+  </FilesMatch>
+</IfModule>

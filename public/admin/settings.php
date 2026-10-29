@@ -54,10 +54,12 @@ $vt = fn (string $k, string $l) => e($s[$k][$l] ?? '');
 $sel = fn (string $k, $val) => (string) $s[$k] === (string) $val ? 'selected' : '';
 $chk = fn (string $k) => $s[$k] ? 'checked' : '';
 
-admin_head('Einstellungen', 'settings');
+// Speichern oben rechts, wie auf allen Seiten (gehört zum Formular «settings-form»)
+$actions = '<button class="btn btn--primary" type="submit" form="settings-form" data-save>Speichern</button>';
+admin_head('Einstellungen', 'settings', ['actions' => $actions]);
 ?>
 <div class="settings">
-<form method="post" id="settings-form" class="settings" data-settings>
+<form method="post" id="settings-form" class="settings" data-settings data-unsaved>
   <?= csrf_field() ?>
   <input type="hidden" name="action" value="save">
 
@@ -139,11 +141,6 @@ admin_head('Einstellungen', 'settings');
     <label class="check"><input type="checkbox" name="noindex" value="1" <?= $chk('noindex') ?>> Website vor Google verstecken (noindex)</label>
     <p class="hint">Eingeschaltet lassen, solange du testest oder die Seite nur auf der Subdomain läuft. Erst ausschalten, wenn sie offiziell live ist.</p>
   </section>
-
-  <div class="sticky-save">
-    <button class="btn btn--primary" type="submit">Einstellungen speichern</button>
-    
-  </div>
 </form>
 
 <p class="hint">E-Mail und Passwort änderst du im <a href="<?= e(url('admin/profile.php')) ?>">Profil</a>.</p>

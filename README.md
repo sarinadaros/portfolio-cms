@@ -16,7 +16,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Gestaltung pro Block:** Hintergrund (Fläche, Akzent, Dunkel) als Band über die ganze Breite oder als Fläche in Inhaltsbreite, Abstand oben und unten
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts:** Projekte mit Standard (Titel, dann Titelbild), grossem Titelbild oben oder ohne Titelbild; Seiten ohne oder mit grossem Titelbild oben
-- **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px gespeichert (schnelles Laden mit `srcset`)
+- **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px als WebP gespeichert (schnelles Laden mit `srcset`). SVG (z. B. Logo) möglich, wird beim Hochladen bereinigt. In Galerien Alt-Text direkt beim Bild, mit Warnung, wenn er fehlt
 - **Testimonials** als Block im Baukasten: Zitat, Name, Rolle, Firma, Bild und zugehöriges Projekt direkt im Block; Link «Zum Projekt», sobald das Projekt online ist
 - **Kategorien** als feste Liste, pro Projekt mehrere wählbar, Filter auf der Website
 - **Footer:** eigene Admin-Seite, aus Blöcken aufgebaut wie eine Seite (Text, Spalten, Bild, Buttons, Links, Copyright, Trennlinie, Abstand); gilt für alle Seiten und Projekte
@@ -138,7 +138,7 @@ Erst, wenn alles bereit ist:
 - Passwörter mit `password_hash()`, Sitzung mit `HttpOnly`/`SameSite`
 - Jedes Formular und jede Admin-Anfrage mit CSRF-Token
 - Alle Ausgaben mit `htmlspecialchars()`; formatierter Text wird beim Speichern auf erlaubte Tags reduziert
-- Uploads: Endung **und** Dateiinhalt werden geprüft, zufällige Dateinamen, in `uploads/` wird kein PHP ausgeführt
+- Uploads: Endung **und** Dateiinhalt werden geprüft, zufällige Dateinamen, in `uploads/` wird kein PHP ausgeführt. SVG-Dateien werden bereinigt (keine Skripte, keine Links nach aussen, keine XML-Entities) und mit strenger Content-Security-Policy ausgeliefert
 - Nur `public/` ist öffentlich; Code, Datenbank und Config liegen ausserhalb. Zusätzlich sind interne Dateien (`.md`, `.sqlite`, `.git` usw.) gesperrt
 - Immer HTTPS (Weiterleitung und HSTS), Sicherheits-Header gegen Einbetten und Zugriff auf Kamera/Mikrofon
 - Content-Security-Policy: Skripte nur von der eigenen Website, Videos nur von YouTube/Vimeo

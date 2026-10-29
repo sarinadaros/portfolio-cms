@@ -68,11 +68,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $profile = (array) setting('profile', []) + ['name' => '', 'job_title' => '', 'location' => '', 'links' => []];
 $links = array_pad((array) $profile['links'], max(3, count((array) $profile['links']) + 1), ['label' => '', 'url' => '']);
 
-$actions = '<button class="btn btn--primary" type="submit" form="profile-form">Profil speichern</button>';
+$actions = '<button class="btn btn--primary" type="submit" form="profile-form" data-save>Speichern</button>';
 admin_head('Profil', 'profile', ['actions' => $actions]);
 ?>
 <div class="settings">
-  <form method="post" id="profile-form" class="panel">
+  <form method="post" id="profile-form" class="panel" data-unsaved>
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="profile">
     <div class="panel__head">

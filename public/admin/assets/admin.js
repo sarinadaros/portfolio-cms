@@ -179,6 +179,32 @@
     });
   };
 
+  /*
+   * Formulare mit data-unsaved (Einstellungen, Profil): Punkt am Speichern-Knopf oben rechts
+   * bei ungespeicherten Änderungen, Cmd+S speichert, Warnung beim Verlassen.
+   * (Editor, Corporate Design Manual und Header haben das schon in ihrem eigenen Skript.)
+   */
+  var watched = document.querySelector('form[data-unsaved]');
+  if (watched) {
+    var unsaved = false;
+    var markUnsaved = function () {
+      unsaved = true;
+      document.querySelectorAll('[data-save]').forEach(function (b) { b.classList.add('is-dirty'); });
+    };
+    watched.addEventListener('input', markUnsaved);
+    watched.addEventListener('change', markUnsaved);
+    watched.addEventListener('submit', function () { unsaved = false; });
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        if (watched.requestSubmit) watched.requestSubmit(); else watched.submit();
+      }
+    });
+    window.addEventListener('beforeunload', function (e) {
+      if (unsaved) { e.preventDefault(); e.returnValue = ''; }
+    });
+  }
+
   /* Aufklapp-Menüs (z. B. «+ Neu» bei Projekten) schliessen, wenn man daneben klickt */
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details[data-close-outside][open]').forEach(function (d) {

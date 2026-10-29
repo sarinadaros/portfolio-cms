@@ -16,6 +16,8 @@ function upload_types(): array
         'gif' => [['image/gif'], 'image'],
         'webp' => [['image/webp'], 'image'],
         'avif' => [['image/avif'], 'image'],
+        // SVG (z. B. Logo): wird beim Hochladen bereinigt, siehe clean_svg()
+        'svg' => [['image/svg+xml', 'text/xml', 'application/xml', 'text/plain'], 'image'],
         'mp4' => [['video/mp4', 'application/mp4'], 'video'],
         'm4v' => [['video/mp4', 'video/x-m4v'], 'video'],
         'webm' => [['video/webm'], 'video'],
@@ -204,6 +206,19 @@ function media_store_upload(array $file, ?int $folderId = null): array
         throw new RuntimeException('Der Inhalt der Datei passt nicht zur Endung .' . $ext . ' (' . $mime . ').');
     }
 
+    // SVG: höchstens 1 MB und bereinigt (ohne Skripte, Links nach aussen usw.)
+    $cleanSvg = null;
+    if ($ext === 'svg') {
+        if ($file['size'] > 1024 * 1024) {
+            throw new RuntimeException('SVG-Dateien dürfen höchstens 1 MB gross sein.');
+        }
+        $cleanSvg = clean_svg((string) file_get_contents($file['tmp_name']));
+        if ($cleanSvg === null) {
+            throw new RuntimeException('Die SVG-Datei ist ungültig oder enthält nicht erlaubte Teile.');
+        }
+        $mime = 'image/svg+xml';
+    }
+
     if (!is_dir(upload_path('sizes'))) {
         mkdir(upload_path('sizes'), 0775, true);
     }
@@ -221,7 +236,11 @@ function media_store_upload(array $file, ?int $folderId = null): array
 
     $width = $height = null;
     $variants = [];
-    if ($kind === 'image') {
+    if ($cleanSvg !== null) {
+        // Statt der hochgeladenen Datei die bereinigte Fassung speichern
+        file_put_contents($target, $cleanSvg);
+        [$width, $height] = svg_size($cleanSvg);
+    } elseif ($kind === 'image') {
         fix_orientation($target, $mime);
         $size = @getimagesize($target);
         if ($size) {

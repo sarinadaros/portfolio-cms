@@ -142,3 +142,73 @@ function clean_tr(mixed $value, bool $html = false): array
     }
     return $out;
 }
+
+/**
+ * SVG-Datei säubern, bevor sie gespeichert wird. SVG kann Programmcode enthalten,
+ * darum bleiben nur bekannte Zeichen-Elemente und harmlose Attribute übrig:
+ * keine Skripte, keine on…-Attribute (z. B. onload), keine eingebetteten Webseiten, keine Links nach aussen.
+ * Gibt das bereinigte SVG zurück oder null, wenn die Datei kein gültiges SVG ist.
+ */
+function clean_svg(string $svg): ?string
+{
+    // Versteckte Verweise auf andere Dateien (XML-Entities) gar nicht erst zulassen
+    if (preg_match('/<!(DOCTYPE|ENTITY)/i', $svg)) {
+        return null;
+    }
+    $doc = new DOMDocument();
+    $prev = libxml_use_internal_errors(true);
+    $ok = $doc->loadXML($svg, LIBXML_NONET);
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+    if (!$ok || !$doc->documentElement || strtolower($doc->documentElement->localName) !== 'svg') {
+        return null;
+    }
+
+    $allowed = [
+        'svg', 'g', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon',
+        'text', 'tspan', 'textpath', 'defs', 'lineargradient', 'radialgradient', 'stop',
+        'clippath', 'mask', 'pattern', 'use', 'symbol', 'title', 'desc',
+        'filter', 'fegaussianblur', 'feoffset', 'feblend', 'fecolormatrix', 'femerge', 'femergenode', 'feflood', 'fecomposite',
+    ];
+
+    $walk = function (DOMElement $el) use (&$walk, $allowed): void {
+        foreach (iterator_to_array($el->childNodes) as $child) {
+            if ($child instanceof DOMElement) {
+                if (!in_array(strtolower($child->localName), $allowed, true)) {
+                    $el->removeChild($child); // z. B. <script>, <foreignObject>, <style>, <iframe>
+                    continue;
+                }
+                $walk($child);
+            } elseif ($child instanceof DOMComment || $child instanceof DOMProcessingInstruction) {
+                $el->removeChild($child);
+            }
+        }
+        foreach (iterator_to_array($el->attributes) as $attr) {
+            $name = strtolower($attr->localName);
+            $value = strtolower(preg_replace('/\s+/', '', $attr->value));
+            $isLink = $name === 'href';
+            if (
+                str_starts_with($name, 'on')                                      // onload, onclick …
+                || ($isLink && !str_starts_with($attr->value, '#'))               // nur Verweise innerhalb der Datei
+                || str_contains($value, 'javascript:') || str_contains($value, 'data:')
+                || preg_match('/url\((?![\'"]?#)/', $value)                    // url(…) nur auf #id in der Datei
+            ) {
+                $el->removeAttributeNode($attr);
+            }
+        }
+    };
+    $walk($doc->documentElement);
+    return $doc->saveXML($doc->documentElement);
+}
+
+/** Breite und Höhe eines SVG aus viewBox oder width/height (für das Seitenverhältnis), sonst [null, null] */
+function svg_size(string $svg): array
+{
+    if (preg_match('/viewBox\s*=\s*"[\d.\-]+[\s,]+[\d.\-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/i', $svg, $m)) {
+        return [(int) round((float) $m[1]), (int) round((float) $m[2])];
+    }
+    if (preg_match('/<svg[^>]*\swidth="([\d.]+)(px)?"[^>]*\sheight="([\d.]+)(px)?"/i', $svg, $m)) {
+        return [(int) round((float) $m[1]), (int) round((float) $m[3])];
+    }
+    return [null, null];
+}
