@@ -104,17 +104,17 @@
    * Kurzer Text mit Formatierung (Überschrift, Bildunterschrift, Zitat): Leiste mit B (fett), I (kursiv), ✕.
    * multiline = Zeilenumbruch mit Enter erlaubt (z. B. Zitat). makeExtra (optional) setzt die Textstil-Auswahl vorne in die Leiste.
    */
-  function inlineField(obj, key, label, placeholder, multiline, makeExtra) {
+  function inlineField(obj, key, label, placeholder, multiline, makeExtra, withLinks) {
     obj[key] = tr(obj[key]);
     var wrap = el('div', { class: 'field' });
     if (label) wrap.appendChild(el('span', { class: 'field__label', text: label }));
     ['de', 'en'].forEach(function (lang) {
-      wrap.appendChild(inlineRte(obj[key], lang, (placeholder || '') + (lang === 'en' ? ' (English)' : ''), multiline, makeExtra));
+      wrap.appendChild(inlineRte(obj[key], lang, (placeholder || '') + (lang === 'en' ? ' (English)' : ''), multiline, makeExtra, withLinks));
     });
     return wrap;
   }
 
-  function inlineRte(target, lang, placeholder, multiline, makeExtra) {
+  function inlineRte(target, lang, placeholder, multiline, makeExtra, withLinks) {
     var area = el('div', { class: 'rte__area', contenteditable: 'true', 'data-placeholder': placeholder, role: 'textbox', 'aria-multiline': multiline ? 'true' : 'false' });
     area.innerHTML = target[lang] || '';
     var sync = function () {
@@ -151,7 +151,17 @@
       bar.insertBefore(el('span', { class: 'sep' }), bar.firstChild);
       bar.insertBefore(makeExtra(), bar.firstChild);
     }
-    return el('div', { class: 'rte rte--inline' + (multiline ? ' rte--multi' : '') + ' lang-' + lang }, [bar, area]);
+    var wrapNode = el('div', { class: 'rte rte--inline' + (multiline ? ' rte--multi' : '') + ' lang-' + lang }, [bar, area]);
+    // Optional: markierte Wörter als Link oder Button (Leiste wie im Text-Block, auch mit Cmd/Ctrl+K)
+    if (withLinks) {
+      var linkTool = linkBubble(area, function () { return wrapNode; }, sync);
+      wrapNode.appendChild(linkTool.bubble);
+      bar.insertBefore(btn('Link', 'Link oder Button (Cmd/Ctrl+K)', linkTool.open), bar.lastChild);
+      area.addEventListener('keydown', function (e) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); linkTool.open(); }
+      });
+    }
+    return wrapNode;
   }
 
   /**
@@ -248,42 +258,11 @@
     return wrap;
   }
 
-  function rte(target, lang, placeholder, makeExtra) {
-    var area = el('div', { class: 'rte__area', contenteditable: 'true', 'data-placeholder': placeholder, role: 'textbox', 'aria-multiline': 'true' });
-    area.innerHTML = target[lang] || '';
-    var sync = function () {
-      var html = area.innerHTML;
-      if (stripHtml(html) === '' && !/<(img|br)/.test(html.replace(/<br>$/, ''))) html = '';
-      if (html === '' && area.innerHTML !== '') area.innerHTML = '';
-      target[lang] = html;
-      refreshSummary();
-    };
-    area.addEventListener('input', sync);
-    area.addEventListener('focus', function () { document.execCommand('defaultParagraphSeparator', false, 'p'); });
-    area.addEventListener('paste', function (e) {
-      // Nur reinen Text einfügen, damit keine fremden Formatierungen mitkommen
-      e.preventDefault();
-      var text = (e.clipboardData || window.clipboardData).getData('text/plain');
-      var paras = text.replace(/\r/g, '').split(/\n{2,}/).map(function (p) {
-        var esc = p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-        return esc.replace(/\n/g, '<br>');
-      });
-      if (paras.length === 1) document.execCommand('insertHTML', false, paras[0]);
-      else document.execCommand('insertHTML', false, '<p>' + paras.join('</p><p>') + '</p>');
-    });
-    area.addEventListener('keydown', function (e) {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); link(); }
-    });
-
-    function cmd(name, value) {
-      area.focus();
-      document.execCommand(name, false, value || null);
-      sync();
-    }
-    /*
-     * Leiste bei markiertem Text: Adresse eingeben, dann «Link» oder «Button».
-     * Ersetzt das frühere Browser-Fenster. Die Markierung wird gemerkt, weil das Adressfeld den Fokus bekommt.
-     */
+  /**
+   * Leiste bei markiertem Text: Adresse eingeben, dann «Link» oder «Button».
+   * Für den Text-Block und kurze Felder mit Links (z. B. Einleitung). getWrap liefert den Rahmen zum Positionieren.
+   */
+  function linkBubble(area, getWrap, sync) {
     var savedRange = null;
     var urlInput = el('input', { type: 'text', class: 'rte__url', placeholder: 'https://… oder /kontakt oder name@mail.ch', 'aria-label': 'Adresse' });
     var removeBtn = el('button', { type: 'button', text: 'Entfernen', title: 'Link oder Button entfernen' });
@@ -310,7 +289,7 @@
       urlInput.value = a ? a.getAttribute('href') : '';
       removeBtn.hidden = !a;
       var rect = savedRange.getBoundingClientRect();
-      var box = wrapNode.getBoundingClientRect();
+      var box = getWrap().getBoundingClientRect();
       bubble.hidden = false;
       bubble.style.top = (rect.bottom - box.top + 6) + 'px';
       bubble.style.left = Math.max(0, Math.min(rect.left - box.left, box.width - bubble.offsetWidth)) + 'px';
@@ -376,7 +355,45 @@
     urlInput.addEventListener('blur', function () {
       setTimeout(function () { if (!bubble.contains(document.activeElement) && document.activeElement !== area) hideBubble(); }, 150);
     });
-    function link() { showBubble(true); }
+
+    return { bubble: bubble, open: function () { showBubble(true); } };
+  }
+
+  function rte(target, lang, placeholder, makeExtra) {
+    var area = el('div', { class: 'rte__area', contenteditable: 'true', 'data-placeholder': placeholder, role: 'textbox', 'aria-multiline': 'true' });
+    area.innerHTML = target[lang] || '';
+    var sync = function () {
+      var html = area.innerHTML;
+      if (stripHtml(html) === '' && !/<(img|br)/.test(html.replace(/<br>$/, ''))) html = '';
+      if (html === '' && area.innerHTML !== '') area.innerHTML = '';
+      target[lang] = html;
+      refreshSummary();
+    };
+    area.addEventListener('input', sync);
+    area.addEventListener('focus', function () { document.execCommand('defaultParagraphSeparator', false, 'p'); });
+    area.addEventListener('paste', function (e) {
+      // Nur reinen Text einfügen, damit keine fremden Formatierungen mitkommen
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      var paras = text.replace(/\r/g, '').split(/\n{2,}/).map(function (p) {
+        var esc = p.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return esc.replace(/\n/g, '<br>');
+      });
+      if (paras.length === 1) document.execCommand('insertHTML', false, paras[0]);
+      else document.execCommand('insertHTML', false, '<p>' + paras.join('</p><p>') + '</p>');
+    });
+    area.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); link(); }
+    });
+
+    function cmd(name, value) {
+      area.focus();
+      document.execCommand(name, false, value || null);
+      sync();
+    }
+    var linkTool = linkBubble(area, function () { return wrapNode; }, sync);
+    var bubble = linkTool.bubble;
+    function link() { linkTool.open(); }
     var btn = function (label, title, fn) {
       return el('button', { type: 'button', title: title, html: label, onmousedown: function (e) { e.preventDefault(); }, onclick: fn });
     };
@@ -690,7 +707,7 @@
           inlineField(d, 'heading', 'Überschrift (optional)', 'Titel über der Einleitung', false,
             function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', headingStyles()); }),
           inlineField(d, 'text', 'Einleitung', 'Kurze Einleitung, 1–3 Sätze', true,
-            function () { return styleSelect(d, 'text_style', 'Textstil Einleitung', styles); }),
+            function () { return styleSelect(d, 'text_style', 'Textstil Einleitung', styles); }, true),
           el('p', { class: 'hint', text: 'Die Einleitung dient auch als Beschreibung für Google.' })
         ];
       },
@@ -1048,7 +1065,7 @@
       el('span', { class: 'block-card__type', text: def.label }),
       styleTag,
       summary,
-      // ☰ erscheint nur in schmalen Kästen (z. B. «1 Spalte») und öffnet die Knöpfe als Menü (siehe admin.css)
+      // ☰ öffnet die Knöpfe (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen) als Menü (siehe admin.css)
       el('button', {
         type: 'button', class: 'icon-btn block-card__burger', title: 'Einstellungen und Werkzeuge', 'aria-label': 'Menü des Blocks', text: '☰',
         onclick: function () { node.classList.toggle('tools-open'); }
@@ -1070,13 +1087,13 @@
           markDirty();
           render(copy.id);
         } }),
-        collapseBtn,
-        el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Block löschen', 'aria-label': 'Block löschen', text: '✕', onclick: function () {
-          // Nachfrage direkt im Block statt als Browser-Fenster
-          confirmBar.hidden = false;
-          confirmBar.querySelector('[data-cancel]').focus();
-        } })
-      ])
+        collapseBtn
+      ]),
+      // Löschen immer sichtbar (nicht im ☰-Menü); Nachfrage direkt im Block statt als Browser-Fenster
+      el('button', { type: 'button', class: 'icon-btn icon-btn--danger block-card__delete', title: 'Block löschen', 'aria-label': 'Block löschen', text: '✕', onclick: function () {
+        confirmBar.hidden = false;
+        confirmBar.querySelector('[data-cancel]').focus();
+      } })
     ]);
 
     // Leiste «Wirklich löschen?» unter der Kopfzeile, erscheint nach Klick auf ✕

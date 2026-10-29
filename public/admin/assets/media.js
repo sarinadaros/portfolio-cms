@@ -135,6 +135,26 @@
     state.selected = [];
     renderGrid();
   });
+  // Ausgewählte Dateien löschen: zuerst nachschauen, ob sie noch verwendet werden, dann im CMS nachfragen
+  $('[data-select-delete]').addEventListener('click', function (e) {
+    var button = e.currentTarget;
+    var ids = state.selected.slice();
+    if (!ids.length) return;
+    Promise.all(ids.map(function (id) {
+      return CMS.api('media_usage', { id: id }, 'GET').then(function (res) { return (res.usage || []).length > 0; }).catch(function () { return false; });
+    })).then(function (used) {
+      var usedCount = used.filter(Boolean).length;
+      var msg = (ids.length === 1 ? 'Datei' : ids.length + ' Dateien') + ' endgültig löschen?'
+        + (usedCount ? ' Achtung: ' + (usedCount === 1 ? 'eine davon wird' : usedCount + ' davon werden') + ' noch auf der Website verwendet.' : '');
+      CMS.confirmInline(button, msg, function () {
+        CMS.api('media_delete_many', { ids: ids }).then(function () {
+          CMS.toast(ids.length === 1 ? 'Datei gelöscht' : ids.length + ' Dateien gelöscht');
+          state.selected = [];
+          load();
+        }).catch(function (err) { CMS.toast(err.message, 'error'); });
+      });
+    });
+  });
 
   // Kästchen für eine Datei. Shift-Klick wählt alles zwischen dem letzten und diesem Kästchen (wie im Finder).
   function checkbox(item, onChange) {

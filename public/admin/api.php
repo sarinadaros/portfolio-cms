@@ -87,6 +87,14 @@ try {
             media_delete($id);
             json_out(['ok' => true]);
 
+        case 'media_delete_many':
+            // Mehrere ausgewählte Dateien endgültig löschen (Rückfrage passiert vorher in media.js)
+            $ids = array_slice(array_map('intval', (array) ($_POST['ids'] ?? [])), 0, 500);
+            foreach ($ids as $mid) {
+                media_delete($mid);
+            }
+            json_out(['ok' => true, 'deleted' => count($ids)]);
+
         case 'media_move':
             $ids = array_map('intval', (array) ($_POST['ids'] ?? []));
             $folderId = (int) ($_POST['folder_id'] ?? 0) ?: null;

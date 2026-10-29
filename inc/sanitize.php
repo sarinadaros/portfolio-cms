@@ -148,10 +148,11 @@ function clean_url(mixed $url): string
  * Kurzer formatierter Text (Überschrift, Bildunterschrift, Zitat) für die Ausgabe: nur fett, kursiv, Farbe und Zeilenumbrüche.
  * Absätze werden zu Zeilenumbrüchen. Der Text wurde beim Speichern schon mit clean_html() gesäubert.
  */
-function inline_html(string $html): string
+function inline_html(string $html, bool $links = false): string
 {
+    // $links: Links und Buttons behalten (z. B. Einleitung); Adresse und Klasse wurden von clean_html() geprüft
     $html = preg_replace('~</p>\s*<p>~', '<br>', $html) ?? '';
-    return trim(strip_tags($html, '<strong><em><br><span>'));
+    return trim(strip_tags($html, '<strong><em><br><span>' . ($links ? '<a>' : '')));
 }
 
 /** Formatierten Text als reinen Text (z. B. für Google, Browser-Tab, Attribute) */

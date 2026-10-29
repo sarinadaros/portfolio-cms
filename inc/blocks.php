@@ -365,7 +365,7 @@ function render_block(array $block): string
         case 'intro':
             // Einleitung: optionale Überschrift, Text im gewählten Textstil (Standard «Lead»)
             $heading = inline_html(tr($d['heading'] ?? []));
-            $text = inline_html(tr($d['text'] ?? []));
+            $text = inline_html(tr($d['text'] ?? []), true);
             if ($text === '' && $heading === '') {
                 return '';
             }

@@ -1486,9 +1486,7 @@ dialog::backdrop {
 }
 
 .folders button span:first-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* lange Ordnernamen umbrechen statt abschneiden */
 }
 
 .folders button:hover {
@@ -1585,7 +1583,7 @@ dialog::backdrop {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
   gap: 0.75rem;
 }
 
@@ -1635,10 +1633,9 @@ dialog::backdrop {
 .tile__name {
   display: block;
   font-size: 0.78rem;
+  line-height: 1.35;
   padding: 0.4rem 0.5rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere; /* ganzer Name sichtbar, bei Bedarf auf mehreren Zeilen */
   color: var(--a-muted);
 }
 
@@ -1890,7 +1887,23 @@ dialog::backdrop {
 
 .media-list .linkbtn {
   text-align: left;
-  word-break: break-all;
+  overflow-wrap: anywhere; /* lange Dateinamen brechen um statt abgeschnitten zu werden */
+}
+
+/* Liste: kurze Spalten (Art, Grösse, Datum, Alt-Text) nie umbrechen, der Name bekommt den restlichen Platz.
+   Ist das Fenster zu schmal, lässt sich die Liste seitlich scrollen. */
+.media-list {
+  overflow-x: auto;
+}
+
+.media-list th,
+.media-list td:nth-child(n+4) {
+  white-space: nowrap;
+}
+
+.media-list td:nth-child(3) {
+  width: 100%;
+  min-width: 12rem;
 }
 
 .select-bar {
@@ -2797,7 +2810,7 @@ select.format-select:hover {
   color: var(--a-accent);
 }
 
-/* Knöpfe der Blöcke (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen, Löschen) immer in einem ☰-Menü.
+/* Knöpfe der Blöcke (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen) in einem ☰-Menü, Löschen ✕ daneben immer sichtbar.
    Bei schmalen Kästen (Klasse is-narrow aus editor.js, unter 480 px) fällt zusätzlich die Kurzinfo weg. */
 .blocks-editor > .block-card {
   position: relative;

@@ -50,12 +50,13 @@ admin_head('Mediathek', 'media');
       </label>
       <button type="button" class="btn btn--small btn--ghost" data-select-all>Alle auswählen</button>
       <button type="button" class="btn btn--small btn--ghost" data-select-clear>Auswahl aufheben</button>
+      <button type="button" class="btn btn--small btn--danger btn--ghost" data-select-delete>Löschen</button>
     </div>
 
     <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
     <div class="uploads-progress" data-progress></div>
     <div class="grid" data-grid></div>
-    <p class="hint">Oranger Punkt = Alt-Text fehlt. Ordner mit Doppelklick öffnen. Verschieben: Kästchen anklicken (mit Shift einen ganzen Bereich) und oben einen Ordner wählen, oder Dateien auf einen Ordner ziehen.</p>
+    <p class="hint">Oranger Punkt = Alt-Text fehlt. Ordner mit Doppelklick öffnen. Verschieben oder löschen: Kästchen anklicken (mit Shift einen ganzen Bereich), dann oben einen Ordner wählen oder «Löschen». Verschieben geht auch durch Ziehen auf einen Ordner.</p>
   </section>
 </div>
 <?php admin_foot(['picker.js', 'media.js']);
