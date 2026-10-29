@@ -185,7 +185,6 @@ function tr(mixed $value, ?string $lang = null): string
 function t(string $key): string
 {
     static $strings = [
-        'all' => ['de' => 'Alle', 'en' => 'All'],
         'next_project' => ['de' => 'Nächstes Projekt', 'en' => 'Next project'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],
@@ -198,7 +197,6 @@ function t(string $key): string
         'year' => ['de' => 'Jahr', 'en' => 'Year'],
         'client' => ['de' => 'Kunde', 'en' => 'Client'],
         'categories' => ['de' => 'Kategorie', 'en' => 'Category'],
-        'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
         'play_video' => ['de' => 'Video abspielen', 'en' => 'Play video'],
         'to_project' => ['de' => 'Zum Projekt', 'en' => 'View project'],
         'project_info' => ['de' => 'Projektinfos', 'en' => 'Project info'],

@@ -52,37 +52,6 @@
     }, { passive: true });
   }
 
-  /* Projektfilter --------------------------------------------------- */
-  document.querySelectorAll('.filter').forEach(function (bar) {
-    var grid = bar.nextElementSibling;
-    if (!grid) return;
-    var buttons = bar.querySelectorAll('[data-filter]');
-    var apply = function (value) {
-      buttons.forEach(function (b) {
-        var active = b.getAttribute('data-filter') === value;
-        b.classList.toggle('is-active', active);
-        b.setAttribute('aria-pressed', active ? 'true' : 'false');
-      });
-      grid.querySelectorAll('.card').forEach(function (card) {
-        var cats = (card.getAttribute('data-cats') || '').split(' ');
-        var show = value === '' || cats.indexOf(value) !== -1;
-        card.hidden = !show;
-      });
-    };
-    buttons.forEach(function (b) {
-      b.addEventListener('click', function () {
-        var value = b.getAttribute('data-filter');
-        apply(value);
-        var params = new URLSearchParams(location.search);
-        if (value) params.set('kategorie', value); else params.delete('kategorie');
-        var qs = params.toString();
-        history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
-      });
-    });
-    var start = new URLSearchParams(location.search).get('kategorie');
-    if (start && bar.querySelector('[data-filter="' + CSS.escape(start) + '"]')) apply(start);
-  });
-
   /* Lightbox mit Blättern ------------------------------------------- */
   var lb = document.querySelector('[data-lightbox-root]');
   if (lb) {

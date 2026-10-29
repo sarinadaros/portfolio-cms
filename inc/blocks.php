@@ -26,7 +26,6 @@ function block_labels(): array
         'image_text' => 'Bild + Text',
         'video' => 'Video',
         'gallery' => 'Galerie',
-        'projects' => 'Projektliste',
         'buttons' => 'Buttons',
         'links' => 'Links',
         'copyright' => 'Copyright',
@@ -203,20 +202,6 @@ function normalize_block(string $type, array $d): array
                 'items' => $items,
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3))),
                 'crop' => !empty($d['crop']),
-            ];
-
-        case 'projects':
-            return [
-                'filter' => !empty($d['filter']),
-                'category' => (int) ($d['category'] ?? 0),
-                'limit' => max(0, (int) ($d['limit'] ?? 0)),
-                // Abschnitt mit Titel und Button, z. B. «Portfolio» auf Home
-                'title' => clean_tr($d['title'] ?? ''),
-                'columns' => max(0, min(4, (int) ($d['columns'] ?? 0))),           // 0 = wie in den Einstellungen
-                'ratio' => pick($d['ratio'] ?? '', ['', '1/1', '4/3', '3/2', '16/9', '3/4'], ''), // '' = wie in den Einstellungen
-                'display' => pick($d['display'] ?? '', ['cards', 'images'], 'cards'), // images = nur Bilder, Titel beim Darüberfahren
-                'button_label' => clean_tr($d['button_label'] ?? ''),
-                'button_url' => clean_url($d['button_url'] ?? ''),
             ];
 
         case 'buttons':
@@ -502,11 +487,6 @@ function render_block(array $block): string
             $width = 'normal';
             break;
 
-        case 'projects':
-            $inner = render_project_grid($d);
-            $width = 'wide';
-            break;
-
         default:
             return '';
     }
@@ -662,85 +642,6 @@ function render_video(array $d): string
         $attrs .= ' poster="' . e(media_src($poster, 1600)) . '"';
     }
     return '<figure class="media"><video src="' . e($src) . '"' . $attrs . '></video>' . figcaption($d) . '</figure>';
-}
-
-/** Projektraster mit optionalem Kategorie-Filter */
-function render_project_grid(array $d): string
-{
-    $projects = entries('project');
-    $map = entry_category_map();
-    $only = (int) ($d['category'] ?? 0);
-    if ($only) {
-        $projects = array_values(array_filter($projects, fn ($p) => in_array($only, $map[$p['id']] ?? [], true)));
-    }
-    if (!empty($d['limit'])) {
-        $projects = array_slice($projects, 0, (int) $d['limit']);
-    }
-    $html = '';
-    $title = tr($d['title'] ?? []);
-    if ($title !== '') {
-        $tag = heading_tag();
-        $html .= '<' . $tag . ' class="project-section__title t-h2">' . e($title) . '</' . $tag . '>';
-    }
-    // Noch keine veröffentlichten Projekte: Titel trotzdem zeigen, Hinweis in der normalen Textfarbe
-    if (!$projects) {
-        $html .= '<p class="project-section__empty">' . e(t('no_projects')) . '</p>';
-        return '<div class="project-section">' . $html . '</div>';
-    }
-    if (!empty($d['filter']) && !$only) {
-        $html .= render_project_filter($projects, $map);
-    }
-
-    // Spalten und Bildformat: aus dem Block, sonst aus den Einstellungen (Werte sind geprüft)
-    $cols = (int) ($d['columns'] ?? 0) ?: max(1, (int) setting('grid_columns', 2));
-    $vars = ($d['columns'] ?? 0) ? '--grid-columns:' . $cols . ';' : '';
-    $vars .= ($d['ratio'] ?? '') !== '' ? '--card-ratio:' . $d['ratio'] . ';' : '';
-    $class = ($d['display'] ?? 'cards') === 'images' ? ' project-grid--images' : '';
-    $html .= '<div class="project-grid' . $class . '" data-project-grid' . ($vars !== '' ? ' style="' . e($vars) . '"' : '') . '>';
-    foreach ($projects as $p) {
-        $cats = entry_categories($p['id']);
-        $slugs = implode(' ', array_map(fn ($c) => $c['slug'], $cats));
-        $names = implode(', ', array_map(fn ($c) => tr($c['name']), $cats));
-        $year = trim((string) ($p['meta']['year'] ?? ''));
-        $cover = entry_cover($p);
-        $image = $cover ? img_tag($cover, '(max-width: 700px) 100vw, ' . round(100 / $cols) . 'vw', entry_title($p)) : '';
-
-        $html .= '<a class="card" href="' . e(entry_url($p)) . '" data-cats="' . e($slugs) . '">'
-            . '<div class="card__media">' . $image . '</div>'
-            . '<div class="card__text">'
-            . '<h3 class="card__title">' . e(entry_title($p)) . '</h3>'
-            . '<p class="card__meta">' . e($names) . ($names !== '' && $year !== '' ? ' · ' : '') . e($year) . '</p>'
-            . '</div>'
-            . '</a>';
-    }
-    $html .= '</div>';
-
-    $button = tr($d['button_label'] ?? []);
-    if ($button !== '' && ($d['button_url'] ?? '') !== '') {
-        $html .= '<div class="project-section__more"><a class="button button--secondary" href="' . e($d['button_url']) . '">' . e($button) . '</a></div>';
-    }
-    return ($title !== '' || $button !== '') ? '<div class="project-section">' . $html . '</div>' : $html;
-}
-
-/** Filter-Knöpfe über dem Projektraster: nur Kategorien, die auch vorkommen */
-function render_project_filter(array $projects, array $map): string
-{
-    $used = [];
-    foreach ($projects as $p) {
-        foreach ($map[$p['id']] ?? [] as $catId) {
-            $used[$catId] = true;
-        }
-    }
-    $cats = array_filter(categories_all(), fn ($c) => isset($used[$c['id']]));
-    if (!$cats) {
-        return '';
-    }
-    $html = '<div class="filter" role="group" aria-label="' . e(t('categories')) . '">'
-        . '<button type="button" class="filter__btn is-active" data-filter="">' . e(t('all')) . '</button>';
-    foreach ($cats as $cat) {
-        $html .= '<button type="button" class="filter__btn" data-filter="' . e($cat['slug']) . '">' . e(tr($cat['name'])) . '</button>';
-    }
-    return $html . '</div>';
 }
 
 /** Neuer, leerer Einleitungs-Block (steht bei neuen Seiten und Projekten automatisch zuoberst) */

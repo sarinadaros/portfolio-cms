@@ -682,74 +682,6 @@
       },
       summary: function (d) { return (d.items || []).length + ' Bilder'; }
     },
-    projects: {
-      label: 'Projektliste', desc: 'Raster mit deinen Projekten',
-      create: function () {
-        return {
-          filter: true, category: 0, limit: 0, title: { de: '', en: '' }, columns: 0, ratio: '', display: 'cards',
-          button_label: { de: '', en: '' }, button_url: ''
-        };
-      },
-      form: function (d) {
-        var cats = [[0, 'Alle Kategorien']].concat((data.categories || []).map(function (c) { return [c.id, 'Nur: ' + c.name]; }));
-        var preview = el('div', { class: 'project-preview' });
-        var limit = el('input', { type: 'number', min: '0', step: '1', style: 'width:7rem' });
-        limit.value = d.limit || 0;
-        limit.addEventListener('input', function () { d.limit = Math.max(0, parseInt(limit.value, 10) || 0); showPreview(); });
-
-        // Vorschau: welche Projekte (Bild und Link) auf der Website erscheinen, gleiche Regeln wie render_project_grid()
-        function showPreview() {
-          var all = (data.projects || []).filter(function (p) {
-            return !Number(d.category) || p.cats.indexOf(Number(d.category)) !== -1;
-          });
-          var shown = all.filter(function (p) { return p.published; });
-          if (d.limit) shown = shown.slice(0, d.limit);
-          var hidden = all.filter(function (p) { return shown.indexOf(p) === -1; });
-          preview.textContent = '';
-          preview.appendChild(el('span', { class: 'field__label', text: 'So erscheint es auf der Website (' + shown.length + (shown.length === 1 ? ' Projekt)' : ' Projekte)') }));
-          if (!shown.length) {
-            preview.appendChild(el('p', { class: 'hint', text: 'Noch kein veröffentlichtes Projekt. Projekt öffnen, Titelbild wählen und auf «Veröffentlicht» stellen.' }));
-          }
-          var grid = el('div', { class: 'project-preview__grid' });
-          shown.forEach(function (p) {
-            grid.appendChild(el('a', { class: 'project-preview__item', href: p.edit, title: 'Projekt bearbeiten' }, [
-              p.thumb ? el('img', { src: p.thumb, alt: '' }) : el('span', { class: 'project-preview__noimg', text: 'Kein Bild' }),
-              el('strong', { text: p.title }),
-              el('span', { class: 'project-preview__url', text: 'Link: ' + p.url })
-            ]));
-          });
-          preview.appendChild(grid);
-          if (!hidden.length) return;
-          preview.appendChild(el('p', { class: 'hint', text: 'Nicht sichtbar: ' + hidden.map(function (p) {
-            return p.title + (p.published ? ' (über der Anzahl)' : ' (Entwurf)');
-          }).join(', ') }));
-        }
-        showPreview();
-        if (!d.display) d.display = 'cards';
-        if (d.ratio === undefined) d.ratio = '';
-        if (!d.columns) d.columns = 0;
-        return [
-          trField(d, 'title', 'Titel über dem Raster (optional)', { placeholder: 'z. B. Portfolio' }),
-          el('div', { class: 'opts' }, [
-            selectField(d, 'category', 'Welche Projekte', cats, showPreview),
-            el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit])
-          ]),
-          el('div', { class: 'opts' }, [
-            selectField(d, 'display', 'Darstellung', [['cards', 'Bild mit Titel'], ['images', 'Nur Bild (Titel beim Darüberfahren)']]),
-            selectField(d, 'columns', 'Spalten', [[0, 'Wie in Einstellungen'], [1, '1'], [2, '2'], [3, '3'], [4, '4']]),
-            selectField(d, 'ratio', 'Bildformat', [['', 'Wie in Einstellungen'], ['1/1', 'Quadrat'], ['4/3', 'Quer 4:3'], ['3/2', 'Quer 3:2'], ['16/9', 'Breit 16:9'], ['3/4', 'Hoch 3:4']])
-          ]),
-          checkField(d, 'filter', 'Filter-Buttons nach Kategorie anzeigen'),
-          el('div', { class: 'opts' }, [
-            trField(d, 'button_label', 'Button darunter (optional)', { placeholder: 'z. B. Alle Projekte' }),
-            textField(d, 'button_url', 'Button-Adresse', '/projekte')
-          ]),
-          el('p', { class: 'hint', text: 'Zeigt deine veröffentlichten Projekte in der Reihenfolge aus der Übersicht. Jedes Bild führt zum Projekt. Bild = Titelbild des Projekts (sonst das erste Bild darin). Klick in der Vorschau öffnet das Projekt zum Bearbeiten.' }),
-          preview
-        ];
-      },
-      summary: function (d) { return tr(d.title).de || (d.filter ? 'mit Filter' : ''); }
-    },
     buttons: {
       label: 'Buttons', desc: '1–3 Buttons, z. B. Kontakt',
       create: function () { return { items: [{ label: { de: '', en: '' }, url: '', style: 'primary', new_tab: false }], align: 'left' }; },
@@ -858,7 +790,7 @@
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'hero', 'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns',
-    'buttons', 'links', 'testimonial', 'divider', 'projects'
+    'buttons', 'links', 'testimonial', 'divider'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;

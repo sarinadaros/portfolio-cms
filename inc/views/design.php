@@ -12,7 +12,6 @@ $size = fn (string $key) => css_size(setting($key), $defaults[$key]);
 
 $styles = type_styles();
 $breakpoint = max(320, min(1400, (int) setting('mobile_breakpoint', 768)));
-$ratio = in_array(setting('card_ratio'), ['4/3', '3/2', '16/9', '1/1', '3/4', 'auto'], true) ? setting('card_ratio') : '4/3';
 
 $vars = '';
 $customClasses = '';
@@ -71,8 +70,6 @@ foreach ($styles as $st) {
   --radius: <?= max(0, min(40, (int) setting('radius', 0))) ?>px;
   --content-width: <?= max(600, min(2400, (int) setting('content_width', 1360))) ?>px;
   --text-width: <?= max(400, min(1200, (int) setting('text_width', 680))) ?>px;
-  --grid-columns: <?= max(1, min(4, (int) setting('grid_columns', 2))) ?>;
-  --card-ratio: <?= $ratio ?>;
 }
 /* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen, und Blöcke nebeneinander stehen untereinander */
 @media (max-width: <?= $breakpoint ?>px) {

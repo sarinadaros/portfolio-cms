@@ -23,8 +23,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $str = fn (string $k, int $max = 200) => mb_substr(trim(strip_tags((string) ($_POST[$k] ?? ''))), 0, $max);
-    $int = fn (string $k, int $min, int $max) => max($min, min($max, (int) ($_POST[$k] ?? $defaults[$k])));
-    $choice = fn (string $k, array $allowed) => in_array((string) ($_POST[$k] ?? ''), $allowed, true) ? (string) $_POST[$k] : $defaults[$k];
 
     $siteUrl = trim((string) ($_POST['site_url'] ?? ''));
     if ($siteUrl !== '' && !preg_match('~^https?://[^\s/]+~i', $siteUrl)) {
@@ -39,8 +37,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'favicon_id' => (int) ($_POST['favicon_id'] ?? 0),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'noindex' => !empty($_POST['noindex']),
-        'grid_columns' => $int('grid_columns', 1, 4),
-        'card_ratio' => $choice('card_ratio', ['4/3', '3/2', '16/9', '1/1', '3/4']),
     ]);
     flash('Einstellungen gespeichert.');
     redirect(url('admin/settings.php'));
@@ -49,7 +45,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $s = settings_all();
 $v = fn (string $k) => e(is_array($s[$k]) ? '' : (string) $s[$k]);
 $vt = fn (string $k, string $l) => e($s[$k][$l] ?? '');
-$sel = fn (string $k, $val) => (string) $s[$k] === (string) $val ? 'selected' : '';
 $chk = fn (string $k) => $s[$k] ? 'checked' : '';
 
 // Speichern oben rechts, wie auf allen Seiten (gehört zum Formular «settings-form»)
@@ -97,32 +92,6 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
     <div class="settings-grid">
       <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
       <?= admin_media_pick('share_image_id', (int) $s['share_image_id'], 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
-    </div>
-  </section>
-
-  <section class="panel" id="darstellung">
-    <div class="panel__head">
-      <h2>Darstellung</h2>
-      <p class="hint">Farben, Schriften, Abstände und Breiten stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p>
-    </div>
-
-    <h3 class="field__label">Projektliste</h3>
-    <div class="settings-grid">
-      <label class="field"><span class="field__label">Projektliste: Spalten</span>
-        <select name="grid_columns">
-          <?php foreach ([1, 2, 3, 4] as $n): ?>
-            <option value="<?= $n ?>" <?= $sel('grid_columns', $n) ?>><?= $n ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
-      <label class="field"><span class="field__label">Projektliste: Bildformat</span>
-        <?php $ratios = ['4/3' => 'Quer 4:3', '3/2' => 'Quer 3:2', '16/9' => 'Breit 16:9', '1/1' => 'Quadrat', '3/4' => 'Hoch 3:4']; ?>
-        <select name="card_ratio">
-          <?php foreach ($ratios as $ratio => $ratioLabel): ?>
-            <option value="<?= $ratio ?>" <?= $sel('card_ratio', $ratio) ?>><?= $ratioLabel ?></option>
-          <?php endforeach; ?>
-        </select>
-      </label>
     </div>
   </section>
 
