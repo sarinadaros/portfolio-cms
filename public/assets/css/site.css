@@ -623,17 +623,14 @@ figcaption,
   margin: 1.5rem 0 0;
 }
 
-/* Projektinfos als Band unter dem Titel: Bezeichnung über dem Wert, nebeneinander,
-   feine Linie darüber und darunter. Schrift aus dem gewählten Textstil (Standard Caption).
+/* Projektinfos als Band unter dem Titel: Bezeichnung über dem Wert, nebeneinander, ohne Linien.
+   Schrift aus dem gewählten Textstil (Standard Caption).
    Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
 .entry-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
   gap: var(--space-s) var(--space-m);
   margin: var(--space-m) 0 0;
-  padding: var(--space-s) 0;
-  border-top: 1px solid var(--text);
-  border-bottom: 1px solid var(--text);
 }
 
 .entry-meta > div {
@@ -647,11 +644,6 @@ figcaption,
 
 .entry-meta dd {
   margin: 0;
-}
-
-/* Projektseite: Texte stehen in einer Spalte in der Mitte (linksbündig) */
-.entry--project .w-normal > * {
-  margin-inline: auto;
 }
 
 .hero {
@@ -832,10 +824,16 @@ figcaption,
   opacity: 1;
 }
 
-/* Galerie als Slider: feiner Rahmen in der Textfarbe, unten ‹ 1 / 3 ›. Bilder gleiten seitlich. */
+/* Galerie als Slider: feiner Rahmen in der Textfarbe, unten ‹ 1 / 3 ›. Bilder gleiten seitlich.
+   So breit wie die Texte (Textbreite aus dem Manual), linksbündig; in Spalten so breit wie die Spalte. */
 .slider {
+  max-width: var(--text-width);
   border: 1px solid var(--text);
   background: var(--bg);
+}
+
+.block-row .slider {
+  max-width: none;
 }
 
 .slider__track {
