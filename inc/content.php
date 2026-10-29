@@ -79,6 +79,7 @@ function normalize_menu_item(array $in): ?array
         'url' => clean_url($in['url'] ?? ''),
         'label' => clean_tr($in['label'] ?? ''),
         'new_tab' => !empty($in['new_tab']),
+        'button' => !empty($in['button']), // im Header als Button statt als normaler Link
     ];
     if ($item['target'] === 'url') {
         $item['entry_id'] = 0;
@@ -160,7 +161,7 @@ function menu_links(): array
         if ($item['target'] === 'url') {
             $links[] = [
                 'href' => $item['url'], 'label' => $label !== '' ? $label : $item['url'],
-                'entry_id' => 0, 'slug' => '', 'new_tab' => $item['new_tab'],
+                'entry_id' => 0, 'slug' => '', 'new_tab' => $item['new_tab'], 'button' => $item['button'],
             ];
             continue;
         }
@@ -171,6 +172,7 @@ function menu_links(): array
         $links[] = [
             'href' => entry_url($entry), 'label' => $label !== '' ? $label : entry_title($entry),
             'entry_id' => $entry['id'], 'slug' => $entry['type'] === 'page' ? $entry['slug'] : '', 'new_tab' => false,
+            'button' => $item['button'],
         ];
     }
     return $links;

@@ -56,6 +56,9 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
         <label class="check" data-menu-url <?= $isUrl ? '' : 'hidden' ?>>
           <input type="checkbox" name="<?= $n ?>[new_tab]" value="1" <?= $item['new_tab'] ? 'checked' : '' ?>> In neuem Tab öffnen
         </label>
+        <label class="check">
+          <input type="checkbox" name="<?= $n ?>[button]" value="1" <?= !empty($item['button']) ? 'checked' : '' ?>> Als Button zeigen
+        </label>
       </div>
       <div class="menu-item__actions">
         <button type="button" class="btn btn--small btn--ghost" data-menu-up aria-label="Nach oben">↑</button>
@@ -66,7 +69,7 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
     <?php return ob_get_clean();
 };
 
-$emptyItem = ['target' => 'entry', 'entry_id' => $pages[0]['id'] ?? 0, 'url' => '', 'label' => [], 'new_tab' => false];
+$emptyItem = ['target' => 'entry', 'entry_id' => $pages[0]['id'] ?? 0, 'url' => '', 'label' => [], 'new_tab' => false, 'button' => false];
 
 // Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab
 $actions = '<button class="btn btn--ghost" type="submit" form="menu-form" formaction="' . e(url('admin/preview.php?part=header')) . '" formtarget="_blank" data-preview>Vorschau</button>'

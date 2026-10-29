@@ -205,6 +205,12 @@
     });
   }
 
+  /* Fehlt beim Speichern ein Wert in einem zugeklappten Bereich: Bereich aufklappen, damit man das Feld sieht */
+  document.addEventListener('invalid', function (e) {
+    var box = e.target.closest && e.target.closest('details');
+    if (box) box.open = true;
+  }, true);
+
   /* Aufklapp-Menüs (z. B. «+ Neu» bei Projekten) schliessen, wenn man daneben klickt */
   document.addEventListener('click', function (e) {
     document.querySelectorAll('details[data-close-outside][open]').forEach(function (d) {

@@ -84,6 +84,7 @@ if (setting('header_sticky')) {
           $active = $entry && ($entry['id'] === $link['entry_id'] || ($entry['type'] === 'project' && $link['slug'] === 'projekte'));
           $attrs = $active ? ' aria-current="page"' : '';
           $attrs .= $link['new_tab'] ? ' target="_blank" rel="noopener noreferrer"' : '';
+          $attrs .= $link['button'] ? ' class="button button--primary"' : '';
           ?>
           <li><a href="<?= e($link['href']) ?>"<?= $attrs ?>><?= e($link['label']) ?></a></li>
         <?php endforeach; ?>

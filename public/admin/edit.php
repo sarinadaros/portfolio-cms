@@ -256,18 +256,18 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
 
   <aside class="editor__side">
     <?php if (!$isTemplate): ?>
-      <section class="side-box">
-        <h2>Status</h2>
+      <details class="side-box" open>
+        <summary><h2>Status</h2></summary>
         <div class="segmented">
           <label><input type="radio" name="status" value="draft" <?= $entry['status'] === 'draft' ? 'checked' : '' ?>><span>Entwurf</span></label>
           <label><input type="radio" name="status" value="published" <?= $entry['status'] === 'published' ? 'checked' : '' ?>><span>Online</span></label>
         </div>
         <p class="hint">Entwürfe siehst nur du (eingeloggt).</p>
         <p class="hint">Zuletzt gespeichert: <?= e(date('d.m.Y, H:i', strtotime($entry['updated_at']))) ?></p>
-      </section>
+      </details>
 
-      <section class="side-box">
-        <h2>Adresse</h2>
+      <details class="side-box">
+        <summary><h2>Adresse</h2></summary>
         <?php if ($isHome): ?>
           <p class="hint">Startseite: <code>/</code></p>
         <?php else: ?>
@@ -277,11 +277,11 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           </label>
           <p class="hint">Nach dem Veröffentlichen möglichst nicht mehr ändern.</p>
         <?php endif; ?>
-      </section>
+      </details>
     <?php endif; ?>
 
-    <section class="side-box">
-      <h2>Layout</h2>
+    <details class="side-box">
+      <summary><h2>Layout</h2></summary>
       <?php
       // Seiten: nur ohne oder mit grossem Titelbild («Standard» sah bei Seiten gleich aus wie «Ohne Titelbild»)
       $layouts = $type === 'page'
@@ -311,11 +311,11 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <input type="hidden" name="show_title" value="1">
         <?php endif; ?>
       <?php endif; ?>
-    </section>
+    </details>
 
     <?php if (!$isTemplate && $type === 'project'): ?>
-      <section class="side-box">
-        <h2>Projektinfos</h2>
+      <details class="side-box" open>
+        <summary><h2>Projektinfos</h2></summary>
         <label class="field">
           <span class="field__label">Jahr</span>
           <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
@@ -357,15 +357,15 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <?php endif; ?>
           <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
         </div>
-      </section>
+      </details>
     <?php endif; ?>
 
     <?php if (!$isTemplate && $type === 'page'): ?>
-      <section class="side-box">
-        <h2>Navigation</h2>
+      <details class="side-box">
+        <summary><h2>Navigation</h2></summary>
         <p class="hint">Das Menü stellst du unter <a href="<?= e(url('admin/menu.php')) ?>">Header</a> zusammen.</p>
         <p class="hint">Links im Footer (z. B. Impressum) setzt du unter <a href="<?= e(url('admin/footer.php')) ?>">Footer</a>.</p>
-      </section>
+      </details>
     <?php endif; ?>
 
     <?php if (!$isTemplate): ?>
@@ -411,7 +411,9 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       </details>
     <?php endif; ?>
 
-    <section class="side-box side-box--actions">
+    <?php // Seltene Aktionen im ☰-Menü: als Vorlage speichern, duplizieren, in den Papierkorb ?>
+    <details class="side-box side-box--actions">
+      <summary><h2>☰ Aktionen</h2></summary>
       <?php if (!$isTemplate): ?>
         <details class="inline-details">
           <summary class="linkbtn">Als Vorlage speichern …</summary>
@@ -426,7 +428,7 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <?php if (!$isHome): ?>
         <button type="submit" class="linkbtn linkbtn--danger" data-submit-action="delete" data-confirm="<?= e($label) ?> in den Papierkorb verschieben? Auf der Website ist der Eintrag dann nicht mehr sichtbar.">In den Papierkorb</button>
       <?php endif; ?>
-    </section>
+    </details>
   </aside>
 </form>
 

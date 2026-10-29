@@ -573,12 +573,16 @@
     },
     image: {
       label: 'Bild', desc: 'Ein Bild mit Bildunterschrift',
-      create: function () { return { media_id: 0, width: 'wide', caption: { de: '', en: '' } }; },
+      create: function () { return { media_id: 0, width: 'wide', height: 'auto', caption: { de: '', en: '' } }; },
       form: function (d) {
+        if (!d.height) d.height = 'auto';
         return [
           mediaField(d, 'media_id', 'image'),
           trField(d, 'caption', 'Bildunterschrift (optional)'),
-          bleedField(d)
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'height', 'Höhe', [['auto', 'Automatisch (ganzes Bild)'], ['screen', 'Bildschirmhoch (zugeschnitten)']]),
+            bleedField(d)
+          ])
         ];
       },
       summary: function (d) { var m = CMS.media[d.media_id]; return m ? m.name : ''; }
@@ -977,13 +981,13 @@
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto', valign: 'start', overlap: 'none' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto';
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none';
       toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
     var fill = function () {
@@ -1002,6 +1006,9 @@
       }[s.span];
       if (starts) {
         opts.appendChild(selectField(s, 'start', 'Beginnt in', starts, function () { markDirty(); render(block.id); }));
+        // Nur neben anderen Blöcken sinnvoll: Ausrichtung in der Höhe und Überlappen des Nachbarn
+        opts.appendChild(selectField(s, 'valign', 'Vertikal', [['start', 'Oben'], ['center', 'Mitte'], ['end', 'Unten']], mark));
+        opts.appendChild(selectField(s, 'overlap', 'Überlappen', [['none', 'Kein'], ['left', 'Ragt nach links'], ['right', 'Ragt nach rechts']], mark));
         opts.appendChild(el('p', { class: 'hint', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
       }
       opts.appendChild(selectField(s, 'bg', 'Hintergrund', [

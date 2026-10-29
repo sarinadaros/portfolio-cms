@@ -99,6 +99,9 @@ function normalize_block_style(array $s): array
         'span' => pick($s['span'] ?? '', ['full', 'half', 'third', 'twothirds'], 'full'),
         // Beginnt in Spalte 1, 2 oder 3 (bei Hälfte: 1 = links, 2 = rechts); auto = einfach anschliessend
         'start' => pick($s['start'] ?? '', ['auto', '1', '2', '3'], 'auto'),
+        // Nur in einer Zeile mit anderen Blöcken: vertikale Ausrichtung und Überlappen des Nachbarn
+        'valign' => pick($s['valign'] ?? '', ['start', 'center', 'end'], 'start'),
+        'overlap' => pick($s['overlap'] ?? '', ['none', 'left', 'right'], 'none'),
     ];
 }
 
@@ -148,6 +151,8 @@ function normalize_block(string $type, array $d): array
             return [
                 'media_id' => (int) ($d['media_id'] ?? 0),
                 'width' => pick($d['width'] ?? '', $widths, 'wide'),
+                // «screen» = bildschirmhoch, das Bild wird dafür zugeschnitten
+                'height' => pick($d['height'] ?? '', ['auto', 'screen'], 'auto'),
                 'caption' => clean_tr($d['caption'] ?? ''),
             ];
 
@@ -300,6 +305,12 @@ function block_style_classes(array $s): string
         if ($s['start'] !== 'auto') {
             $classes .= ' start-' . $s['start'];
         }
+        if ($s['valign'] !== 'start') {
+            $classes .= ' valign-' . $s['valign'];
+        }
+        if ($s['overlap'] !== 'none') {
+            $classes .= ' overlap-' . $s['overlap'];
+        }
     }
     return $classes;
 }
@@ -370,7 +381,8 @@ function render_block(array $block): string
             }
             $width = $d['width'] ?? 'wide';
             $sizes = $width === 'full' ? '100vw' : '(max-width: 1400px) 100vw, 1400px';
-            $inner = '<figure class="media">' . img_tag($image, $sizes) . figcaption($d) . '</figure>';
+            $tall = ($d['height'] ?? 'auto') === 'screen' ? ' media--screen' : '';
+            $inner = '<figure class="media' . $tall . '">' . img_tag($image, $sizes) . figcaption($d) . '</figure>';
             break;
 
         case 'image_text':
