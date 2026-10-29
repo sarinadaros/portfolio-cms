@@ -2944,6 +2944,22 @@ select.format-select:hover {
   white-space: nowrap;
 }
 
+/* Corporate Design Manual breiter, damit die Farbtabelle mit allen Spalten Platz hat */
+.settings--wide {
+  max-width: 1400px;
+}
+
+/* Wird das Fenster schmaler als die Tabelle: seitlich scrollen statt quetschen (unter 800 px untereinander) */
+.color-roles {
+  overflow-x: auto;
+}
+
+@media (min-width: 801px) {
+  .color-roles__row {
+    min-width: 62rem;
+  }
+}
+
 /* Corporate Design Manual: Farben als Tabelle (Rolle, Name, Farbe, Einsatz), auf dem Handy untereinander */
 .color-roles {
   display: grid;
@@ -2951,7 +2967,8 @@ select.format-select:hover {
 
 .color-roles__row {
   display: grid;
-  grid-template-columns: auto minmax(8rem, 1fr) minmax(11rem, auto) minmax(8rem, 1fr) minmax(10rem, 1.3fr) minmax(9rem, auto);
+  /* feste Breiten (nicht «auto»), damit Titelzeile und alle Zeilen genau gleich ausgerichtet sind */
+  grid-template-columns: 1.5rem minmax(8rem, 1fr) 13rem minmax(8rem, 1fr) minmax(10rem, 1.3fr) 12rem;
   gap: 0.4rem 1rem;
   align-items: center;
   padding: 0.6rem 0;
@@ -2981,6 +2998,11 @@ select.format-select:hover {
 
 .color-roles__row.is-dragging {
   opacity: 0.4;
+}
+
+/* Rückfrage «… löschen?» über die ganze Breite unter der Zeile */
+.color-roles__row > .inline-confirm {
+  grid-column: 1 / -1;
 }
 
 .color-roles__last {

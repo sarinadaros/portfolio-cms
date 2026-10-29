@@ -146,6 +146,7 @@ $fixedRow = function (string $k) {
         <?php if (!in_array($k, ['color_bg', 'color_surface', 'color_line'], true)): ?>
           <output class="contrast" data-contrast-for="<?= $k ?>"></output>
         <?php endif; ?>
+        <button type="button" class="icon-btn" data-color-duplicate title="Duplizieren" aria-label="Farbe duplizieren">⧉</button>
         <?php if (isset(color_fallback()[$k])): ?>
           <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
         <?php endif; ?>
@@ -176,6 +177,7 @@ $extraRow = function (array $c, string $i) {
       <span role="cell"><input type="text" name="<?= e($n) ?>[usage]" value="<?= e($c['usage']) ?>" maxlength="60" placeholder="z. B. Icons, Grafiken" aria-label="Einsatz"></span>
       <span role="cell" class="color-roles__last">
         <output class="contrast" data-contrast-for="<?= e($key) ?>"></output>
+        <button type="button" class="icon-btn" data-color-duplicate title="Duplizieren" aria-label="Farbe duplizieren">⧉</button>
         <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
       </span>
     </div>
@@ -275,7 +277,7 @@ $actions = '<button class="btn btn--primary" type="submit" form="brand-form" dat
 admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 ?>
 <?php if ($fontFaces !== ''): ?><style><?= $fontFaces ?></style><?php endif; ?>
-<form method="post" id="brand-form" class="settings" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">
+<form method="post" id="brand-form" class="settings settings--wide" data-settings data-fonts="<?= e(json_encode($fontStacks)) ?>">
   <?= csrf_field() ?>
 
   <section class="panel">
@@ -307,11 +309,6 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
       </div>
     </div>
     <button type="button" class="btn btn--small" data-extra-add>+ Farbe</button>
-    <?php // Gelöschte feste Farben wieder hinzufügen (Zeile liegt als Vorlage bereit) ?>
-    <?php foreach (color_hidden() as $k): ?>
-      <button type="button" class="btn btn--small btn--ghost" data-color-restore="<?= e($k) ?>">+ <?= e(brand_colors()[$k]) ?> wieder hinzufügen</button>
-      <template data-restore-template="<?= e($k) ?>"><?= $fixedRow($k) ?></template>
-    <?php endforeach; ?>
     <template data-extra-template><?= $extraRow(['key' => '', 'hex' => '#c24d2c', 'name' => '', 'role' => '', 'usage' => ''], '__i__') ?></template>
     <p class="hint">Reihenfolge ändern: am Griff ⋮⋮ ziehen. Die sieben Farben mit fester Rolle steuern feste Stellen der Website (Hintergrund, Fläche, Text, Nebentext, Akzent, Link, Linie). Mit «+ Farbe» kommen weitere dazu: Sie stehen bei den Textstilen und unter «Farbe» im Text zur Auswahl. Rolle und Einsatz sind deine Beschreibung.</p>
   </section>

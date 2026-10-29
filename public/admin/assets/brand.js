@@ -133,11 +133,38 @@
   var extraList = form.querySelector('[data-color-list]');
   var extraTemplate = form.querySelector('[data-extra-template]');
   var extraCounter = 0;
-  form.querySelector('[data-extra-add]').addEventListener('click', function () {
-    if (extraList.querySelectorAll('[data-extra-row]').length >= 20) return;
+  // Neue Zeile aus der Vorlage; after = Zeile, nach der sie eingefügt wird (sonst ans Ende)
+  function addExtraRow(after) {
+    if (extraList.querySelectorAll('[data-extra-row]').length >= 20) return null;
     extraCounter++;
-    extraList.insertAdjacentHTML('beforeend', extraTemplate.innerHTML.replace(/__i__/g, 'n' + extraCounter));
-    extraList.lastElementChild.querySelector('input[name$="[name]"]').focus();
+    var tmp = document.createElement('div');
+    tmp.innerHTML = extraTemplate.innerHTML.replace(/__i__/g, 'n' + extraCounter);
+    var row = tmp.firstElementChild;
+    if (after) after.insertAdjacentElement('afterend', row); else extraList.appendChild(row);
+    return row;
+  }
+  form.querySelector('[data-extra-add]').addEventListener('click', function () {
+    var row = addExtraRow(null);
+    if (!row) return;
+    row.querySelector('input[name$="[name]"]').focus();
+    updateAll();
+    markDirty();
+  });
+  /* Farbe duplizieren: Kopie als eigene Farbe direkt darunter (Name mit «Kopie») */
+  form.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-color-duplicate]');
+    if (!button) return;
+    var src = button.closest('[data-color-row]');
+    var val = function (sel) { var i = src.querySelector(sel); return i ? i.value : ''; };
+    var row = addExtraRow(src);
+    if (!row) { CMS.toast('Höchstens 20 eigene Farben', 'error'); return; }
+    var hex = val('input[data-color]');
+    row.querySelector('input[name$="[name]"]').value = (val('input[name^="color_names"], input[name$="[name]"]') || 'Farbe') + ' Kopie';
+    row.querySelector('input[name$="[hex]"]').value = hex;
+    row.querySelector('input[type=color]').value = hex;
+    row.querySelector('input[name$="[role]"]').value = val('input[name$="[role]"]');
+    row.querySelector('input[name$="[usage]"]').value = val('input[name$="[usage]"]');
+    row.querySelector('input[name$="[name]"]').select();
     updateAll();
     markDirty();
   });
@@ -145,23 +172,15 @@
     var button = e.target.closest('[data-color-remove]');
     if (!button) return;
     var row = button.closest('[data-color-row]');
-    var name = row.querySelector('input[name$="[name]"]').value || 'diese Farbe';
+    // Name: erstes Textfeld der Zeile (feste Farben: color_names[…], eigene: color_extra[…][name])
+    var nameInput = row.querySelector('input[name^="color_names"], input[name$="[name]"]');
+    var name = (nameInput && nameInput.value) || 'diese Farbe';
     var msg = row.hasAttribute('data-extra-row')
       ? '«' + name + '» löschen? (endgültig beim Speichern; Texte in dieser Farbe werden wieder normal)'
       : '«' + name + '» löschen? (beim Speichern; die Website nimmt an diesen Stellen eine Ersatzfarbe, z. B. Linie → Text)';
-    CMS.confirmInline(button, msg, function () {
+    // Rückfrage unter der ganzen Zeile (nicht in der schmalen letzten Spalte)
+    CMS.confirmInline(row.lastElementChild, msg, function () {
       row.remove();
-      updateAll();
-      markDirty();
-    });
-  });
-
-  /* Gelöschte feste Farbe wieder hinzufügen */
-  form.querySelectorAll('[data-color-restore]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      var tpl = form.querySelector('[data-restore-template="' + button.getAttribute('data-color-restore') + '"]');
-      extraList.insertAdjacentHTML('beforeend', tpl.innerHTML);
-      button.remove();
       updateAll();
       markDirty();
     });
