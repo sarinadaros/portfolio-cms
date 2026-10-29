@@ -820,6 +820,11 @@
       el('span', { class: 'block-card__type', text: def.label }),
       styleTag,
       summary,
+      // ☰ erscheint nur in schmalen Kästen (z. B. «1 Spalte») und öffnet die Knöpfe als Menü (siehe admin.css)
+      el('button', {
+        type: 'button', class: 'icon-btn block-card__burger', title: 'Einstellungen und Werkzeuge', 'aria-label': 'Menü des Blocks', text: '☰',
+        onclick: function () { node.classList.toggle('tools-open'); }
+      }),
       el('span', { class: 'block-card__tools' }, [
         styleBox(block),
         el('button', {
@@ -1043,6 +1048,13 @@
     });
     showChips();
   }
+
+  /* ☰-Menü eines schmalen Blocks schliessen, wenn man daneben klickt */
+  document.addEventListener('click', function (e) {
+    root.querySelectorAll('.block-card.tools-open').forEach(function (card) {
+      if (!card.contains(e.target)) card.classList.remove('tools-open');
+    });
+  });
 
   /* ---------- Sprache umschalten ---------- */
 
