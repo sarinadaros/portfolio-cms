@@ -206,6 +206,13 @@ function normalize_block(string $type, array $d): array
                 'filter' => !empty($d['filter']),
                 'category' => (int) ($d['category'] ?? 0),
                 'limit' => max(0, (int) ($d['limit'] ?? 0)),
+                // Abschnitt mit Titel und Button, z. B. «Portfolio» auf Home
+                'title' => clean_tr($d['title'] ?? ''),
+                'columns' => max(0, min(4, (int) ($d['columns'] ?? 0))),           // 0 = wie in den Einstellungen
+                'ratio' => pick($d['ratio'] ?? '', ['', '1/1', '4/3', '3/2', '16/9', '3/4'], ''), // '' = wie in den Einstellungen
+                'display' => pick($d['display'] ?? '', ['cards', 'images'], 'cards'), // images = nur Bilder, Titel beim Darüberfahren
+                'button_label' => clean_tr($d['button_label'] ?? ''),
+                'button_url' => clean_url($d['button_url'] ?? ''),
             ];
 
         case 'buttons':
@@ -663,12 +670,21 @@ function render_project_grid(array $d): string
     }
 
     $html = '';
+    $title = tr($d['title'] ?? []);
+    if ($title !== '') {
+        $tag = heading_tag();
+        $html .= '<' . $tag . ' class="project-section__title t-h2">' . e($title) . '</' . $tag . '>';
+    }
     if (!empty($d['filter']) && !$only) {
         $html .= render_project_filter($projects, $map);
     }
 
-    $cols = max(1, (int) setting('grid_columns', 2));
-    $html .= '<div class="project-grid" data-project-grid>';
+    // Spalten und Bildformat: aus dem Block, sonst aus den Einstellungen (Werte sind geprüft)
+    $cols = (int) ($d['columns'] ?? 0) ?: max(1, (int) setting('grid_columns', 2));
+    $vars = ($d['columns'] ?? 0) ? '--grid-columns:' . $cols . ';' : '';
+    $vars .= ($d['ratio'] ?? '') !== '' ? '--card-ratio:' . $d['ratio'] . ';' : '';
+    $class = ($d['display'] ?? 'cards') === 'images' ? ' project-grid--images' : '';
+    $html .= '<div class="project-grid' . $class . '" data-project-grid' . ($vars !== '' ? ' style="' . e($vars) . '"' : '') . '>';
     foreach ($projects as $p) {
         $cats = entry_categories($p['id']);
         $slugs = implode(' ', array_map(fn ($c) => $c['slug'], $cats));
@@ -685,7 +701,13 @@ function render_project_grid(array $d): string
             . '</div>'
             . '</a>';
     }
-    return $html . '</div>';
+    $html .= '</div>';
+
+    $button = tr($d['button_label'] ?? []);
+    if ($button !== '' && ($d['button_url'] ?? '') !== '') {
+        $html .= '<div class="project-section__more"><a class="button button--secondary" href="' . e($d['button_url']) . '">' . e($button) . '</a></div>';
+    }
+    return ($title !== '' || $button !== '') ? '<div class="project-section">' . $html . '</div>' : $html;
 }
 
 /** Filter-Knöpfe über dem Projektraster: nur Kategorien, die auch vorkommen */

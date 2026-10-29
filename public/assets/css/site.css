@@ -415,6 +415,18 @@ figcaption,
   color: var(--text);
 }
 
+/* Nebenbutton mit Umriss in der Textfarbe, füllt sich beim Darüberfahren */
+.button--secondary {
+  background: transparent;
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.button--secondary:hover {
+  background: var(--text);
+  color: var(--bg);
+}
+
 /* Block «Trennlinie» – Grundgerüst, Gestaltung folgt */
 .divider {
   margin: 0;
@@ -1031,6 +1043,61 @@ figcaption,
   color: var(--accent);
 }
 
+/* Abschnitt mit Titel und Button (Block «Projektliste» mit Titel), z. B. «Portfolio» auf Home */
+.project-section__title {
+  text-align: center;
+  margin: 0 0 var(--space-l);
+}
+
+.project-section__more {
+  text-align: center;
+  margin-top: var(--space-l);
+}
+
+/* Darstellung «Nur Bild»: Bilder mit feiner Linie wie im Hero,
+   beim Darüberfahren erscheint der Titel auf einer Fläche in der Akzentfarbe */
+.project-grid--images {
+  gap: var(--space-s);
+}
+
+.project-grid--images .card {
+  position: relative;
+}
+
+.project-grid--images .card__media {
+  border: 1px solid var(--text);
+  border-radius: 0;
+}
+
+.project-grid--images .card__text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.35rem;
+  padding: var(--space-s);
+  text-align: center;
+  background: var(--accent);
+  color: var(--bg);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.project-grid--images .card:hover .card__text,
+.project-grid--images .card:focus-visible .card__text {
+  opacity: 1;
+}
+
+.project-grid--images .card__title,
+.project-grid--images .card:hover .card__title,
+.project-grid--images .card__meta {
+  color: var(--bg);
+}
+
+.project-grid--images .card:hover .card__media img {
+  transform: none; /* kein Zoom, die Farbfläche reicht */
+}
+
 @media (max-width: 1000px) {
   .project-grid {
     grid-template-columns: repeat(min(var(--grid-columns), 2), minmax(0, 1fr));
@@ -1040,6 +1107,11 @@ figcaption,
 @media (max-width: 600px) {
   .project-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* «Nur Bild» bleibt auf dem Handy bei 2 Spalten (wenn 2 oder mehr gewählt sind) */
+  .project-grid--images {
+    grid-template-columns: repeat(min(var(--grid-columns), 2), minmax(0, 1fr));
   }
 }
 
