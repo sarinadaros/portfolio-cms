@@ -220,6 +220,20 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="block-card__tag" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
         <?php endif; ?>
         <span class="block-card__summary" data-title-summary></span>
+        <?php if (!$isTemplate): ?>
+          <?php // ☰-Menü wie bei den Blöcken: Einstellungen des Titels (Textstil) ?>
+          <button type="button" class="icon-btn block-card__burger" data-title-burger title="Einstellungen" aria-label="Einstellungen des Titels">☰</button>
+          <span class="block-card__tools">
+            <label class="field">
+              <span class="field__label">Textstil Titel</span>
+              <select name="meta[title_style]">
+                <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
+                  <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['title_style'] ?? 'h1') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </label>
+          </span>
+        <?php endif; ?>
         <button type="button" class="icon-btn chev" data-title-collapse aria-expanded="true" aria-label="Titel ein- oder ausklappen" title="Ein-/Ausklappen"></button>
       </div>
       <div class="block-card__body">
@@ -232,20 +246,66 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <?php else: ?>
             <input type="hidden" name="show_title" value="1">
           <?php endif; ?>
-          <?php // Textstil des Titels auf der Website (Standard H1) ?>
-          <div class="opts opts--tight">
-            <label class="field">
-              <span class="field__label">Textstil Titel</span>
-              <select name="meta[title_style]">
-                <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
-                  <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['title_style'] ?? 'h1') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
-                <?php endforeach; ?>
-              </select>
-            </label>
-          </div>
         <?php endif; ?>
       </div>
     </div>
+
+    <?php // Projektinfos: fester Kasten wie der Titel (immer da, nicht löschbar), auf der Website das Band unter dem Titel ?>
+    <?php if (!$isTemplate && $type === 'project'): ?>
+      <div class="block-card block-card--title is-collapsed" data-fixed-card>
+        <div class="block-card__head">
+          <span class="block-card__type">Projektinfos</span>
+          <span class="block-card__summary" data-fixed-summary></span>
+          <button type="button" class="icon-btn chev" data-fixed-collapse aria-expanded="false" aria-label="Projektinfos ein- oder ausklappen" title="Ein-/Ausklappen"></button>
+        </div>
+        <div class="block-card__body">
+          <?php // Ausgeschaltet: Felder bleiben gespeichert, das Band erscheint nur nicht auf der Website ?>
+          <input type="hidden" name="meta[show_info]" value="0">
+          <label class="check"><input type="checkbox" name="meta[show_info]" value="1" data-show-info <?= ($entry['meta']['show_info'] ?? true) ? 'checked' : '' ?>> Projektinfos auf der Website anzeigen</label>
+          <label class="field">
+            <span class="field__label">Jahr</span>
+            <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
+          </label>
+          <label class="field">
+            <span class="field__label">Textstil Projektinfos</span>
+            <select name="meta[info_style]">
+              <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
+                <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['info_style'] ?? 'caption') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
+              <?php endforeach; ?>
+            </select>
+          </label>
+          <label class="field lang-de">
+            <span class="field__label">Kunde / Kontext</span>
+            <input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida">
+          </label>
+          <label class="field lang-en">
+            <span class="field__label">Client (EN)</span>
+            <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
+          </label>
+          <div class="field" data-cat-select>
+            <span class="field__label">Kategorie</span>
+            <?php if (categories_all()): ?>
+              <?php // Dropdown mit Kästchen; die gewählten stehen darunter mit × zum Entfernen (Skript in editor.js) ?>
+              <details class="cat-select">
+                <summary class="cat-select__toggle">Kategorie wählen</summary>
+                <div class="cat-select__list">
+                  <?php foreach (categories_all() as $cat): ?>
+                    <label class="check">
+                      <input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" data-cat-name="<?= e(tr($cat['name'], 'de')) ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>>
+                      <?= e(tr($cat['name'], 'de')) ?>
+                    </label>
+                  <?php endforeach; ?>
+                </div>
+              </details>
+              <div class="cat-chips" data-cat-chips></div>
+            <?php else: ?>
+              <p class="hint">Noch keine Kategorien.</p>
+            <?php endif; ?>
+            <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
+          </div>
+        </div>
+      </div>
+    <?php endif; ?>
 
     <div class="blocks-editor" data-blocks-editor></div>
     <?php if (!$isTemplate): ?>
@@ -317,53 +377,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       <?php endif; ?>
     </details>
 
-    <?php if (!$isTemplate && $type === 'project'): ?>
-      <details class="side-box" open>
-        <summary><h2>Projektinfos</h2></summary>
-        <label class="field">
-          <span class="field__label">Jahr</span>
-          <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
-        </label>
-        <label class="field">
-          <span class="field__label">Textstil Projektinfos</span>
-          <select name="meta[info_style]">
-            <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
-              <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['info_style'] ?? 'caption') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
-            <?php endforeach; ?>
-          </select>
-        </label>
-        <label class="field lang-de">
-          <span class="field__label">Kunde / Kontext</span>
-          <input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida">
-        </label>
-        <label class="field lang-en">
-          <span class="field__label">Client (EN)</span>
-          <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
-        </label>
-        <div class="field" data-cat-select>
-          <span class="field__label">Kategorie</span>
-          <?php if (categories_all()): ?>
-            <?php // Dropdown mit Kästchen; die gewählten stehen darunter mit × zum Entfernen (Skript in editor.js) ?>
-            <details class="cat-select">
-              <summary class="cat-select__toggle">Kategorie wählen</summary>
-              <div class="cat-select__list">
-                <?php foreach (categories_all() as $cat): ?>
-                  <label class="check">
-                    <input type="checkbox" name="categories[]" value="<?= $cat['id'] ?>" data-cat-name="<?= e(tr($cat['name'], 'de')) ?>" <?= in_array($cat['id'], $selectedCats, true) ? 'checked' : '' ?>>
-                    <?= e(tr($cat['name'], 'de')) ?>
-                  </label>
-                <?php endforeach; ?>
-              </div>
-            </details>
-            <div class="cat-chips" data-cat-chips></div>
-          <?php else: ?>
-            <p class="hint">Noch keine Kategorien.</p>
-          <?php endif; ?>
-          <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
-        </div>
-      </details>
-    <?php endif; ?>
-
     <?php if (!$isTemplate && $type === 'page'): ?>
       <details class="side-box">
         <summary><h2>Navigation</h2></summary>
@@ -415,9 +428,9 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       </details>
     <?php endif; ?>
 
-    <?php // Seltene Aktionen im ☰-Menü: als Vorlage speichern, duplizieren, in den Papierkorb ?>
+    <?php // Seltene Aktionen: als Vorlage speichern, duplizieren, in den Papierkorb ?>
     <details class="side-box side-box--actions">
-      <summary><h2>☰ Aktionen</h2></summary>
+      <summary><h2>Aktionen</h2></summary>
       <?php if (!$isTemplate): ?>
         <details class="inline-details">
           <summary class="linkbtn">Als Vorlage speichern …</summary>

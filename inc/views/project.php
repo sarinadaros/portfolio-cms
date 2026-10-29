@@ -37,8 +37,17 @@ if ($next && $next['id'] === $entry['id']) {
     <h1 class="entry-title<?= style_class($entry, 'title_style', 'h1') ?>"><?= e(entry_title($entry)) ?></h1>
   </header>
 
-  <?php // Projektinfos als Band unter dem Titel: Jahr, Kunde, Kategorie nebeneinander, feine Linie darüber und darunter ?>
-  <?php if ($meta): ?>
+  <?php
+  // Reihenfolge: Titel, Einleitung (erster Block, wenn es eine ist), Projektinfos, dann die übrigen Blöcke
+  $blocks = $entry['blocks'];
+  $introBlocks = ($blocks[0]['type'] ?? '') === 'intro' ? [array_shift($blocks)] : [];
+  ?>
+  <?php if ($introBlocks): ?>
+    <div class="blocks"><?= render_blocks($introBlocks) ?></div>
+  <?php endif; ?>
+
+  <?php // Projektinfos als Band: Jahr, Kunde, Kategorie nebeneinander, ohne Linien ?>
+  <?php if ($meta && ($entry['meta']['show_info'] ?? true)): ?>
     <?php $infoStyle = isset(type_styles()[$entry['meta']['info_style'] ?? '']) ? $entry['meta']['info_style'] : 'caption'; ?>
     <div class="w-wide">
       <dl class="entry-meta t-<?= e($infoStyle) ?>" aria-label="<?= e(t('project_info')) ?>">
@@ -56,7 +65,7 @@ if ($next && $next['id'] === $entry['id']) {
   <?php endif; ?>
 
   <div class="blocks">
-    <?= render_blocks($entry['blocks']) ?>
+    <?= render_blocks($blocks) ?>
   </div>
 
   <?php if ($next): ?>

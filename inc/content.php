@@ -275,6 +275,8 @@ function normalize_meta(array $in): array
         'client' => clean_tr($in['client'] ?? []),
         'title_style' => pick($in['title_style'] ?? '', $styles, 'h1'),
         'info_style' => pick($in['info_style'] ?? '', $styles, 'caption'),
+        // Projektinfos auf der Website zeigen (Standard: ja, auch bei älteren Projekten ohne diesen Wert)
+        'show_info' => (string) ($in['show_info'] ?? '1') !== '0',
     ];
 }
 

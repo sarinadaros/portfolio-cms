@@ -130,7 +130,12 @@ function normalize_block(string $type, array $d): array
             ];
 
         case 'intro':
-            return ['text' => clean_tr($d['text'] ?? '')];
+            return [
+                'heading' => clean_tr($d['heading'] ?? ''), // optional, wie beim Text-Block
+                'heading_size' => pick($d['heading_size'] ?? '', ['l', 'm'], 'l'),
+                'text' => clean_tr($d['text'] ?? ''),
+                'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'lead'),
+            ];
 
         case 'text':
             return [
@@ -240,8 +245,21 @@ function render_blocks(array $blocks): string
 {
     $html = '';
     $row = '';
-    foreach ($blocks as $block) {
-        $part = render_block($block);
+    $blocks = array_values($blocks);
+    foreach ($blocks as $i => $block) {
+        // Mehrere Testimonials direkt hintereinander: zusammen ein Slider (Einstellungen vom ersten)
+        if (($block['type'] ?? '') === 'testimonial') {
+            if (($blocks[$i - 1]['type'] ?? '') === 'testimonial') {
+                continue; // schon im Slider des ersten enthalten
+            }
+            $group = [];
+            for ($k = $i; ($blocks[$k]['type'] ?? '') === 'testimonial'; $k++) {
+                $group[] = $blocks[$k];
+            }
+            $part = count($group) > 1 ? render_testimonial_slider($group) : render_block($block);
+        } else {
+            $part = render_block($block);
+        }
         if ($part === '') {
             continue;
         }
@@ -320,12 +338,19 @@ function render_block(array $block): string
             break;
 
         case 'intro':
-            // Einleitung im Textstil «Lead» aus dem Corporate Design Manual
+            // Einleitung: optionale Überschrift, Text im gewählten Textstil (Standard «Lead»)
+            $heading = tr($d['heading'] ?? []);
             $text = tr($d['text'] ?? []);
-            if ($text === '') {
+            if ($text === '' && $heading === '') {
                 return '';
             }
-            $inner = '<p class="t-lead">' . nl2br(e($text)) . '</p>';
+            if ($heading !== '') {
+                $tag = heading_tag();
+                $inner = '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . e($heading) . '</' . $tag . '>';
+            }
+            if ($text !== '') {
+                $inner .= '<p class="t-' . e($d['text_style'] ?? 'lead') . '">' . nl2br(e($text)) . '</p>';
+            }
             break;
 
         case 'text':
@@ -516,14 +541,42 @@ function render_slider(array $items): string
     if ($slides === '') {
         return '';
     }
-    return '<div class="slider" data-slider style="--slide-ratio:' . e($ratio) . '">'
-        . '<div class="slider__track" tabindex="0" role="region" aria-roledescription="Slider" aria-label="' . e(t('gallery')) . '">' . $slides . '</div>'
+    return slider_markup($slides, $count, t('gallery'), ' slider--images', ' data-slider-click style="--slide-ratio:' . e($ratio) . '"');
+}
+
+/**
+ * Gerüst eines Sliders: Spur mit den Folien, darunter ‹ 1 / 3 › (nur bei mehr als einer Folie).
+ * $class und $attrs (schon geprüft/escaped) ergänzen das Gerüst, z. B. bei Bildern Format und «Klick blättert weiter».
+ */
+function slider_markup(string $slides, int $count, string $label, string $class = '', string $attrs = ''): string
+{
+    return '<div class="slider' . $class . '" data-slider' . $attrs . '>'
+        . '<div class="slider__track" tabindex="0" role="region" aria-roledescription="Slider" aria-label="' . e($label) . '">' . $slides . '</div>'
         . ($count > 1 ? '<div class="slider__nav">'
             . '<button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="' . e(t('prev')) . '"></button>'
             . '<span class="slider__count" data-slider-count aria-live="polite">1 / ' . $count . '</span>'
             . '<button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="' . e(t('next')) . '"></button>'
             . '</div>' : '')
         . '</div>';
+}
+
+/** Mehrere Testimonial-Blöcke hintereinander als ein Slider (eine Stimme pro Folie) */
+function render_testimonial_slider(array $group): string
+{
+    $slides = '';
+    $count = 0;
+    foreach ($group as $block) {
+        $inner = render_testimonial(normalize_block('testimonial', (array) ($block['data'] ?? [])));
+        if ($inner !== '') {
+            $slides .= '<div class="slider__slide">' . $inner . '</div>';
+            $count++;
+        }
+    }
+    if ($slides === '') {
+        return '';
+    }
+    $classes = 'block block--testimonial w-normal' . block_style_classes($group[0]['style'] ?? []);
+    return '<section class="' . e($classes) . '">' . slider_markup($slides, $count, t('testimonials')) . '</section>';
 }
 
 /**

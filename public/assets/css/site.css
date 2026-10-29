@@ -827,8 +827,11 @@ figcaption,
 /* Galerie als Slider: ohne Rahmen, unten ‹ 1 / 3 ›. Bilder gleiten seitlich.
    Immer in der Mitte der Website, drei Viertel der Textbreite aus dem Manual; in Spalten so breit wie die Spalte. */
 .slider {
-  max-width: calc(var(--text-width) * 0.75);
   margin-inline: auto;
+}
+
+.slider--images {
+  max-width: calc(var(--text-width) * 0.75);
 }
 
 .block-row .slider {
@@ -856,7 +859,15 @@ figcaption,
   flex: 0 0 100%;
   margin: 0;
   scroll-snap-align: start;
+}
+
+.slider--images .slider__slide {
   cursor: pointer;
+}
+
+/* Testimonials im Slider: 1px Rand innen, damit die Linie nicht abgeschnitten wird */
+.slider__slide > .testimonial {
+  margin-inline: 1px;
 }
 
 /* Bild immer ganz sichtbar (nicht zugeschnitten), in einer gleich grossen Fläche */
@@ -1099,6 +1110,11 @@ figcaption,
    Stehen mehrere untereinander, rücken sie ohne Abstand zusammen, auch in Spalten und auf dem Handy. */
 .text-toggle {
   border-bottom: 1px solid var(--text);
+}
+
+/* Aufgeklappt: keine Linie unter dem Text */
+.text-toggle[open] {
+  border-bottom-color: transparent;
 }
 
 .block:has(> .text-toggle) + .block:has(> .text-toggle),

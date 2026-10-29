@@ -92,6 +92,11 @@ foreach ($styles as $st) {
   .block-row { grid-template-columns: minmax(0, 1fr); }
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   .entry-meta { grid-template-columns: minmax(0, 1fr); } /* Projektinfos untereinander */
+  /* Testimonial kompakter: kleineres Foto, weniger Innenabstand, Zitat in Fliesstext-Grösse */
+  .testimonial { --photo: 4.5rem; padding: var(--space-s); }
+  .testimonial--photo { padding-top: calc(var(--photo) / 2 + var(--space-s) / 2); }
+  .testimonial__quote { font-size: var(--body-size); }
+  .testimonial__author { margin-top: calc(var(--space-s) * 0.75); }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
 }
 <?= $customClasses ?>

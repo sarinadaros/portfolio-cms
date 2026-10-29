@@ -20,7 +20,10 @@
   var actionInput = form.querySelector('[data-action]');
   var saveBtn = document.querySelector('[data-save]');
   var dirty = false;
+  // Beim Öffnen einer Seite sind alle vorhandenen Blöcke zugeklappt (Klick auf die Kopfzeile öffnet sie).
+  // Neu hinzugefügte oder duplizierte Blöcke sind offen, damit man sie gleich ausfüllen kann.
   var collapsed = {};
+  blocks.forEach(function (b) { if (b && b.id) collapsed[b.id] = true; });
 
   function markDirty() {
     dirty = true;
@@ -536,11 +539,25 @@
     },
     intro: {
       label: 'Einleitung', desc: 'Kurzer Einstieg im Stil «Lead»',
-      create: function () { return { text: { de: '', en: '' } }; },
+      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', text: { de: '', en: '' }, text_style: 'lead' }; },
       form: function (d) {
-        return [trField(d, 'text', null, { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 3 })];
+        // Gleicher Aufbau wie beim Text-Block: Feld, direkt darunter sein Textstil
+        if (!d.heading_size) d.heading_size = 'l';
+        if (!d.text_style) d.text_style = 'lead';
+        var styles = data.textStyles || [['lead', 'Lead']];
+        return [
+          trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über der Einleitung' }),
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']], refreshSummary)
+          ]),
+          trField(d, 'text', 'Einleitung', { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 4 }),
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'text_style', 'Textstil Einleitung', styles, refreshSummary)
+          ]),
+          el('p', { class: 'hint', text: 'Die Einleitung dient auch als Beschreibung für Google.' })
+        ];
       },
-      summary: function (d) { return tr(d.text).de; }
+      summary: function (d) { return tr(d.heading).de || tr(d.text).de; }
     },
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
@@ -723,7 +740,7 @@
           ]),
           selectField(d, 'entry_id', 'Zugehöriges Projekt', projects),
           mediaField(d, 'media_id', 'image', 'Bild (optional, z. B. Porträt oder Logo)'),
-          el('p', { class: 'hint', text: 'Der Link «Zum Projekt» erscheint, sobald das Projekt online ist.' })
+          el('p', { class: 'hint', text: 'Der Link «Zum Projekt» erscheint, sobald das Projekt online ist. Mehrere Testimonials direkt untereinander werden auf der Website automatisch zu einem Slider (Einstellungen vom ersten).' })
         ];
       },
       summary: function (d) { return [d.name, tr(d.quote).de].filter(Boolean).join(': '); }
@@ -753,7 +770,11 @@
    */
   var textStyles = {
     hero: 'H1',
-    intro: 'Lead',
+    intro: function (d) {
+      var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'lead'); })[0];
+      var style = found ? found[1] : 'Lead';
+      return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + ' + style : style;
+    },
     text: function (d) {
       var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'body'); })[0];
       var body = found ? found[1] : 'Body';
@@ -878,6 +899,10 @@
       collapsed[block.id] = !collapsed[block.id];
       node.classList.toggle('is-collapsed', collapsed[block.id]);
       collapseBtn.setAttribute('aria-expanded', collapsed[block.id] ? 'false' : 'true');
+      // Textfelder passen ihre Höhe erst an, wenn sie sichtbar sind (zugeklappt wäre die Höhe 0)
+      if (!collapsed[block.id]) {
+        node.querySelectorAll('textarea').forEach(function (ta) { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; });
+      }
     };
     collapseBtn.addEventListener('click', toggleCollapse);
 
@@ -1113,11 +1138,34 @@
       titleBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
       titleSummary.textContent = closed ? titleInput.value : '';
     };
+    var titleBurger = titleCard.querySelector('[data-title-burger]');
+    if (titleBurger) titleBurger.addEventListener('click', function () { titleCard.classList.toggle('tools-open'); });
     titleCard.querySelector('.block-card__head').addEventListener('click', function (e) {
-      if (e.target.closest('a, input, select') || (e.target.closest('button') && e.target !== titleBtn)) return;
+      if (e.target.closest('a, input, select, label, .block-card__tools') || (e.target.closest('button') && e.target !== titleBtn)) return;
       toggleTitle();
     });
   }
+
+  /* Kasten «Projektinfos»: fest an seiner Stelle, startet zugeklappt; zugeklappt stehen die Infos in der Kopfzeile */
+  document.querySelectorAll('[data-fixed-card]').forEach(function (card) {
+    var btn = card.querySelector('[data-fixed-collapse]');
+    var summary = card.querySelector('[data-fixed-summary]');
+    var fill = function () {
+      var parts = [];
+      card.querySelectorAll('input[name="meta[year]"], input[name="meta[client][de]"]').forEach(function (i) { if (i.value.trim()) parts.push(i.value.trim()); });
+      card.querySelectorAll('input[name="categories[]"]:checked').forEach(function (c) { parts.push(c.getAttribute('data-cat-name')); });
+      var off = card.querySelector('[data-show-info]');
+      if (off && !off.checked) parts = ['ausgeblendet'];
+      summary.textContent = card.classList.contains('is-collapsed') ? (parts.join(' · ') || 'leer') : '';
+    };
+    card.querySelector('.block-card__head').addEventListener('click', function (e) {
+      if (e.target.closest('a, input, select') || (e.target.closest('button') && e.target !== btn)) return;
+      var closed = card.classList.toggle('is-collapsed');
+      btn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      fill();
+    });
+    fill();
+  });
 
   /* Titel-Kasten: «H1» oder «nicht sichtbar», je nach Häkchen «Titel auf der Seite anzeigen» */
   var titleLevel = document.querySelector('[data-title-level]');
@@ -1157,13 +1205,6 @@
     });
     showChips();
   }
-
-  /* ☰-Menü eines schmalen Blocks schliessen, wenn man daneben klickt */
-  document.addEventListener('click', function (e) {
-    root.querySelectorAll('.block-card.tools-open').forEach(function (card) {
-      if (!card.contains(e.target)) card.classList.remove('tools-open');
-    });
-  });
 
   /* ---------- Sprache umschalten ---------- */
 

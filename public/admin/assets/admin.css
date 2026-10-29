@@ -2277,7 +2277,14 @@ dialog::backdrop {
 
 /* Titel im Editor: Kasten wie ein Block, fest oben */
 .block-card--title {
+  position: relative; /* für das ☰-Menü */
   margin-bottom: 1rem;
+}
+
+/* ☰-Menü im Titel: Auswahl Textstil */
+.block-card--title .block-card__tools .field {
+  margin: 0;
+  min-width: 12rem;
 }
 
 /* SEO im Editor: Google-Vorschau, Zeichenzähler, fehlender Alt-Text */

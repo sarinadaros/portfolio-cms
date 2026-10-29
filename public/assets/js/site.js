@@ -68,9 +68,11 @@
     }, { passive: true });
     slider.querySelector('[data-slider-prev]').addEventListener('click', function () { go(current() - 1); });
     slider.querySelector('[data-slider-next]').addEventListener('click', function () { go(current() + 1); });
-    track.addEventListener('click', function (e) {
-      if (!e.target.closest('a')) go(current() + 1); // Bild mit Link führt zum Link
-    });
+    if (slider.hasAttribute('data-slider-click')) {
+      track.addEventListener('click', function (e) {
+        if (!e.target.closest('a')) go(current() + 1); // Bilder: Klick blättert weiter, Bild mit Link führt zum Link
+      });
+    }
     track.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
