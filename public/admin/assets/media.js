@@ -6,7 +6,7 @@
   var lib = document.querySelector('[data-library]');
   if (!lib) return;
 
-  var state = { folder: 'all', kind: 'all', q: '', items: [], folders: [], total: 0, unfiled: 0 };
+  var state = { folder: 'all', kind: 'all', q: '', items: [], folders: [], total: 0, unfiled: 0, selected: [] };
   var $ = function (sel) { return lib.querySelector(sel); };
   var foldersBox = $('[data-folders]');
   var grid = $('[data-grid]');
@@ -32,6 +32,7 @@
     ]);
     b.addEventListener('click', function () {
       state.folder = value;
+      state.selected = [];
       load();
     });
     // Bild auf Ordner ziehen = verschieben
@@ -43,14 +44,11 @@
       });
       b.addEventListener('dragleave', function () { b.classList.remove('is-drop'); });
       b.addEventListener('drop', function (e) {
-        var id = e.dataTransfer.getData('application/x-media');
+        var ids = e.dataTransfer.getData('application/x-media');
         b.classList.remove('is-drop');
-        if (!id) return;
+        if (!ids) return;
         e.preventDefault();
-        CMS.api('media_move', { ids: [id], folder_id: value === 'none' ? '' : value }).then(function () {
-          CMS.toast('Verschoben nach «' + name + '»');
-          load();
-        });
+        moveTo(ids.split(','), value === 'none' ? '' : value, name);
       });
     }
     return b;
@@ -67,21 +65,75 @@
     $('[data-folder-tools]').hidden = !/^\d+$/.test(state.folder);
   }
 
+  /* Mehrere Dateien auswählen (Kästchen links oben) und zusammen in einen Ordner verschieben */
+  var selectBar = $('[data-select-bar]');
+  var moveSelect = $('[data-select-move]');
+
+  function moveTo(ids, folderId, name) {
+    return CMS.api('media_move', { ids: ids, folder_id: folderId }).then(function () {
+      CMS.toast((ids.length > 1 ? ids.length + ' Dateien' : 'Datei') + ' verschoben nach «' + name + '»');
+      state.selected = [];
+      load();
+    }).catch(function (err) { CMS.toast(err.message, 'error'); });
+  }
+
+  function renderSelectBar() {
+    var n = state.selected.length;
+    selectBar.hidden = n === 0;
+    if (!n) return;
+    $('[data-select-count]').textContent = n + (n === 1 ? ' Datei ausgewählt' : ' Dateien ausgewählt');
+    moveSelect.innerHTML = '';
+    moveSelect.appendChild(el('option', { value: '', text: 'Verschieben nach …' }));
+    moveSelect.appendChild(el('option', { value: 'none', text: 'Ohne Ordner' }));
+    state.folders.forEach(function (f) { moveSelect.appendChild(el('option', { value: String(f.id), text: f.name })); });
+  }
+
+  moveSelect.addEventListener('change', function () {
+    var value = moveSelect.value;
+    if (!value) return;
+    var name = moveSelect.options[moveSelect.selectedIndex].text;
+    moveTo(state.selected.slice(), value === 'none' ? '' : value, name);
+  });
+  $('[data-select-all]').addEventListener('click', function () {
+    state.selected = state.items.map(function (i) { return String(i.id); });
+    renderGrid();
+  });
+  $('[data-select-clear]').addEventListener('click', function () {
+    state.selected = [];
+    renderGrid();
+  });
+
   function renderGrid() {
     grid.innerHTML = '';
+    // Nur Dateien ausgewählt lassen, die im aktuellen Ordner noch sichtbar sind
+    var visible = state.items.map(function (i) { return String(i.id); });
+    state.selected = state.selected.filter(function (id) { return visible.indexOf(id) !== -1; });
+    renderSelectBar();
     if (!state.items.length) {
       grid.appendChild(el('p', { class: 'empty', text: state.q ? 'Nichts gefunden.' : 'Hier ist noch nichts.' }));
       return;
     }
     state.items.forEach(function (item) {
-      var t = CMS.tile(item, false);
+      var id = String(item.id);
+      var t = CMS.tile(item, state.selected.indexOf(id) !== -1);
       t.draggable = true;
       t.addEventListener('dragstart', function (e) {
-        e.dataTransfer.setData('application/x-media', String(item.id));
+        // Ist das Bild ausgewählt, werden alle ausgewählten mitgezogen
+        var ids = state.selected.indexOf(id) !== -1 ? state.selected : [id];
+        e.dataTransfer.setData('application/x-media', ids.join(','));
         e.dataTransfer.effectAllowed = 'move';
       });
       t.addEventListener('click', function () { openDetail(item); });
-      grid.appendChild(t);
+
+      var box = el('input', { type: 'checkbox', 'aria-label': 'Auswählen: ' + item.name });
+      box.checked = state.selected.indexOf(id) !== -1;
+      box.addEventListener('change', function () {
+        if (box.checked) state.selected.push(id);
+        else state.selected = state.selected.filter(function (x) { return x !== id; });
+        t.classList.toggle('is-selected', box.checked);
+        renderSelectBar();
+      });
+      grid.appendChild(el('div', { class: 'tile-wrap' }, [t, el('label', { class: 'tile-pick', title: 'Auswählen' }, [box])]));
     });
   }
 

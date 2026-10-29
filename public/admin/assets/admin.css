@@ -1639,6 +1639,72 @@ dialog::backdrop {
   display: grid;
 }
 
+/* Mediathek: Kästchen links oben zum Auswählen mehrerer Dateien, Leiste zum Verschieben */
+.tile-wrap {
+  position: relative;
+}
+
+.tile-wrap .tile {
+  width: 100%;
+}
+
+.tile-pick {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 6px;
+  background: var(--a-panel);
+  box-shadow: 0 0 0 1px var(--a-line-strong);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.tile-pick input {
+  margin: 0;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+  accent-color: var(--a-accent);
+}
+
+/* sichtbar beim Darüberfahren, mit Tastatur und sobald etwas ausgewählt ist */
+.tile-wrap:hover .tile-pick,
+.tile-pick:focus-within,
+.tile-pick:has(input:checked),
+[data-library]:has(.select-bar:not([hidden])) .tile-pick {
+  opacity: 1;
+}
+
+.tile-wrap .tile__noalt {
+  left: 2.4rem;
+}
+
+.select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--a-accent);
+  border-radius: 8px;
+  background: var(--a-accent-soft);
+}
+
+.select-bar[hidden] {
+  display: none;
+}
+
+.select-bar strong {
+  font-size: 0.9rem;
+  margin-right: auto;
+}
+
 .detail {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
@@ -2612,4 +2678,14 @@ dialog::backdrop {
   position: fixed;
   right: auto;
   z-index: 60;
+}
+
+/* Nur für Screenreader sichtbar (z. B. Beschriftung eines Auswahlfelds) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

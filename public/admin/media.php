@@ -36,10 +36,21 @@ admin_head('Mediathek', 'media');
       <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
     </div>
 
+    <?php // Erscheint, sobald Dateien mit dem Kästchen links oben ausgewählt sind (media.js) ?>
+    <div class="select-bar" data-select-bar hidden>
+      <strong data-select-count></strong>
+      <label class="select-bar__move">
+        <span class="sr-only">Ausgewählte verschieben nach</span>
+        <select data-select-move></select>
+      </label>
+      <button type="button" class="btn btn--small btn--ghost" data-select-all>Alle auswählen</button>
+      <button type="button" class="btn btn--small btn--ghost" data-select-clear>Auswahl aufheben</button>
+    </div>
+
     <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
     <div class="uploads-progress" data-progress></div>
     <div class="grid" data-grid></div>
-    <p class="hint">Oranger Punkt = Alt-Text fehlt. Bilder auf einen Ordner links ziehen, um sie zu verschieben.</p>
+    <p class="hint">Oranger Punkt = Alt-Text fehlt. Verschieben: Kästchen links oben anklicken (auch mehrere) und oben einen Ordner wählen, oder Bilder auf einen Ordner links ziehen.</p>
   </section>
 </div>
 <?php admin_foot(['picker.js', 'media.js']);

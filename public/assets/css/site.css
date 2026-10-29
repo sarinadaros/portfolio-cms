@@ -619,6 +619,13 @@ figcaption,
   max-width: 18ch;
 }
 
+/* Projektseite: Titel über die ganze Inhaltsbreite; sehr lange Wörter brechen um, statt über den Rand zu ragen */
+.entry--project .entry-title {
+  max-width: none;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
 .entry-intro {
   max-width: 38ch;
   margin: 1.5rem 0 0;

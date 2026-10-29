@@ -90,6 +90,9 @@ try {
         case 'media_move':
             $ids = array_map('intval', (array) ($_POST['ids'] ?? []));
             $folderId = (int) ($_POST['folder_id'] ?? 0) ?: null;
+            if ($folderId !== null && !q('SELECT id FROM folders WHERE id = ?', [$folderId])->fetch()) {
+                json_out(['error' => 'Diesen Ordner gibt es nicht mehr.'], 400);
+            }
             foreach ($ids as $mid) {
                 q('UPDATE media SET folder_id = ? WHERE id = ?', [$folderId, $mid]);
             }
