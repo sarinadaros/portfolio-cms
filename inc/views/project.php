@@ -34,16 +34,16 @@ if ($next && $next['id'] === $entry['id']) {
   <?php endif; ?>
 
   <header class="entry-head w-wide" data-reveal>
-    <h1 class="entry-title"><?= e(entry_title($entry)) ?></h1>
-    <div class="entry-head__grid">
-      <?php if ($meta): ?>
-        <dl class="entry-meta">
-          <?php foreach ($meta as $label => $value): ?>
-            <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
-          <?php endforeach; ?>
-        </dl>
-      <?php endif; ?>
-    </div>
+    <h1 class="entry-title<?= style_class($entry, 'title_style', 'h1') ?>"><?= e(entry_title($entry)) ?></h1>
+    <?php if ($meta): ?>
+      <?php // Projektinfos klein und links unter dem Titel, Textstil wählbar (Standard Caption) ?>
+      <?php $infoStyle = isset(type_styles()[$entry['meta']['info_style'] ?? '']) ? $entry['meta']['info_style'] : 'caption'; ?>
+      <dl class="entry-meta t-<?= e($infoStyle) ?>">
+        <?php foreach ($meta as $label => $value): ?>
+          <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+        <?php endforeach; ?>
+      </dl>
+    <?php endif; ?>
   </header>
 
   <?php if ($entry['layout'] === 'standard' && $cover): ?>

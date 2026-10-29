@@ -111,10 +111,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     $slug = $isHome ? 'home' : unique_slug($type, $slugInput !== '' ? $slugInput : $title['de'], $id);
     $status = ($_POST['status'] ?? '') === 'published' ? 'published' : 'draft';
-    $meta = [
-        'year' => mb_substr(trim(strip_tags((string) ($_POST['meta']['year'] ?? ''))), 0, 20),
-        'client' => clean_tr($_POST['meta']['client'] ?? []),
-    ];
+    $meta = normalize_meta((array) ($_POST['meta'] ?? []));
     $seo = normalize_seo((array) ($_POST['seo'] ?? []));
     $publishedAt = $status === 'published' ? ($entry['published_at'] ?: now()) : $entry['published_at'];
 
@@ -226,6 +223,17 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
         <?php if (!$isTemplate): ?>
           <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
+          <?php // Textstil des Titels auf der Website (Standard H1) ?>
+          <div class="opts opts--tight">
+            <label class="field">
+              <span class="field__label">Textstil Titel</span>
+              <select name="meta[title_style]">
+                <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
+                  <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['title_style'] ?? 'h1') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </label>
+          </div>
         <?php endif; ?>
       </div>
     </div>
@@ -311,6 +319,14 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
         <label class="field">
           <span class="field__label">Jahr</span>
           <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
+        </label>
+        <label class="field">
+          <span class="field__label">Textstil Projektinfos</span>
+          <select name="meta[info_style]">
+            <?php foreach (type_style_options() as [$styleKey, $styleName]): ?>
+              <option value="<?= e($styleKey) ?>" <?= ($entry['meta']['info_style'] ?? 'caption') === $styleKey ? 'selected' : '' ?>><?= e($styleName) ?></option>
+            <?php endforeach; ?>
+          </select>
         </label>
         <label class="field lang-de">
           <span class="field__label">Kunde / Kontext</span>

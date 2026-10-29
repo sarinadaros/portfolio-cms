@@ -46,10 +46,7 @@ $entry['blocks'] = blocks_from_form($_POST['blocks'] ?? null) ?? $entry['blocks'
 $entry['layout'] = pick($_POST['layout'] ?? '', ['standard', 'hero', 'minimal'], 'standard');
 $entry['cover_id'] = (int) ($_POST['cover_id'] ?? 0);
 $entry['show_title'] = !empty($_POST['show_title']) ? 1 : 0;
-$entry['meta'] = [
-    'year' => mb_substr(trim(strip_tags((string) ($_POST['meta']['year'] ?? ''))), 0, 20),
-    'client' => clean_tr($_POST['meta']['client'] ?? []),
-];
+$entry['meta'] = normalize_meta((array) ($_POST['meta'] ?? []));
 $entry['seo'] = normalize_seo((array) ($_POST['seo'] ?? []));
 
 set_lang(($_POST['preview_lang'] ?? '') === 'en' ? 'en' : 'de');

@@ -6,7 +6,7 @@ $GLOBALS['need_h1'] = !$entry['show_title'];
 <article class="entry entry--page layout-<?= e($entry['layout']) ?>">
   <?php if ($entry['show_title']): ?>
     <header class="entry-head w-wide" data-reveal>
-      <h1 class="entry-title"><?= e(entry_title($entry)) ?></h1>
+      <h1 class="entry-title<?= style_class($entry, 'title_style', 'h1') ?>"><?= e(entry_title($entry)) ?></h1>
     </header>
   <?php endif; ?>
 

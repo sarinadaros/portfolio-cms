@@ -261,6 +261,28 @@ function entry_categories(int $entryId): array
     return $out;
 }
 
+/**
+ * Projektinfos und Textstile aus dem Editor prüfen: Jahr, Kunde,
+ * Textstil für den Titel (Standard H1) und für die Projektinfos (Standard Caption).
+ */
+function normalize_meta(array $in): array
+{
+    $styles = array_keys(type_styles());
+    return [
+        'year' => mb_substr(trim(strip_tags((string) ($in['year'] ?? ''))), 0, 20),
+        'client' => clean_tr($in['client'] ?? []),
+        'title_style' => pick($in['title_style'] ?? '', $styles, 'h1'),
+        'info_style' => pick($in['info_style'] ?? '', $styles, 'caption'),
+    ];
+}
+
+/** CSS-Klasse für einen gewählten Textstil, leer beim Standard (z. B. h1 beim Titel) */
+function style_class(array $entry, string $key, string $default): string
+{
+    $style = (string) ($entry['meta'][$key] ?? $default);
+    return $style !== $default && isset(type_styles()[$style]) ? ' t-' . $style : '';
+}
+
 /* ---------- SEO ---------- */
 
 /** SEO-Felder aus dem Editor prüfen: Titel, Beschreibung, Teilen-Bild, «nicht bei Google» */
