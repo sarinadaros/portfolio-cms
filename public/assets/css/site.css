@@ -864,8 +864,15 @@ figcaption,
   margin-inline: auto;
 }
 
-.slider--images {
+.slider--images,
+.slider--videos {
   max-width: calc(var(--text-width) * 0.75);
+}
+
+/* Videos im Slider: füllen die Folie (Grösse kommt vom Slider) */
+.block--video .slider--videos .media {
+  max-width: none;
+  margin: 0;
 }
 
 .block-row .slider {
@@ -1150,9 +1157,22 @@ figcaption,
   border-bottom: 1px solid var(--line);
 }
 
-/* Aufgeklappt: keine Linie unter dem Text */
+/* Aufgeklappt: statt der ganzen Linie ein kurzer Strich (ein Drittel lang) unter dem Text */
+.text-toggle {
+  position: relative;
+}
+
 .text-toggle[open] {
   border-bottom-color: transparent;
+}
+
+.text-toggle[open]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 33.333%;
+  border-bottom: 1px solid var(--line);
 }
 
 .block:has(> .text-toggle) + .block:has(> .text-toggle),

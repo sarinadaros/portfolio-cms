@@ -764,7 +764,7 @@
     video: {
       label: 'Video', desc: 'Upload, YouTube oder Vimeo',
       create: function () {
-        return { source: 'youtube', url: '', media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } };
+        return { source: 'youtube', url: '', more: [], media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } };
       },
       form: function (d, rerender) {
         var parts = [el('div', { class: 'opts' }, [
@@ -782,9 +782,48 @@
           var placeholders = { youtube: 'https://www.youtube.com/watch?v=…', vimeo: 'https://vimeo.com/123456789' };
           var input = el('input', { type: 'url', placeholder: placeholders[d.source] || 'https://…/video.mp4' });
           input.value = d.url || '';
-          input.addEventListener('input', function () { d.url = input.value.trim(); refreshSummary(); });
-          parts.push(el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse des Videos' }), input]));
+          input.addEventListener('input', function () {
+            d.url = input.value.trim();
+            refreshSummary();
+            // Quelle aus der Adresse erkennen (YouTube, Vimeo, MP4-Link), damit man nur den Link einfügen muss
+            var found = /youtu\.?be/i.test(d.url) ? 'youtube' : /vimeo\.com/i.test(d.url) ? 'vimeo' : /\.(mp4|webm|mov)(\?|$)/i.test(d.url) ? 'link' : '';
+            if (found && found !== d.source) { d.source = found; rerender(); markDirty(); }
+          });
+          parts.push(el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse des Videos (Link einfügen, die Quelle wird erkannt)' }), input]));
         }
+        // Weitere Videos im selben Block: ein Feld pro Link. Enter übernimmt den Link und öffnet ein neues leeres Feld.
+        if (!Array.isArray(d.more)) d.more = [];
+        var moreList = el('div', { class: 'more-links' });
+        var syncMore = function () {
+          d.more = Array.prototype.map.call(moreList.querySelectorAll('input'), function (i) { return i.value.trim(); }).filter(Boolean);
+          refreshSummary();
+        };
+        var addMore = function (value, focus) {
+          var input = el('input', { type: 'url', placeholder: 'https://… (YouTube, Vimeo oder MP4)', 'aria-label': 'Weiteres Video' });
+          input.value = value || '';
+          var row = el('div', { class: 'more-links__row' }, [
+            input,
+            el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Link entfernen', 'aria-label': 'Link entfernen', text: '✕', onclick: function () {
+              row.remove();
+              if (!moreList.querySelector('input')) addMore('', false);
+              syncMore();
+              markDirty();
+            } })
+          ]);
+          input.addEventListener('input', syncMore);
+          input.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter') return;
+            e.preventDefault(); // nicht das ganze Formular absenden
+            if (input.value.trim() === '') return;
+            var next = row.nextElementSibling && row.nextElementSibling.querySelector('input');
+            if (next && next.value === '') next.focus(); else addMore('', true);
+          });
+          moreList.appendChild(row);
+          if (focus) input.focus();
+        };
+        d.more.forEach(function (u) { addMore(u, false); });
+        addMore('', false); // immer ein leeres Feld am Ende
+        parts.push(el('div', { class: 'field' }, [el('span', { class: 'field__label', text: 'Weitere Videos (optional): Link einfügen und Enter drücken' }), moreList]));
         if (d.source === 'upload' || d.source === 'link') {
           parts.push(checkField(d, 'loop', 'Automatisch als Loop abspielen (ohne Ton, ohne Steuerung) – gut für kurze Clips'));
           parts.push(mediaField(d, 'poster_id', 'image', 'Vorschaubild (optional)', { alt: false }));
@@ -793,11 +832,13 @@
         }
         parts.push(inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false,
           function () { return styleSelect(d, 'caption_style', 'Textstil Bildunterschrift', allStyles('Standard (Caption)')); }));
+        parts.push(el('p', { class: 'hint', text: 'Mit weiteren Links oder mehreren Video-Blöcken direkt untereinander entsteht auf der Website ein Slider mit ‹ 1 / 3 ›.' }));
         return parts;
       },
       summary: function (d) {
         if (d.source === 'upload') { var m = CMS.media[d.media_id]; return m ? m.name : ''; }
-        return d.url || '';
+        var n = (d.more || []).length;
+        return (d.url || '') + (n ? ' + ' + n + ' weitere' : '');
       }
     },
     gallery: {

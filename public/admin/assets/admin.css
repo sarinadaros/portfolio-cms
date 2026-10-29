@@ -3043,3 +3043,19 @@ select.format-select:hover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
+
+/* Video-Block: weitere Links, ein Feld pro Link */
+.more-links {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.more-links__row {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.more-links__row input {
+  flex: 1;
+}

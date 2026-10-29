@@ -189,6 +189,7 @@ function t(string $key): string
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],
         'gallery' => ['de' => 'Bildergalerie', 'en' => 'Image gallery'],
+        'videos' => ['de' => 'Videos', 'en' => 'Videos'],
         'testimonials' => ['de' => 'Stimmen von Kundinnen und Kunden', 'en' => 'Testimonials'],
         'close' => ['de' => 'Schliessen', 'en' => 'Close'],
         'prev' => ['de' => 'Zurück', 'en' => 'Previous'],

@@ -189,7 +189,7 @@ function normalize_block(string $type, array $d): array
 
         case 'video':
             return [
-                'source' => pick($d['source'] ?? '', ['upload', 'youtube', 'vimeo', 'link'], 'youtube'),
+                'source' => video_source($d),
                 'media_id' => (int) ($d['media_id'] ?? 0),
                 'poster_id' => (int) ($d['poster_id'] ?? 0),
                 'url' => trim(strip_tags((string) ($d['url'] ?? ''))),
@@ -197,6 +197,11 @@ function normalize_block(string $type, array $d): array
                 'loop' => !empty($d['loop']),
                 'caption' => clean_tr($d['caption'] ?? '', true),
                 'caption_style' => $style('caption_style'),
+                // Weitere Videos als Links (ein Link pro Zeile): zusammen mit dem ersten ein Slider
+                'more' => array_values(array_slice(array_filter(
+                    array_map(fn ($u) => trim(strip_tags((string) $u)), is_array($d['more'] ?? null) ? $d['more'] : (preg_split('~\R~', (string) ($d['more'] ?? '')) ?: [])),
+                    fn ($u) => (bool) preg_match('~^https?://~i', $u)
+                ), 0, 20)),
             ];
 
         case 'gallery':
@@ -272,16 +277,21 @@ function render_blocks(array $blocks): string
     $row = '';
     $blocks = array_values($blocks);
     foreach ($blocks as $i => $block) {
-        // Mehrere Testimonials direkt hintereinander: zusammen ein Slider (Einstellungen vom ersten)
-        if (($block['type'] ?? '') === 'testimonial') {
-            if (($blocks[$i - 1]['type'] ?? '') === 'testimonial') {
+        // Mehrere Testimonials oder Videos direkt hintereinander: zusammen ein Slider (Einstellungen vom ersten)
+        $type = (string) ($block['type'] ?? '');
+        if (in_array($type, ['testimonial', 'video'], true)) {
+            if (($blocks[$i - 1]['type'] ?? '') === $type) {
                 continue; // schon im Slider des ersten enthalten
             }
             $group = [];
-            for ($k = $i; ($blocks[$k]['type'] ?? '') === 'testimonial'; $k++) {
+            for ($k = $i; ($blocks[$k]['type'] ?? '') === $type; $k++) {
                 $group[] = $blocks[$k];
             }
-            $part = count($group) > 1 ? render_testimonial_slider($group) : render_block($block);
+            if (count($group) < 2) {
+                $part = render_block($block);
+            } else {
+                $part = $type === 'video' ? render_video_slider($group) : render_testimonial_slider($group);
+            }
         } else {
             $part = render_block($block);
         }
@@ -425,6 +435,16 @@ function render_block(array $block): string
 
         case 'video':
             $inner = render_video($d);
+            // Weitere Links im selben Block: alle Videos zusammen als Slider
+            if (!empty($d['more'])) {
+                $slides = $inner !== '' ? '<div class="slider__slide">' . $inner . '</div>' : '';
+                foreach ($d['more'] as $url) {
+                    $video = render_video(['source' => video_source(['source' => 'link', 'url' => $url]), 'url' => $url]);
+                    $slides .= $video !== '' ? '<div class="slider__slide">' . $video . '</div>' : '';
+                }
+                $count = substr_count($slides, 'class="slider__slide"');
+                $inner = $count > 1 ? slider_markup($slides, $count, t('videos'), ' slider--videos') : $inner;
+            }
             if ($inner === '') {
                 return '';
             }
@@ -584,6 +604,25 @@ function slider_markup(string $slides, int $count, string $label, string $class 
         . '</div>';
 }
 
+/** Mehrere Video-Blöcke hintereinander als ein Slider (ein Video pro Folie, gleich gross wie der Galerie-Slider) */
+function render_video_slider(array $group): string
+{
+    $slides = '';
+    $count = 0;
+    foreach ($group as $block) {
+        $inner = render_video(normalize_block('video', (array) ($block['data'] ?? [])));
+        if ($inner !== '') {
+            $slides .= '<div class="slider__slide">' . $inner . '</div>';
+            $count++;
+        }
+    }
+    if ($slides === '') {
+        return '';
+    }
+    $classes = 'block block--video w-wide' . block_style_classes($group[0]['style'] ?? []);
+    return '<section class="' . e($classes) . '">' . slider_markup($slides, $count, t('videos'), ' slider--videos') . '</section>';
+}
+
 /** Mehrere Testimonial-Blöcke hintereinander als ein Slider (eine Stimme pro Folie) */
 function render_testimonial_slider(array $group): string
 {
@@ -693,6 +732,25 @@ function render_testimonial(array $d): string
             . $projectLink
             . '</figcaption>' : '')
         . '</figure>';
+}
+
+/** Quelle eines Videos: gewählt, aber bei einem Link aus der Adresse erkannt (YouTube, Vimeo, MP4) */
+function video_source(array $d): string
+{
+    $source = pick($d['source'] ?? '', ['upload', 'youtube', 'vimeo', 'link'], 'youtube');
+    $url = (string) ($d['url'] ?? '');
+    if ($source !== 'upload' && $url !== '') {
+        if (preg_match('~youtu\.?be~i', $url)) {
+            return 'youtube';
+        }
+        if (preg_match('~vimeo\.com~i', $url)) {
+            return 'vimeo';
+        }
+        if (preg_match('~\.(mp4|webm|mov)(\?|$)~i', $url)) {
+            return 'link';
+        }
+    }
+    return $source;
 }
 
 /** YouTube-/Vimeo-Adresse in eine Einbettung umwandeln (YouTube ohne Cookies, Vimeo mit «Do not track») */
