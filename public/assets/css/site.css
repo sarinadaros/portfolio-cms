@@ -681,9 +681,10 @@ figcaption,
   margin-bottom: 0;
 }
 
+/* Layout «Grosses Titelbild oben»: bildschirmbreit, leicht zugeschnitten (etwa 2:1, höchstens 75 % der Fensterhöhe) */
 .hero__img {
   width: 100%;
-  height: min(88vh, 62vw);
+  height: min(75vh, 50vw);
   object-fit: cover;
 }
 
@@ -1024,6 +1025,56 @@ figcaption,
 
 .testimonial__details {
   color: var(--muted);
+}
+
+/* Text aufklappbar: Überschrift mit + (zu) und – (offen), feine Linie darüber und darunter */
+.text-toggle {
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--text);
+}
+
+.text-toggle + .text-toggle,
+.block--text + .block--text .text-toggle {
+  border-top: 0;
+}
+
+.text-toggle summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-s);
+  padding: var(--space-s) 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.text-toggle summary::-webkit-details-marker {
+  display: none;
+}
+
+.text-toggle summary .heading {
+  margin: 0;
+}
+
+.text-toggle summary::after {
+  content: "+";
+  flex: none;
+  font-family: var(--h3-font);
+  font-size: var(--h3-size);
+  line-height: 1;
+}
+
+.text-toggle[open] summary::after {
+  content: "–";
+}
+
+.text-toggle summary:hover .heading,
+.text-toggle summary:hover::after {
+  color: var(--accent);
+}
+
+.text-toggle .prose {
+  padding-bottom: var(--space-m);
 }
 
 /* 6. Nächstes Projekt ------------------------------------------------- */

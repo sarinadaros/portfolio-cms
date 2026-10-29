@@ -559,7 +559,7 @@
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
       create: function () {
-        return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, text_style: 'body' };
+        return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, text_style: 'body', collapsible: false };
       },
       form: function (d) {
         if (!d.heading_size) d.heading_size = 'l';
@@ -575,7 +575,8 @@
           richField(d, 'html'),
           el('div', { class: 'opts opts--tight' }, [
             selectField(d, 'text_style', 'Textstil Text', styles, refreshSummary)
-          ])
+          ]),
+          checkField(d, 'collapsible', 'Aufklappbar: auf der Website nur die Überschrift zeigen, Text öffnet sich per Klick (braucht eine Überschrift)')
         ];
       },
       summary: function (d) { return tr(d.heading).de || stripHtml(tr(d.html).de); }

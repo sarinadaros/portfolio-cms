@@ -150,6 +150,8 @@ function normalize_block(string $type, array $d): array
                 'html' => clean_tr($d['html'] ?? '', true),
                 // Textstil für den Text, z. B. «body» (Standard), «lead» oder «h2» – aus dem Corporate Design Manual
                 'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'body'),
+                // Aufklappbar: auf der Website nur die Überschrift sichtbar, der Text öffnet sich per Klick
+                'collapsible' => !empty($d['collapsible']),
             ];
 
         case 'columns':
@@ -382,6 +384,12 @@ function render_block(array $block): string
             if ($html !== '') {
                 $style = ($d['text_style'] ?? 'body') !== 'body' ? ' t-' . e($d['text_style']) : '';
                 $inner .= '<div class="prose' . $style . '">' . $html . '</div>';
+            }
+            // Aufklappbar (nur mit Überschrift): <details> funktioniert ohne JavaScript und mit Tastatur
+            if (!empty($d['collapsible']) && $heading !== '' && $html !== '') {
+                $inner = '<details class="text-toggle"><summary>'
+                    . '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . e($heading) . '</' . $tag . '>'
+                    . '</summary><div class="prose' . $style . '">' . $html . '</div></details>';
             }
             $width = 'normal'; // gut lesbare Zeilenlänge (Textbreite), in schmalen Spalten die Spaltenbreite
             break;
