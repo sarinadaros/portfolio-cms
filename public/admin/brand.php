@@ -142,11 +142,16 @@ $fixedRow = function (string $k) {
       <span role="cell"><input type="text" name="color_roles[<?= $k ?>][role]" value="<?= e($role) ?>" maxlength="60" placeholder="<?= e($def[0]) ?>" aria-label="Rolle"></span>
       <span role="cell"><input type="text" name="color_roles[<?= $k ?>][usage]" value="<?= e($usage) ?>" maxlength="60" placeholder="<?= e($def[1]) ?>" aria-label="Einsatz"></span>
       <?php // Kontrast zum Hintergrund am Schluss; nicht bei Hintergrund, Fläche und Linie (keine Schriftfarben) ?>
-      <span role="cell" class="color-roles__last">
+      <span role="cell">
         <?php if (!in_array($k, ['color_bg', 'color_surface', 'color_line'], true)): ?>
           <output class="contrast" data-contrast-for="<?= $k ?>"></output>
         <?php endif; ?>
+      </span>
+      <?php // Je eine Spalte für Duplizieren und Löschen (Hintergrund und Text lassen sich nicht löschen) ?>
+      <span role="cell" class="color-roles__action">
         <button type="button" class="icon-btn" data-color-duplicate title="Duplizieren" aria-label="Farbe duplizieren">⧉</button>
+      </span>
+      <span role="cell" class="color-roles__action">
         <?php if (isset(color_fallback()[$k])): ?>
           <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
         <?php endif; ?>
@@ -175,9 +180,11 @@ $extraRow = function (array $c, string $i) {
       </span>
       <span role="cell"><input type="text" name="<?= e($n) ?>[role]" value="<?= e($c['role']) ?>" maxlength="60" placeholder="z. B. Highlight" aria-label="Rolle"></span>
       <span role="cell"><input type="text" name="<?= e($n) ?>[usage]" value="<?= e($c['usage']) ?>" maxlength="60" placeholder="z. B. Icons, Grafiken" aria-label="Einsatz"></span>
-      <span role="cell" class="color-roles__last">
-        <output class="contrast" data-contrast-for="<?= e($key) ?>"></output>
+      <span role="cell"><output class="contrast" data-contrast-for="<?= e($key) ?>"></output></span>
+      <span role="cell" class="color-roles__action">
         <button type="button" class="icon-btn" data-color-duplicate title="Duplizieren" aria-label="Farbe duplizieren">⧉</button>
+      </span>
+      <span role="cell" class="color-roles__action">
         <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
       </span>
     </div>
@@ -289,7 +296,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
     <?php // Liste der Farben: Name, Farbe, Rolle, Einsatz, Kontrast – alles Eingabefelder. Jede Zeile hat eine feste Aufgabe auf der Website (klein darunter). ?>
     <div class="color-roles" role="table" aria-label="Farben">
       <div class="color-roles__row color-roles__head" role="row">
-        <span role="columnheader"></span><span role="columnheader">Name</span><span role="columnheader">Farbe</span><span role="columnheader">Rolle</span><span role="columnheader">Einsatz</span><span role="columnheader">Kontrast</span>
+        <span role="columnheader"></span><span role="columnheader">Name</span><span role="columnheader">Farbe</span><span role="columnheader">Rolle</span><span role="columnheader">Einsatz</span><span role="columnheader">Kontrast</span><span role="columnheader" class="color-roles__action">Duplizieren</span><span role="columnheader" class="color-roles__action">Löschen</span>
       </div>
       <div data-color-list style="display: contents">
         <?php

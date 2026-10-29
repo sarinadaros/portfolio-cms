@@ -2956,7 +2956,7 @@ select.format-select:hover {
 
 @media (min-width: 801px) {
   .color-roles__row {
-    min-width: 62rem;
+    min-width: 72rem;
   }
 }
 
@@ -2968,7 +2968,7 @@ select.format-select:hover {
 .color-roles__row {
   display: grid;
   /* feste Breiten (nicht «auto»), damit Titelzeile und alle Zeilen genau gleich ausgerichtet sind */
-  grid-template-columns: 1.5rem minmax(8rem, 1fr) 13rem minmax(8rem, 1fr) minmax(10rem, 1.3fr) 12rem;
+  grid-template-columns: 1.5rem minmax(8rem, 1fr) 13rem minmax(8rem, 1fr) minmax(10rem, 1.3fr) 9rem 5.5rem 4.5rem;
   gap: 0.4rem 1rem;
   align-items: center;
   padding: 0.6rem 0;
@@ -3005,10 +3005,8 @@ select.format-select:hover {
   grid-column: 1 / -1;
 }
 
-.color-roles__last {
-  display: flex;
-  gap: 0.4rem;
-  align-items: center;
+.color-roles__action {
+  text-align: center;
 }
 
 [data-extra-add] {
