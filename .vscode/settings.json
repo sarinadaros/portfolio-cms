@@ -1,6 +1,6 @@
 {
   "files.exclude": { "public/uploads/sizes": true },
-  "search.exclude": { "public/uploads": true, "data": true, "public/assets/js/vendor": true },
+  "search.exclude": { "public/uploads": true, "data": true },
   "editor.tabSize": 4,
   "[css]": { "editor.tabSize": 2 },
   "[javascript]": { "editor.tabSize": 2 },

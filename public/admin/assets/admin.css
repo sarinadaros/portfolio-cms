@@ -2481,9 +2481,10 @@ dialog::backdrop {
     top: 2.3rem;
     right: 0.4rem;
     z-index: 30;
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: row; /* Knöpfe nebeneinander */
+    align-items: center;
     gap: 0.15rem;
+    white-space: nowrap;
     padding: 0.35rem;
     background: var(--a-panel);
     border: 1px solid var(--a-line-strong);
@@ -2495,14 +2496,10 @@ dialog::backdrop {
     display: flex;
   }
 
-  .block-card__tools .icon-btn {
-    width: 100%;
-  }
-
-  /* Fenster «Einstellungen» öffnet im Menü nach links, damit es nicht über den Rand geht */
+  /* Fenster «Einstellungen» öffnet unter dem Menü, rechtsbündig */
   .block-card__tools .style-pop__panel {
-    right: calc(100% + 0.4rem);
-    top: 0;
+    right: 0;
+    top: calc(100% + 0.5rem);
   }
 }
 

@@ -55,7 +55,6 @@ function setting_defaults(): array
         'grid_columns' => 2,
         'card_ratio' => '4/3',
         'header_sticky' => true,
-        'smooth_scroll' => true,
 
         // Frühere Footer-Einstellung: nur noch für die Übernahme in den Block-Footer (footer_default_blocks())
         'socials' => [],

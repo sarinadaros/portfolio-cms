@@ -22,8 +22,8 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Footer:** eigene Admin-Seite, aus Blöcken aufgebaut wie eine Seite (Text, Spalten, Bild, Buttons, Links, Copyright, Trennlinie, Abstand); gilt für alle Seiten und Projekte
 - **Header:** eigene Admin-Seite. Im Editor jeder Seite steht der Header oben als gesperrter Block (nur ansehen, bearbeitet wird er unter «Header»). Menüpunkte zu Seiten, Projekten oder externen Links hinzufügen, mit ↑ ↓ sortieren, entfernen; eigener Text pro Punkt möglich. Entwürfe erscheinen nicht. Auf dem Handy automatisch Burger-Menü
 - **Corporate Design Manual:** das Design-System an einem Ort. 7 Farben (Primär, Sekundär, Hintergrund, Text, Akzent, Fläche, Nebentext), Textstile wie in Figma: 6 Grundstile (H1, H2, H3, Lead, Body, Caption) und beliebig viele eigene (z. B. «Button», ergibt die Klasse `.t-button`). Pro Stil Schrift, Grösse Desktop und Mobile (in pt, px-Wert zur Kontrolle daneben), Schriftschnitt, Zeilenhöhe, Laufweite und Farbe, mit Live-Vorschau. Dazu Abstände S/M/L und Breiten in px, Ecken-Rundung, Mobile-Breite und Logo. Alles wird als CSS-Variablen ausgegeben (`inc/views/design.php`)
-- **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste, weiches Scrollen
-- **Flüssiges Scrolling:** Lenis, Kopfzeile verschwindet beim Runterscrollen (Animationen beim Scrollen folgen später). Respektiert «Bewegung reduzieren»
+- **Darstellung** in den Einstellungen: Spalten und Bildformat der Projektliste
+- **Scrollen:** normales Scrollen des Browsers, Kopfzeile verschwindet beim Runterscrollen (Animationen und weiches Scrollen folgen evtl. später). Respektiert «Bewegung reduzieren»
 - **Responsive** von Handy bis grossem Bildschirm, auch im Admin
 - **Mehrsprachig vorbereitet:** Englisch ist eingebaut, aber ausgeschaltet und im Admin ausgeblendet (einschalten über `english_enabled` in `inc/settings.php`); fehlende Übersetzungen zeigen Deutsch
 - **SEO:** pro Seite Titel und Beschreibung mit Google-Vorschau und Zeichenzähler, eigenes Bild beim Teilen, «Nicht bei Google anzeigen» (z. B. Impressum); Hinweis bei Bildern ohne Alt-Text; vollständige Teilen-Vorschau (Open Graph, X), strukturierte Daten für Google (JSON-LD: Website, Person aus dem Profil, Projekte als kreatives Werk), Sitemap mit Titelbildern, `noindex` während der Testphase
@@ -52,7 +52,6 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 | Backend | PHP 8.1+ ohne Framework | läuft auf dem Infomaniak-Hosting, überschaubar |
 | Datenbank | SQLite (eine Datei) | keine Einrichtung, einfaches Backup |
 | Frontend | HTML, CSS, wenig JavaScript | volle Kontrolle über das Design |
-| Scrollen | [Lenis](https://github.com/darkroomengineering/lenis) (lokal eingebunden, MIT) | weiches Scrollen ohne externe Server |
 | Admin | Vanilla JavaScript | keine Build-Tools nötig |
 
 Blöcke werden pro Seite als JSON gespeichert, übersetzbare Felder als `{"de": "...", "en": "..."}`.

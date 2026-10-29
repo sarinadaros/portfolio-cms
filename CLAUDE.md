@@ -26,7 +26,7 @@ Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf e
 - **Kein Framework, keine Build-Tools, kein npm** im Projekt. Reines PHP, HTML, CSS und Vanilla JavaScript.
 - **Datenbank:** SQLite in `data/cms.sqlite`, Zugriff über `db()` und `q()` in `inc/db.php`.
 - **Datenbank-Änderungen nur über Migrationen** in `inc/db.php`: neuen Schritt unten anhängen (nächste Nummer), bestehende Schritte nie ändern. Bestehende Inhalte müssen erhalten bleiben.
-- **Externe Bibliotheken** nur lokal einbinden (wie Lenis in `public/assets/js/vendor/`), keine CDNs (Datenschutz).
+- **Externe Bibliotheken** nur lokal einbinden (in `public/assets/js/vendor/`), keine CDNs (Datenschutz).
 - Besucher bekommen **keine Cookies**.
 
 ## Aufbau

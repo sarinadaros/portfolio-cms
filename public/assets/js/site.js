@@ -1,28 +1,15 @@
 /*
- * Website-Skript: Menü, Filter, Lightbox, Smooth Scrolling.
- * Ohne Bibliotheken ausser Lenis (assets/js/vendor/lenis.min.js) für das weiche Scrollen.
+ * Website-Skript: Menü, Kopfzeile beim Scrollen, Filter, Lightbox. Ohne Bibliotheken.
  */
 (function () {
   'use strict';
 
   var root = document.documentElement;
   root.classList.add('js');
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* Smooth Scrolling ------------------------------------------------ */
-  var lenis = null;
-  if (window.Lenis && !reduceMotion) {
-    lenis = new window.Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
-    var raf = function (time) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    requestAnimationFrame(raf);
-  }
+  /* Seite hinter Menü oder Lightbox nicht scrollen lassen */
   var lockScroll = function (locked) {
-    if (lenis) {
-      locked ? lenis.stop() : lenis.start();
-    }
+    document.body.style.overflow = locked ? 'hidden' : '';
   };
 
   /* Menü auf dem Handy ---------------------------------------------- */
@@ -81,7 +68,6 @@
         var show = value === '' || cats.indexOf(value) !== -1;
         card.hidden = !show;
       });
-      if (lenis) lenis.resize();
     };
     buttons.forEach(function (b) {
       b.addEventListener('click', function () {
@@ -126,14 +112,12 @@
       lb.hidden = false;
       requestAnimationFrame(function () { lb.classList.add('is-open'); });
       lockScroll(true);
-      document.body.style.overflow = 'hidden';
       lb.querySelector('[data-lb-close]').focus();
     };
     var close = function () {
       lb.classList.remove('is-open');
       setTimeout(function () { lb.hidden = true; img.removeAttribute('src'); }, 250);
       lockScroll(false);
-      document.body.style.overflow = '';
       if (lastFocus) lastFocus.focus();
     };
 

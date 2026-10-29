@@ -131,9 +131,6 @@ if (setting('header_sticky')) {
   <p class="lightbox__count" data-lb-count></p>
 </div>
 
-<?php if (setting('smooth_scroll')): ?>
-<script src="<?= e(asset('assets/js/vendor/lenis.min.js')) ?>" defer></script>
-<?php endif; ?>
 <script src="<?= e(asset('assets/js/site.js')) ?>" defer></script>
 </body>
 </html>
