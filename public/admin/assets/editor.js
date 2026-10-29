@@ -1160,6 +1160,24 @@
     show();
   });
 
+  /* Titel-Kasten zuklappbar: Klick auf die Kopfzeile oder ▾. Zugeklappt steht der Titel in der Kopfzeile. */
+  var titleCard = document.querySelector('[data-title-card]');
+  if (titleCard) {
+    var titleBtn = titleCard.querySelector('[data-title-collapse]');
+    var titleSummary = titleCard.querySelector('[data-title-summary]');
+    var titleInput = titleCard.querySelector('input[name="title[de]"]');
+    var toggleTitle = function () {
+      var closed = titleCard.classList.toggle('is-collapsed');
+      titleBtn.textContent = closed ? '▸' : '▾';
+      titleBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
+      titleSummary.textContent = closed ? titleInput.value : '';
+    };
+    titleCard.querySelector('.block-card__head').addEventListener('click', function (e) {
+      if (e.target.closest('a, input, select') || (e.target.closest('button') && e.target !== titleBtn)) return;
+      toggleTitle();
+    });
+  }
+
   /* Titel-Kasten: «H1» oder «nicht sichtbar», je nach Häkchen «Titel auf der Seite anzeigen» */
   var titleLevel = document.querySelector('[data-title-level]');
   var showTitle = form.querySelector('input[type=checkbox][name="show_title"]');

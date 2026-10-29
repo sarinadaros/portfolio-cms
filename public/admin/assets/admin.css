@@ -932,9 +932,8 @@ body.no-en .only-en {
   cursor: pointer; /* Klick klappt den Block zu/auf */
 }
 
-/* Gesperrte Kästen (Header, Footer) und der Titel lassen sich nicht zuklappen */
-.block-card--locked .block-card__head,
-.block-card--title .block-card__head {
+/* Gesperrte Kästen (Header, Footer) lassen sich nicht zuklappen, der Titel schon */
+.block-card--locked .block-card__head {
   cursor: default;
 }
 

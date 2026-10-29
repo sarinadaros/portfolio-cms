@@ -209,7 +209,8 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
       </div>
     <?php endif; ?>
     <?php // Titel: im gleichen Kasten wie die Blöcke, aber fest an dieser Stelle (ergibt Adresse, Menü-Text und Browser-Titel) ?>
-    <div class="block-card block-card--title">
+    <?php // Zuklappbar wie die Blöcke: Klick auf die Kopfzeile oder auf ▾ (editor.js) ?>
+    <div class="block-card block-card--title" data-title-card>
       <div class="block-card__head">
         <?php if ($isTemplate): ?>
           <span class="block-card__type">Name der Vorlage</span>
@@ -218,11 +219,19 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <span class="block-card__type">Titel</span>
           <span class="block-card__tag" data-title-level data-shown="H1" data-hidden="nicht sichtbar"><?= $type === 'project' || $entry['show_title'] ? 'H1' : 'nicht sichtbar' ?></span>
         <?php endif; ?>
+        <span class="block-card__summary" data-title-summary></span>
+        <button type="button" class="icon-btn" data-title-collapse aria-expanded="true" aria-label="Titel ein- oder ausklappen" title="Ein-/Ausklappen">▾</button>
       </div>
       <div class="block-card__body">
         <input class="title-input lang-de" type="text" name="title[de]" value="<?= $val($entry['title'], 'de') ?>" placeholder="<?= $isTemplate ? 'Name der Vorlage' : 'Titel' ?>" aria-label="Titel" required>
         <?php if (!$isTemplate): ?>
           <input class="title-input lang-en" type="text" name="title[en]" value="<?= $val($entry['title'], 'en') ?>" placeholder="Title (English)" aria-label="Titel Englisch">
+          <?php // Titel auf der Website zeigen oder ausblenden (Projekte zeigen ihn immer) ?>
+          <?php if ($type === 'page'): ?>
+            <label class="check"><input type="checkbox" name="show_title" value="1" <?= $entry['show_title'] ? 'checked' : '' ?>> Titel auf der Seite anzeigen</label>
+          <?php else: ?>
+            <input type="hidden" name="show_title" value="1">
+          <?php endif; ?>
           <?php // Textstil des Titels auf der Website (Standard H1) ?>
           <div class="opts opts--tight">
             <label class="field">
@@ -305,11 +314,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           </div>
           <p class="hint">Erscheint oben auf der Seite (je nach Layout), in der Projektliste und beim Teilen. Ohne Titelbild nimmt die Projektliste das erste Bild.</p>
         </div>
-        <?php if ($type === 'page'): ?>
-          <label class="check"><input type="checkbox" name="show_title" value="1" <?= $entry['show_title'] ? 'checked' : '' ?>> Titel auf der Seite anzeigen</label>
-        <?php else: ?>
-          <input type="hidden" name="show_title" value="1">
-        <?php endif; ?>
       <?php endif; ?>
     </details>
 
