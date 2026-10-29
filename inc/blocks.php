@@ -86,7 +86,7 @@ function normalize_blocks(mixed $raw): array
     return $out;
 }
 
-/** Einstellungen, die jeder Block hat («Einstellungen» oben rechts im Block): Hintergrund, Abstand oben/unten, Animation beim Einblenden */
+/** Einstellungen, die jeder Block hat («Einstellungen» oben rechts im Block): Spalten, Hintergrund, Abstand oben/unten */
 function normalize_block_style(array $s): array
 {
     return [
@@ -94,9 +94,6 @@ function normalize_block_style(array $s): array
         'bg_mode' => pick($s['bg_mode'] ?? '', ['band', 'box'], 'band'),
         'pt' => pick($s['pt'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
         'pb' => pick($s['pb'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
-        // «up» (von unten) ist der Standard, so wie alle Blöcke bisher eingeblendet wurden
-        'anim' => pick($s['anim'] ?? '', ['up', 'none', 'fade', 'left', 'zoom'], 'up'),
-        'delay' => pick($s['delay'] ?? '', ['0', '150', '300', '500'], '0'),
         // Raster mit 3 Spalten: full = 3 Spalten, twothirds = 2 Spalten, third = 1 Spalte, half = Hälfte.
         // Schmalere Blöcke nacheinander stehen nebeneinander.
         'span' => pick($s['span'] ?? '', ['full', 'half', 'third', 'twothirds'], 'full'),
@@ -298,12 +295,6 @@ function block_style_classes(array $s): string
     if ($s['pb'] !== 'auto') {
         $classes .= ' pb-' . $s['pb'];
     }
-    if ($s['anim'] !== 'up') {
-        $classes .= ' anim-' . $s['anim'];
-    }
-    if ($s['delay'] !== '0') {
-        $classes .= ' delay-' . $s['delay'];
-    }
     if ($s['span'] !== 'full') {
         $classes .= ' span-' . $s['span'];
         if ($s['start'] !== 'auto') {
@@ -477,7 +468,7 @@ function render_block(array $block): string
     }
 
     $classes = 'block block--' . $type . ' w-' . $width . block_style_classes($block['style'] ?? []);
-    return '<section class="' . e($classes) . '" data-reveal>' . $inner . '</section>';
+    return '<section class="' . e($classes) . '">' . $inner . '</section>';
 }
 
 /** Bildunterschrift aus dem Feld «caption», leer wenn keine */

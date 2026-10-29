@@ -1,5 +1,5 @@
 /*
- * Website-Skript: Menü, Einblenden beim Scrollen, Filter, Lightbox, Smooth Scrolling.
+ * Website-Skript: Menü, Filter, Lightbox, Smooth Scrolling.
  * Ohne Bibliotheken ausser Lenis (assets/js/vendor/lenis.min.js) für das weiche Scrollen.
  */
 (function () {
@@ -65,29 +65,6 @@
     }, { passive: true });
   }
 
-  /* Einblenden beim Scrollen ---------------------------------------- */
-  var revealItems = document.querySelectorAll('[data-reveal], .card');
-  if ('IntersectionObserver' in window && !document.body.classList.contains('no-anim')) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          io.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.01 });
-
-    // Karten in einer Reihe leicht nacheinander einblenden
-    document.querySelectorAll('[data-project-grid]').forEach(function (grid) {
-      grid.querySelectorAll('.card').forEach(function (card, i) {
-        card.style.transitionDelay = ((i % 3) * 0.08) + 's';
-      });
-    });
-    revealItems.forEach(function (el) { io.observe(el); });
-  } else {
-    revealItems.forEach(function (el) { el.classList.add('is-visible'); });
-  }
-
   /* Projektfilter --------------------------------------------------- */
   document.querySelectorAll('.filter').forEach(function (bar) {
     var grid = bar.nextElementSibling;
@@ -103,7 +80,6 @@
         var cats = (card.getAttribute('data-cats') || '').split(' ');
         var show = value === '' || cats.indexOf(value) !== -1;
         card.hidden = !show;
-        if (show) card.classList.add('is-visible');
       });
       if (lenis) lenis.resize();
     };

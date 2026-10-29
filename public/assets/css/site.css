@@ -12,7 +12,7 @@
  *  6. Projektraster und Filter
  *  7. Lightbox
  *  8. Footer
- *  9. Einblenden beim Scrollen
+ *  9. Bewegung reduzieren
  * 10. Smooth Scrolling (Lenis)
  */
 
@@ -344,6 +344,12 @@ figcaption,
   color: inherit;
   text-decoration: none;
 }
+/* Button mitten im Text (im Editor: Text markieren → «Button») */
+.prose a.button {
+  text-decoration: none;
+  margin-block: 0.25em;
+}
+
 .button--primary {
   background: var(--text);
   border-color: var(--text);
@@ -541,18 +547,49 @@ figcaption,
   margin: 1.5rem 0 0;
 }
 
-/* Projektinfos: klein, links unter dem Titel, je «Jahr 2025» auf einer Zeile.
-   Schrift kommt aus dem gewählten Textstil (Standard Caption). */
-.entry-meta {
-  margin: 1rem 0 0;
+/* Projektseite: links eine schmale Spalte mit den Projektinfos (bleibt beim Scrollen stehen),
+   rechts Titelbild und Blöcke. Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
+.project-layout {
   display: grid;
-  gap: 0.2rem;
-  justify-items: start;
+  grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr);
+  gap: var(--space-m);
+  align-items: start;
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  margin: var(--space-m) auto 0;
+  padding-inline: var(--gutter);
+}
+
+.project-layout--no-info {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.project-aside {
+  position: sticky;
+  top: var(--space-m);
+}
+
+/* In der rechten Spalte füllen Blöcke die Spalte (statt der ganzen Seitenbreite) */
+.project-content > .block,
+.project-content .blocks > .block,
+.project-content .blocks > .block-row {
+  max-width: none;
+  padding-inline: 0;
+}
+
+.project-content > .block:first-child,
+.project-content .blocks > :first-child {
+  margin-top: 0;
+}
+
+/* Projektinfos: klein, je «Jahr 2025» auf einer Zeile. Schrift aus dem gewählten Textstil (Standard Caption). */
+.entry-meta {
+  margin: 0;
+  display: grid;
+  gap: 0.6rem;
 }
 
 .entry-meta > div {
-  display: flex;
-  gap: 0.5em;
+  display: grid;
 }
 
 .entry-meta dt {
@@ -1068,47 +1105,8 @@ figcaption,
   color: #f5c86b;
 }
 
-/* 9. Einblenden beim Scrollen ---------------------------------------- */
-
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-/* Animation pro Block (im Editor unter «Gestaltung»). Standard ist «von unten» (oben). */
-.js [data-reveal].anim-fade:not(.is-visible) { transform: none; }
-.js [data-reveal].anim-left:not(.is-visible) { transform: translateX(-40px); }
-.js [data-reveal].anim-zoom:not(.is-visible) { transform: scale(0.94); }
-.js [data-reveal].anim-none { opacity: 1; transform: none; transition: none; }
-
-/* Verzögerung, z. B. damit zwei Blöcke nacheinander erscheinen */
-.js [data-reveal].delay-150 { transition-delay: 0.15s; }
-.js [data-reveal].delay-300 { transition-delay: 0.3s; }
-.js [data-reveal].delay-500 { transition-delay: 0.5s; }
-
-.js [data-reveal].is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-.js .card {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.js .card.is-visible {
-  opacity: 1;
-  transform: none;
-}
-
-.no-anim [data-reveal],
-.no-anim .card {
-  opacity: 1 !important;
-  transform: none !important;
-  transition: none !important;
-}
+/* 9. Bewegung reduzieren -------------------------------------------- */
+/* Animationen beim Scrollen kommen später mit dem Figma-Design dazu. */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -1116,14 +1114,6 @@ figcaption,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-
-  /* «Bewegung reduzieren»: alles sofort sichtbar, auch bei «von links» oder «Zoom» */
-  .js [data-reveal],
-  .js .card {
-    opacity: 1 !important;
-    transform: none !important;
-    transition-delay: 0s !important;
   }
 }
 

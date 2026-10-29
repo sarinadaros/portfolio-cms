@@ -73,6 +73,8 @@ foreach ($styles as $st) {
 @media (max-width: <?= $breakpoint ?>px) {
   .block-row { grid-template-columns: minmax(0, 1fr); }
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
+  .project-layout { grid-template-columns: minmax(0, 1fr); }
+  .project-aside { position: static; }
   :root {
 <?php foreach ($styles as $key => $st): ?>
     --<?= $key ?>-size: <?= $st['size_m'] ?>;

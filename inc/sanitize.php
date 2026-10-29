@@ -74,7 +74,10 @@ function clean_html(string $html): string
             }
 
             // Alle Attribute entfernen, ausser einem sicheren Link (Prüfung wie bei clean_url)
+            // und der Klasse «button button--primary/secondary» (Link als Button im Text)
             $href = $tag === 'a' ? clean_url($child->getAttribute('href')) : '';
+            $buttonClass = $tag === 'a' && in_array(trim($child->getAttribute('class')), ['button button--primary', 'button button--secondary'], true)
+                ? trim($child->getAttribute('class')) : '';
             $blank = $tag === 'a' && $child->getAttribute('target') === '_blank';
             foreach (iterator_to_array($child->attributes ?? []) as $attr) {
                 $child->removeAttribute($attr->name);
@@ -82,6 +85,9 @@ function clean_html(string $html): string
             if ($tag === 'a') {
                 if ($href !== '') {
                     $child->setAttribute('href', $href);
+                    if ($buttonClass !== '') {
+                        $child->setAttribute('class', $buttonClass);
+                    }
                     if ($blank || preg_match('~^https?://~i', $href)) {
                         $child->setAttribute('target', '_blank');
                         $child->setAttribute('rel', 'noopener');

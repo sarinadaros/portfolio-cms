@@ -41,7 +41,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'noindex' => !empty($_POST['noindex']),
         'grid_columns' => $int('grid_columns', 1, 4),
         'card_ratio' => $choice('card_ratio', ['4/3', '3/2', '16/9', '1/1', '3/4']),
-        'animations' => !empty($_POST['animations']),
         'smooth_scroll' => !empty($_POST['smooth_scroll']),
     ]);
     flash('Einstellungen gespeichert.');
@@ -129,8 +128,7 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
 
     <h3 class="field__label" style="margin-top:.5rem">Bewegung</h3>
     <label class="check"><input type="checkbox" name="smooth_scroll" value="1" <?= $chk('smooth_scroll') ?>> Weiches Scrollen (Lenis)</label>
-    <label class="check"><input type="checkbox" name="animations" value="1" <?= $chk('animations') ?>> Inhalte beim Scrollen sanft einblenden</label>
-    <p class="hint">Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, sieht automatisch keine Animationen.</p>
+    <p class="hint">Wer im Betriebssystem «Bewegung reduzieren» eingestellt hat, bekommt kein weiches Scrollen.</p>
   </section>
 
   <?php /* Englisch ist ausgeblendet (nicht gebraucht). Zum Einschalten: 'english_enabled' in inc/settings.php auf true setzen. */ ?>

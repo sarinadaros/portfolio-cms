@@ -17,9 +17,6 @@ $bodyClass = 'view-' . $view;
 if (setting('header_sticky')) {
     $bodyClass .= ' header-sticky';
 }
-if (!setting('animations')) {
-    $bodyClass .= ' no-anim';
-}
 ?>
 <!doctype html>
 <html lang="<?= lang() === 'en' ? 'en' : 'de-CH' ?>">

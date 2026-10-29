@@ -144,18 +144,103 @@
       document.execCommand(name, false, value || null);
       sync();
     }
-    function link() {
+    /*
+     * Leiste bei markiertem Text: Adresse eingeben, dann «Link» oder «Button».
+     * Ersetzt das frühere Browser-Fenster. Die Markierung wird gemerkt, weil das Adressfeld den Fokus bekommt.
+     */
+    var savedRange = null;
+    var urlInput = el('input', { type: 'text', class: 'rte__url', placeholder: 'https://… oder /kontakt oder name@mail.ch', 'aria-label': 'Adresse' });
+    var removeBtn = el('button', { type: 'button', text: 'Entfernen', title: 'Link oder Button entfernen' });
+    var bubble = el('div', { class: 'rte__bubble', hidden: true }, [
+      urlInput,
+      el('button', { type: 'button', text: 'Link', title: 'Als normalen Link', onclick: function () { applyLink(false); } }),
+      el('button', { type: 'button', text: 'Button', title: 'Als Button', onclick: function () { applyLink(true); } }),
+      removeBtn
+    ]);
+    bubble.addEventListener('mousedown', function (e) { if (e.target !== urlInput) e.preventDefault(); });
+
+    function linkAtSelection() {
       var sel = window.getSelection();
-      var a = sel && sel.anchorNode ? (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement).closest('a') : null;
-      var current = a ? a.getAttribute('href') : 'https://';
-      var url = prompt('Link-Adresse (leer lassen, um den Link zu entfernen):', current);
-      if (url === null) return;
-      url = url.trim();
-      if (url === '' || url === 'https://') { cmd('unlink'); return; }
+      if (!sel || !sel.anchorNode || !area.contains(sel.anchorNode)) return null;
+      var node = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      return node.closest('a');
+    }
+    function showBubble(focusInput) {
+      var sel = window.getSelection();
+      if (!sel || !sel.rangeCount || !area.contains(sel.anchorNode)) return;
+      var a = linkAtSelection();
+      if (sel.isCollapsed && !a) return; // nichts markiert
+      savedRange = sel.getRangeAt(0).cloneRange();
+      urlInput.value = a ? a.getAttribute('href') : '';
+      removeBtn.hidden = !a;
+      var rect = savedRange.getBoundingClientRect();
+      var box = wrapNode.getBoundingClientRect();
+      bubble.hidden = false;
+      bubble.style.top = (rect.bottom - box.top + 6) + 'px';
+      bubble.style.left = Math.max(0, Math.min(rect.left - box.left, box.width - bubble.offsetWidth)) + 'px';
+      if (focusInput) urlInput.focus();
+    }
+    function hideBubble() { bubble.hidden = true; savedRange = null; }
+    function restoreSelection() {
+      if (!savedRange) return;
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    }
+    function applyLink(asButton) {
+      var url = urlInput.value.trim();
+      if (url === '' || url === 'https://') return;
       if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(url)) url = 'mailto:' + url;
       else if (!/^(https?:|mailto:|tel:|\/|#)/i.test(url)) url = 'https://' + url;
-      cmd('createLink', url);
+      area.focus();
+      restoreSelection();
+      // Cursor steht nur in einem bestehenden Link: den ganzen Link ändern
+      var existing = linkAtSelection();
+      if (existing && window.getSelection().isCollapsed) {
+        var whole = document.createRange();
+        whole.selectNodeContents(existing);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(whole);
+      }
+      document.execCommand('createLink', false, url);
+      var a = linkAtSelection();
+      if (a) {
+        if (asButton) a.className = 'button button--primary'; else a.removeAttribute('class');
+      }
+      sync();
+      hideBubble();
     }
+    removeBtn.addEventListener('click', function () {
+      area.focus();
+      restoreSelection();
+      var a = linkAtSelection();
+      if (a) {
+        var range = document.createRange();
+        range.selectNodeContents(a);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      document.execCommand('unlink');
+      sync();
+      hideBubble();
+    });
+    urlInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyLink(false); }
+      if (e.key === 'Escape') { hideBubble(); area.focus(); }
+    });
+    urlInput.addEventListener('input', function (e) { e.stopPropagation(); }); // betrifft nicht den Seiteninhalt
+    area.addEventListener('mouseup', function () { setTimeout(function () { showBubble(false); }, 0); });
+    area.addEventListener('keyup', function (e) {
+      if (e.shiftKey || e.key.indexOf('Arrow') === 0) showBubble(false);
+    });
+    area.addEventListener('blur', function () {
+      setTimeout(function () { if (!bubble.contains(document.activeElement)) hideBubble(); }, 150);
+    });
+    urlInput.addEventListener('blur', function () {
+      setTimeout(function () { if (!bubble.contains(document.activeElement) && document.activeElement !== area) hideBubble(); }, 150);
+    });
+    function link() { showBubble(true); }
     var btn = function (label, title, fn) {
       return el('button', { type: 'button', title: title, html: label, onmousedown: function (e) { e.preventDefault(); }, onclick: fn });
     };
@@ -201,7 +286,8 @@
         cmd('removeFormat'); cmd('unlink'); cmd('formatBlock', '<p>'); markActive();
       })
     ]);
-    return el('div', { class: 'rte lang-' + lang }, [bar, area]);
+    var wrapNode = el('div', { class: 'rte lang-' + lang }, [bar, area, bubble]);
+    return wrapNode;
   }
 
   /** Bild- oder Video-Feld mit Vorschau, Auswahl aus der Mediathek und Hochladen per Ziehen */
@@ -886,18 +972,18 @@
   }
 
   /**
-   * «Einstellungen» des Blocks: Breite, Hintergrund, Abstand, Animation – gleich für alle Blöcke.
+   * «Einstellungen» des Blocks: Spalten, Hintergrund, Abstand – gleich für alle Blöcke.
    * Knopf oben rechts im Block, öffnet ein kleines schwebendes Fenster (spart Platz im Block).
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', anim: 'up', delay: '0', span: 'full', start: 'auto' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.anim !== 'up' || s.delay !== '0' || s.span !== 'full' || s.start !== 'auto';
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto';
       toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
     var fill = function () {
@@ -929,16 +1015,6 @@
       }
       opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions, mark));
       opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions, mark));
-      opts.appendChild(selectField(s, 'anim', 'Animation beim Einblenden', [
-        ['none', 'Keine'],
-        ['fade', 'Einblenden'],
-        ['up', 'Von unten (Standard)'],
-        ['left', 'Von links'],
-        ['zoom', 'Zoom']
-      ], mark));
-      opts.appendChild(selectField(s, 'delay', 'Verzögerung', [
-        ['0', 'Keine'], ['150', '0,15 Sekunden'], ['300', '0,3 Sekunden'], ['500', '0,5 Sekunden']
-      ], mark));
       mark();
     };
     fill();
