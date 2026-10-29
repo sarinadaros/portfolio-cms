@@ -152,7 +152,9 @@ function inline_html(string $html, bool $links = false): string
 {
     // $links: Links und Buttons behalten (z. B. Einleitung); Adresse und Klasse wurden von clean_html() geprüft
     $html = preg_replace('~</p>\s*<p>~', '<br>', $html) ?? '';
-    return trim(strip_tags($html, '<strong><em><br><span>' . ($links ? '<a>' : '')));
+    $html = trim(strip_tags($html, '<strong><em><br><span>' . ($links ? '<a>' : '')));
+    // Leere Zeilen am Anfang und Ende weglassen (z. B. aus Versehen zweimal Enter gedrückt)
+    return trim(preg_replace('~^(\s*<br\s*/?>)+|(<br\s*/?>\s*)+$~i', '', $html) ?? $html);
 }
 
 /** Formatierten Text als reinen Text (z. B. für Google, Browser-Tab, Attribute) */

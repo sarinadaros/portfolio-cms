@@ -748,6 +748,18 @@ figcaption,
   overflow: hidden;
 }
 
+/* Video-Block (YouTube, Vimeo, eigenes Video): gleich wie der Galerie-Slider – mittig, drei Viertel der Textbreite,
+   Bildunterschrift klein und mittig darunter. «Randlos» (w-full) bleibt bildschirmbreit. */
+.block--video.w-wide .media {
+  max-width: calc(var(--text-width) * 0.75);
+  margin-inline: auto;
+}
+
+.block--video.w-wide .media figcaption {
+  margin-top: var(--space-s);
+  text-align: center;
+}
+
 .embed iframe {
   position: absolute;
   inset: 0;
@@ -1192,30 +1204,7 @@ figcaption,
   padding-bottom: var(--space-m);
 }
 
-/* 6. Nächstes Projekt ------------------------------------------------- */
-
-.next-project {
-  margin-top: calc(var(--space-l) * 1.5);
-}
-
-.next-project a {
-  display: block;
-  text-decoration: none;
-  border-top: 1px solid var(--line);
-  padding-top: 1.5rem;
-}
-
-.next-project__label {
-  display: block;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.next-project__title {
-  font-family: var(--h2-font);
-  font-weight: var(--h2-weight);
-  font-size: var(--h2-size);
-}
+/* 6. Sonstiges ------------------------------------------------------- */
 
 .link-arrow {
   text-decoration: none;

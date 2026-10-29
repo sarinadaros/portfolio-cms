@@ -718,7 +718,9 @@ function render_video(array $d): string
             return '';
         }
         return '<figure class="media"><div class="embed">'
-            . '<iframe src="' . e($embed) . '" title="Video" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+            // referrerpolicy: YouTube braucht die Adresse der Website (nur die Domain, keine Unterseite), sonst «Fehler 153».
+            // Im Admin (Vorschau) wird sonst gar keine Adresse mitgeschickt.
+            . '<iframe src="' . e($embed) . '" title="Video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
             . '</div>' . figcaption($d) . '</figure>';
     }
 

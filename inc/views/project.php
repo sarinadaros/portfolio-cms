@@ -14,19 +14,6 @@ $meta = array_filter([
     t('client') => tr($entry['meta']['client'] ?? []),
     t('categories') => implode(', ', array_map(fn ($c) => tr($c['name']), $cats)),
 ], fn ($v) => $v !== '');
-
-// Nächstes Projekt (am Ende wieder von vorne)
-$all = entries('project');
-$next = null;
-foreach ($all as $i => $p) {
-    if ($p['id'] === $entry['id']) {
-        $next = $all[($i + 1) % count($all)] ?? null;
-        break;
-    }
-}
-if ($next && $next['id'] === $entry['id']) {
-    $next = null;
-}
 ?>
 <article class="entry entry--project layout-<?= e($entry['layout']) ?>">
   <?php if ($entry['layout'] === 'hero' && $cover): ?>
@@ -67,13 +54,4 @@ if ($next && $next['id'] === $entry['id']) {
   <div class="blocks">
     <?= render_blocks($blocks) ?>
   </div>
-
-  <?php if ($next): ?>
-    <nav class="next-project w-wide">
-      <a href="<?= e(entry_url($next)) ?>">
-        <span class="next-project__label"><?= e(t('next_project')) ?></span>
-        <span class="next-project__title"><?= e(entry_title($next)) ?> →</span>
-      </a>
-    </nav>
-  <?php endif; ?>
 </article>
