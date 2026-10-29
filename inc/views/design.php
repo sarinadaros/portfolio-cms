@@ -13,6 +13,22 @@ $size = fn (string $key) => css_size(setting($key), $defaults[$key]);
 $styles = type_styles();
 $breakpoint = max(320, min(1400, (int) setting('mobile_breakpoint', 768)));
 
+// Schriftgrössen fliessend: ab 375 px Fensterbreite die Mobile-Grösse, bis zur Inhaltsbreite stufenlos
+// grösser bis zur Desktop-Grösse. So bleiben die Proportionen gleich, ohne Sprung.
+$fluidFrom = 375;
+$fluidTo = max(600, min(2400, (int) setting('content_width', 1360)));
+$fluid = function (string $desktop, string $mobile) use ($fluidFrom, $fluidTo): string {
+    $d = size_in_px($desktop);
+    $m = size_in_px($mobile);
+    if ($d === $m) {
+        return $desktop;
+    }
+    $slope = ($d - $m) / ($fluidTo - $fluidFrom);           // px pro px Fensterbreite
+    $base = round($m - $slope * $fluidFrom, 2);
+    $vw = round($slope * 100, 4);
+    return 'clamp(' . min($d, $m) . 'px, calc(' . $base . 'px + ' . $vw . 'vw), ' . max($d, $m) . 'px)';
+};
+
 $vars = '';
 $customClasses = '';
 $fontFace = '';
@@ -23,7 +39,7 @@ foreach ($styles as $key => $st) {
         $fontFace .= $face;
     }
     $vars .= "  --$key-font: " . font_css($st['font']) . ";\n"
-        . "  --$key-size: {$st['size']};\n"
+        . "  --$key-size: " . $fluid($st['size'], $st['size_m']) . ";\n"
         . "  --$key-weight: {$st['weight']};\n"
         . "  --$key-lh: {$st['line_height']}%;\n"
         . "  --$key-ls: " . ($st['letter_spacing'] / 100) . "em;\n"
@@ -71,18 +87,13 @@ foreach ($styles as $st) {
   --content-width: <?= max(600, min(2400, (int) setting('content_width', 1360))) ?>px;
   --text-width: <?= max(400, min(1200, (int) setting('text_width', 680))) ?>px;
 }
-/* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen, und Blöcke nebeneinander stehen untereinander */
+/* Mobile: bis <?= $breakpoint ?> px Breite stehen Blöcke nebeneinander untereinander (Schriftgrössen sind oben fliessend) */
 @media (max-width: <?= $breakpoint ?>px) {
   .block-row { grid-template-columns: minmax(0, 1fr); }
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   .project-layout { grid-template-columns: minmax(0, 1fr); }
   .project-aside { position: static; }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
-  :root {
-<?php foreach ($styles as $key => $st): ?>
-    --<?= $key ?>-size: <?= $st['size_m'] ?>;
-<?php endforeach; ?>
-  }
 }
 <?= $customClasses ?>
 </style>

@@ -227,7 +227,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
       <label class="field">
         <span class="field__label">Mobile bis Breite (px)</span>
         <input type="number" name="mobile_breakpoint" value="<?= (int) $s['mobile_breakpoint'] ?>" min="320" max="1400" step="1">
-        <p class="hint">Bis zu dieser Fensterbreite gelten die Mobile-Grössen der Textstile.</p>
+        <p class="hint">Bis zu dieser Fensterbreite stehen Blöcke untereinander. Schriften werden fliessend kleiner: Desktop-Grösse bei voller Inhaltsbreite, Mobile-Grösse auf dem Handy.</p>
       </label>
     </div>
   </section>
