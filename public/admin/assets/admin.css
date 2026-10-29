@@ -712,13 +712,36 @@ details.side-box summary h2 {
   display: inline;
 }
 
-details.side-box summary::after {
-  content: " +";
+/* Pfeil zum Auf- und Zuklappen (zu: nach unten, offen: nach oben), gleich wie auf der Website */
+details.side-box summary::after,
+.cat-select__toggle::after,
+.type-style__toggle::before,
+.chev::before {
+  content: "";
+  display: inline-block;
+  width: 0.45em;
+  height: 0.45em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-0.2em) rotate(45deg);
+  transition: transform 0.2s ease;
   color: var(--a-muted);
 }
 
-details.side-box[open] summary::after {
-  content: " –";
+details.side-box summary::after,
+.cat-select__toggle::after {
+  margin-left: 0.6em;
+}
+
+.type-style__toggle::before {
+  margin-right: 0.6em;
+}
+
+details.side-box[open] summary::after,
+.cat-select[open] .cat-select__toggle::after,
+.type-style.is-open .type-style__toggle::before,
+.chev[aria-expanded="true"]::before {
+  transform: translateY(0.1em) rotate(-135deg);
 }
 
 details.side-box[open] summary {
@@ -2092,10 +2115,6 @@ dialog::backdrop {
   display: none;
 }
 
-.cat-select__toggle::after {
-  content: " ▾";
-  color: var(--a-muted);
-}
 
 .cat-select__list {
   position: absolute;
@@ -2451,14 +2470,6 @@ dialog::backdrop {
   text-align: left;
 }
 
-.type-style__toggle::before {
-  content: "▸ ";
-  color: var(--a-muted);
-}
-
-.type-style.is-open .type-style__toggle::before {
-  content: "▾ ";
-}
 
 /* Werkzeugleiste im Text: aktiver Schalter (z. B. «Titel», solange der Cursor in einem Zwischentitel steht) */
 .rte__bar button.is-active {
@@ -2466,17 +2477,13 @@ dialog::backdrop {
   color: var(--a-accent);
 }
 
-/* Schmale Block-Kästen (z. B. «1 Spalte»): Knöpfe in einem ☰-Menü statt in der Kopfzeile.
-   Die Klasse is-narrow setzt editor.js, sobald ein Kasten schmaler als 480 px ist. */
+/* Knöpfe der Blöcke (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen, Löschen) immer in einem ☰-Menü.
+   Bei schmalen Kästen (Klasse is-narrow aus editor.js, unter 480 px) fällt zusätzlich die Kurzinfo weg. */
 .blocks-editor > .block-card {
   position: relative;
 }
 
 .block-card__burger {
-  display: none;
-}
-
-.block-card.is-narrow .block-card__burger {
   display: inline-flex;
   margin-left: auto;
 }
@@ -2485,7 +2492,7 @@ dialog::backdrop {
   display: none;
 }
 
-.block-card.is-narrow .block-card__tools {
+.block-card .block-card__tools {
   display: none;
   position: absolute;
   top: 2.3rem;
@@ -2502,7 +2509,7 @@ dialog::backdrop {
   box-shadow: var(--a-shadow);
 }
 
-.block-card.is-narrow.tools-open .block-card__tools {
+.block-card.tools-open .block-card__tools {
   display: flex;
 }
 

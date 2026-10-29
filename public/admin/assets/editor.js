@@ -904,6 +904,14 @@
     });
   }) : null;
 
+  // ☰-Menü eines Blocks schliesst sich bei einem Klick ausserhalb seiner Kopfzeile
+  // (das Fenster «Einstellungen» steckt in der Kopfzeile und bleibt also offen)
+  document.addEventListener('click', function (e) {
+    document.querySelectorAll('.block-card.tools-open').forEach(function (c) {
+      if (!c.querySelector('.block-card__head').contains(e.target)) c.classList.remove('tools-open');
+    });
+  });
+
   function card(block, index) {
     var def = defs[block.type];
     if (!def) return null;
@@ -932,15 +940,14 @@
       render(block.id);
     };
 
-    // Ein- und ausklappen: mit dem Knopf ▾ oder mit einem Klick auf die Kopfzeile
+    // Ein- und ausklappen: mit dem Pfeil (CSS-Klasse chev) oder mit einem Klick auf die Kopfzeile
     var collapseBtn = el('button', {
-      type: 'button', class: 'icon-btn', title: 'Ein-/Ausklappen', 'aria-label': 'Ein- oder ausklappen',
-      'aria-expanded': collapsed[block.id] ? 'false' : 'true', text: collapsed[block.id] ? '▸' : '▾'
+      type: 'button', class: 'icon-btn chev', title: 'Ein-/Ausklappen', 'aria-label': 'Ein- oder ausklappen',
+      'aria-expanded': collapsed[block.id] ? 'false' : 'true'
     });
     var toggleCollapse = function () {
       collapsed[block.id] = !collapsed[block.id];
       node.classList.toggle('is-collapsed', collapsed[block.id]);
-      collapseBtn.textContent = collapsed[block.id] ? '▸' : '▾';
       collapseBtn.setAttribute('aria-expanded', collapsed[block.id] ? 'false' : 'true');
     };
     collapseBtn.addEventListener('click', toggleCollapse);
@@ -1166,7 +1173,7 @@
     show();
   });
 
-  /* Titel-Kasten zuklappbar: Klick auf die Kopfzeile oder ▾. Zugeklappt steht der Titel in der Kopfzeile. */
+  /* Titel-Kasten zuklappbar: Klick auf die Kopfzeile oder den Pfeil. Zugeklappt steht der Titel in der Kopfzeile. */
   var titleCard = document.querySelector('[data-title-card]');
   if (titleCard) {
     var titleBtn = titleCard.querySelector('[data-title-collapse]');
@@ -1174,7 +1181,6 @@
     var titleInput = titleCard.querySelector('input[name="title[de]"]');
     var toggleTitle = function () {
       var closed = titleCard.classList.toggle('is-collapsed');
-      titleBtn.textContent = closed ? '▸' : '▾';
       titleBtn.setAttribute('aria-expanded', closed ? 'false' : 'true');
       titleSummary.textContent = closed ? titleInput.value : '';
     };

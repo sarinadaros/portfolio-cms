@@ -1028,7 +1028,7 @@ figcaption,
   color: var(--muted);
 }
 
-/* Text aufklappbar: Überschrift mit + (zu) und – (offen), nur eine feine Linie darunter (ruhiger).
+/* Text aufklappbar: Überschrift mit Pfeil (zu: nach unten, offen: nach oben), nur eine feine Linie darunter (ruhiger).
    Stehen mehrere untereinander, rücken sie ohne Abstand zusammen, auch in Spalten und auf dem Handy. */
 .text-toggle {
   border-bottom: 1px solid var(--text);
@@ -1074,16 +1074,21 @@ figcaption,
   margin: 0;
 }
 
+/* Pfeil aus zwei feinen Linien, Grösse wie H3 */
 .text-toggle summary::after {
-  content: "+";
+  content: "";
   flex: none;
-  font-family: var(--h3-font);
-  font-size: var(--h3-size);
-  line-height: 1;
+  width: calc(var(--h3-size) * 0.45);
+  height: calc(var(--h3-size) * 0.45);
+  margin-right: 0.3em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+  transition: transform 0.2s ease;
 }
 
 .text-toggle[open] summary::after {
-  content: "–";
+  transform: translateY(25%) rotate(-135deg);
 }
 
 .text-toggle summary:hover .heading,
