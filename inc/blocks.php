@@ -221,7 +221,7 @@ function normalize_block(string $type, array $d): array
 
         case 'all_projects':
             return [
-                'columns' => max(2, min(4, (int) ($d['columns'] ?? 2))),
+                'columns' => max(2, min(6, (int) ($d['columns'] ?? 2))), // bis 6 Spalten = kleinere Quadrate, mehr Projekte auf einen Blick
                 'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
             ];

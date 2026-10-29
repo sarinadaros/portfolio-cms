@@ -789,6 +789,17 @@ figcaption,
 .gallery--2 { --cols: 2; }
 .gallery--3 { --cols: 3; }
 .gallery--4 { --cols: 4; }
+.gallery--5 { --cols: 5; }
+.gallery--6 { --cols: 6; }
+
+/* Auf mittleren Bildschirmen (Tablet) höchstens 3 Spalten, damit die Quadrate nicht zu klein werden */
+@media (max-width: 1100px) {
+  .gallery--4,
+  .gallery--5,
+  .gallery--6 {
+    --cols: 3;
+  }
+}
 
 .gallery__item {
   display: block;
@@ -800,6 +811,8 @@ figcaption,
 
 .gallery__item img {
   width: 100%;
+  max-height: 70vh; /* Raster ohne Zuschneiden: hohe Bilder werden kleiner statt sehr lang */
+  object-fit: contain;
   transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.3s;
 }
 
@@ -891,11 +904,13 @@ figcaption,
   margin-inline: 1px;
 }
 
-/* Bild immer ganz sichtbar (nicht zugeschnitten), in einer gleich grossen Fläche */
+/* Bild immer ganz sichtbar (nicht zugeschnitten), in einer gleich grossen Fläche,
+   höchstens 70 % der Fensterhöhe, damit auch Hochformate kompakt bleiben */
 .slider__slide img {
   display: block;
   width: 100%;
   aspect-ratio: var(--slide-ratio, 1 / 1);
+  max-height: 70vh;
   object-fit: contain;
 }
 
@@ -997,7 +1012,9 @@ figcaption,
   }
 
   .gallery--3,
-  .gallery--4 {
+  .gallery--4,
+  .gallery--5,
+  .gallery--6 {
     --cols: 2;
   }
 }

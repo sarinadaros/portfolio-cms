@@ -543,7 +543,7 @@ input[type="color"] {
 
 .list__row {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto;
   align-items: center;
   gap: 0.9rem;
   padding: 0.55rem 0.4rem;
@@ -552,7 +552,7 @@ input[type="color"] {
 }
 
 .list[data-sortable="page"] .list__row {
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
 }
 
 .list__row:first-child {
@@ -607,6 +607,14 @@ input[type="color"] {
   color: var(--a-muted);
   font-size: 0.85rem;
   white-space: nowrap;
+}
+
+.list__delete {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
 }
 
 .badge {
@@ -2141,7 +2149,7 @@ dialog::backdrop {
 
   .list__row,
   .list[data-sortable="page"] .list__row {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
 
   .list__thumb,

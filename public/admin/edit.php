@@ -259,6 +259,20 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <button type="button" class="icon-btn chev" data-fixed-collapse aria-expanded="false" aria-label="Projektinfos ein- oder ausklappen" title="Ein-/Ausklappen"></button>
         </div>
         <div class="block-card__body">
+          <?php
+          // Bisherige Einträge aller Projekte als Vorschläge (<datalist>): erscheinen als Dropdown, Neues tippen geht weiter
+          $suggest = ['meta-years' => [], 'meta-clients' => [], 'meta-clients-en' => []];
+          foreach (entries('project', false) as $p) {
+              $suggest['meta-years'][] = trim((string) ($p['meta']['year'] ?? ''));
+              $suggest['meta-clients'][] = trim((string) ($p['meta']['client']['de'] ?? ''));
+              $suggest['meta-clients-en'][] = trim((string) ($p['meta']['client']['en'] ?? ''));
+          }
+          ?>
+          <?php foreach ($suggest as $listId => $values): ?>
+            <datalist id="<?= $listId ?>">
+              <?php foreach (array_unique(array_filter($values, 'strlen')) as $v): ?><option value="<?= e($v) ?>"></option><?php endforeach; ?>
+            </datalist>
+          <?php endforeach; ?>
           <?php // Textstil der Projektinfos als Formatierung zuoberst im Kasten ?>
           <div class="rte__bar format-bar format-bar--box">
             <label class="format-style"><span>Stil</span>
@@ -274,15 +288,15 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <label class="check"><input type="checkbox" name="meta[show_info]" value="1" data-show-info <?= ($entry['meta']['show_info'] ?? true) ? 'checked' : '' ?>> Projektinfos auf der Website anzeigen</label>
           <label class="field">
             <span class="field__label">Jahr</span>
-            <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025">
+            <input type="text" name="meta[year]" value="<?= e($entry['meta']['year'] ?? '') ?>" placeholder="2025" list="meta-years" autocomplete="off">
           </label>
           <label class="field lang-de">
             <span class="field__label">Kunde / Kontext</span>
-            <input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida">
+            <input type="text" name="meta[client][de]" value="<?= $val($entry['meta']['client'] ?? [], 'de') ?>" placeholder="z. B. FHGR, Valida" list="meta-clients" autocomplete="off">
           </label>
           <label class="field lang-en">
             <span class="field__label">Client (EN)</span>
-            <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>">
+            <input type="text" name="meta[client][en]" value="<?= $val($entry['meta']['client'] ?? [], 'en') ?>" list="meta-clients-en" autocomplete="off">
           </label>
           <div class="field" data-cat-select>
             <span class="field__label">Kategorie</span>

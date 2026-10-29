@@ -57,7 +57,7 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 
 **Testimonials:** normaler Block «testimonial» mit eigenen Feldern (`render_testimonial()` in `inc/blocks.php`). Die frühere Tabelle `testimonials` (Migration 5) wird in Migration 6 wieder entfernt.
 
-**Raster mit 3 Spalten:** Block-Einstellungen `span` (full = 3 Spalten, twothirds = 2, third = 1, half) und `start` (1–3). `render_blocks()` in `inc/blocks.php` fasst aufeinanderfolgende schmale Blöcke zu `<div class="block-row">` zusammen (intern 6 Spalten in `site.css`, Mobile in `design.php`).
+**Raster mit 3 Spalten:** Block-Einstellungen `span` (Auswahl «Breite»: full = ganze Breite, half = Hälfte, third = Drittel; twothirds nur noch für ältere Blöcke) und `start` (1–3). `render_blocks()` in `inc/blocks.php` fasst aufeinanderfolgende schmale Blöcke zu `<div class="block-row">` zusammen (intern 6 Spalten in `site.css`, Mobile in `design.php`).
 
 **Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 

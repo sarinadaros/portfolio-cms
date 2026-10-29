@@ -828,7 +828,7 @@
         return [
           el('div', { class: 'opts' }, [
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
-            selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']]),
+            selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
           el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
@@ -1151,16 +1151,14 @@
 
     var fill = function () {
       opts.innerHTML = '';
-      // Raster mit 3 Spalten: wie viele Spalten der Block belegt und wo er beginnt
+      // Raster: wie breit der Block ist und wo er beginnt
       group('Raster');
-      opts.appendChild(selectField(s, 'span', 'Spalten', [
-        ['full', '3 Spalten (ganze Breite)'],
-        ['twothirds', '2 Spalten'],
-        ['third', '1 Spalte'],
-        ['half', 'Hälfte']
-      ], function () { s.start = 'auto'; markDirty(); render(block.id); }));
+      // Breite des Blocks: ganze Breite, Hälfte oder Drittel («Zwei Drittel» nur noch für ältere Blöcke, die es schon haben)
+      var spans = [['full', 'Ganze Breite'], ['half', 'Hälfte'], ['third', 'Drittel']];
+      if (s.span === 'twothirds') spans.push(['twothirds', 'Zwei Drittel']);
+      opts.appendChild(selectField(s, 'span', 'Breite', spans, function () { s.start = 'auto'; markDirty(); render(block.id); }));
       var starts = {
-        third: [['auto', 'Automatisch'], ['1', 'Spalte 1'], ['2', 'Spalte 2'], ['3', 'Spalte 3']],
+        third: [['auto', 'Automatisch'], ['1', 'Links'], ['2', 'Mitte'], ['3', 'Rechts']],
         twothirds: [['auto', 'Automatisch'], ['1', 'Spalte 1–2'], ['2', 'Spalte 2–3']],
         half: [['auto', 'Automatisch'], ['1', 'Links'], ['2', 'Rechts']]
       }[s.span];
