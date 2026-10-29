@@ -1027,15 +1027,25 @@ figcaption,
   color: var(--muted);
 }
 
-/* Text aufklappbar: Überschrift mit + (zu) und – (offen), feine Linie darüber und darunter */
+/* Text aufklappbar: Überschrift mit + (zu) und – (offen), feine Linie darüber und darunter.
+   Stehen mehrere untereinander, rücken sie ohne Abstand zusammen und die Linien liegen
+   genau übereinander (-1px), damit es überall nur eine Linie gibt, auch in Spalten und auf dem Handy. */
 .text-toggle {
+  margin-top: -1px;
   border-top: 1px solid var(--text);
   border-bottom: 1px solid var(--text);
 }
 
-.text-toggle + .text-toggle,
-.block--text + .block--text .text-toggle {
-  border-top: 0;
+.block:has(> .text-toggle) + .block:has(> .text-toggle),
+.block-row:has(> .block:last-child > .text-toggle) + .block:has(> .text-toggle),
+.block:has(> .text-toggle) + .block-row:has(> .block:first-child > .text-toggle),
+.block-row:has(> .block:last-child > .text-toggle) + .block-row:has(> .block:first-child > .text-toggle) {
+  margin-top: 0;
+}
+
+/* In Spalten: kein Abstand zwischen den Zeilen, sonst entstehen doppelte Linien mit Lücke */
+.block-row:has(> .block > .text-toggle) {
+  row-gap: 0;
 }
 
 .text-toggle summary {
