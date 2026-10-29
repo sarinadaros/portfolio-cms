@@ -459,7 +459,7 @@ function render_gallery(array $d, string $blockId): string
         return '';
     }
     if (($d['display'] ?? 'grid') === 'slider') {
-        return render_slider($items, !empty($d['crop']));
+        return render_slider($items);
     }
     $group = 'g' . e($blockId !== '' ? $blockId : bin2hex(random_bytes(3)));
     $cols = (int) ($d['columns'] ?? 3);
@@ -487,9 +487,10 @@ function render_gallery(array $d, string $blockId): string
 /**
  * Galerie als Slider: immer ein Bild sichtbar, darunter ‹ 1 / 3 › zum Blättern.
  * Blättern per Pfeil, Klick aufs Bild, Wischen und Pfeiltasten (site.js). Ohne JavaScript lässt es sich seitlich scrollen.
- * Alle Bilder bekommen das gleiche Format (Quadrat oder das Format des ersten Bildes), damit die Höhe nicht springt.
+ * Bilder werden nie zugeschnitten: Alle stehen ganz in einer gleich grossen Fläche (Format des ersten Bildes),
+ * damit die Höhe beim Blättern nicht springt.
  */
-function render_slider(array $items, bool $crop): string
+function render_slider(array $items): string
 {
     $slides = '';
     $ratio = '';
@@ -500,7 +501,7 @@ function render_slider(array $items, bool $crop): string
             continue;
         }
         if ($ratio === '') {
-            $ratio = $crop || !$image['width'] || !$image['height'] ? '1 / 1' : (int) $image['width'] . ' / ' . (int) $image['height'];
+            $ratio = !$image['width'] || !$image['height'] ? '1 / 1' : (int) $image['width'] . ' / ' . (int) $image['height'];
         }
         $caption = tr($item['caption'] ?? []);
         $img = img_tag($image, '(max-width: 1400px) 100vw, 1400px');
@@ -605,16 +606,15 @@ function render_testimonial(array $d): string
         $projectLink = '<a class="testimonial__project" href="' . e(entry_url($project)) . '">' . e(t('to_project')) . ' →</a>';
     }
 
-    return '<figure class="testimonial">'
+    // Kasten mit feiner Linie, rundes Foto mittig auf der oberen Linie, darunter Zitat und Name (alles zentriert)
+    return '<figure class="testimonial' . ($image ? ' testimonial--photo' : '') . '">'
+        . ($image ? img_tag($image, '160px', $name, 'testimonial__img') : '')
         . '<blockquote class="testimonial__quote t-lead"><p>' . nl2br(e($quote)) . '</p></blockquote>'
-        . '<figcaption class="testimonial__author">'
-        . ($image ? img_tag($image, '96px', $name, 'testimonial__img') : '')
-        . '<span class="testimonial__text">'
-        . ($name !== '' ? '<span class="testimonial__name">' . e($name) . '</span>' : '')
-        . ($details !== '' ? '<span class="testimonial__details">' . e($details) . '</span>' : '')
-        . $projectLink
-        . '</span>'
-        . '</figcaption>'
+        . ($name !== '' || $details !== '' || $projectLink !== '' ? '<figcaption class="testimonial__author t-caption">'
+            . ($name !== '' ? '<span class="testimonial__name">' . e($name) . '</span>' : '')
+            . ($details !== '' ? '<span class="testimonial__details">' . e($details) . '</span>' : '')
+            . $projectLink
+            . '</figcaption>' : '')
         . '</figure>';
 }
 

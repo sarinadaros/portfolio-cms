@@ -643,7 +643,7 @@
             selectField(d, 'columns', 'Spalten (beim Raster)', [[2, '2'], [3, '3'], [4, '4']]),
             checkField(d, 'crop', 'Bilder quadratisch zuschneiden')
           ]),
-          el('p', { class: 'hint', text: 'Mit Link führt ein Klick aufs Bild zur Adresse, z. B. zu einem Projekt. Die Bildunterschrift erscheint dann beim Darüberfahren. Ohne Link öffnet sich die Lightbox.' })
+          el('p', { class: 'hint', text: 'Mit Link führt ein Klick aufs Bild zur Adresse, z. B. zu einem Projekt. Die Bildunterschrift erscheint dann beim Darüberfahren. Ohne Link öffnet sich die Lightbox. Im Slider werden Bilder nie zugeschnitten.' })
         ];
       },
       summary: function (d) { return (d.items || []).length + ' Bilder' + (d.display === 'slider' ? ', Slider' : ''); }
