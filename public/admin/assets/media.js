@@ -172,6 +172,8 @@
             });
           } }),
           el('span', { style: 'flex:1' }),
+          // Originaldatei unverändert herunterladen (gleiche Qualität wie beim Hochladen), mit dem ursprünglichen Namen
+          el('a', { class: 'btn', href: item.url, download: item.name || '', text: 'Original herunterladen' }),
           el('button', { type: 'button', class: 'btn btn--primary', text: 'Fertig', onclick: function () { dialog.close(); } })
         ])
       ])

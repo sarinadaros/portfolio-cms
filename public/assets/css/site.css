@@ -629,7 +629,8 @@ figcaption,
 .project-layout {
   display: grid;
   grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr);
-  gap: var(--space-m);
+  /* Nebeneinander Abstand M. Untereinander (Handy) bestimmt der erste Block den Abstand, siehe design.php */
+  gap: 0 var(--space-m);
   align-items: start;
   max-width: calc(var(--content-width) + 2 * var(--gutter));
   margin: var(--space-m) auto 0;
@@ -1027,12 +1028,9 @@ figcaption,
   color: var(--muted);
 }
 
-/* Text aufklappbar: Überschrift mit + (zu) und – (offen), feine Linie darüber und darunter.
-   Stehen mehrere untereinander, rücken sie ohne Abstand zusammen und die Linien liegen
-   genau übereinander (-1px), damit es überall nur eine Linie gibt, auch in Spalten und auf dem Handy. */
+/* Text aufklappbar: Überschrift mit + (zu) und – (offen), nur eine feine Linie darunter (ruhiger).
+   Stehen mehrere untereinander, rücken sie ohne Abstand zusammen, auch in Spalten und auf dem Handy. */
 .text-toggle {
-  margin-top: -1px;
-  border-top: 1px solid var(--text);
   border-bottom: 1px solid var(--text);
 }
 
@@ -1041,6 +1039,16 @@ figcaption,
 .block:has(> .text-toggle) + .block-row:has(> .block:first-child > .text-toggle),
 .block-row:has(> .block:last-child > .text-toggle) + .block-row:has(> .block:first-child > .text-toggle) {
   margin-top: 0;
+}
+
+/* Linien so breit wie der Inhalt (gleiche rechte Kante wie Blöcke in Spalten),
+   der geöffnete Text bleibt in der gut lesbaren Textbreite */
+.w-normal > .text-toggle {
+  max-width: none;
+}
+
+.text-toggle .prose {
+  max-width: var(--text-width);
 }
 
 /* In Spalten: kein Abstand zwischen den Zeilen, sonst entstehen doppelte Linien mit Lücke */

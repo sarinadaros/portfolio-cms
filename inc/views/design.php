@@ -93,6 +93,12 @@ foreach ($styles as $st) {
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   .project-layout { grid-template-columns: minmax(0, 1fr); }
   .project-aside { position: static; }
+  /* Abstand Projektinfos → erster Block: Standard Abstand S, sonst «Abstand oben» des ersten Blocks */
+  .project-aside + .project-content > .blocks:first-child > .block:first-child { margin-top: var(--space-s); }
+  .project-aside + .project-content > .blocks:first-child > .block.pt-0:first-child { margin-top: 0; }
+  .project-aside + .project-content > .blocks:first-child > .block.pt-m:first-child { margin-top: var(--space-m); }
+  .project-aside + .project-content > .blocks:first-child > .block.pt-l:first-child { margin-top: var(--space-l); }
+  .project-aside + .project-content > :first-child:not(.blocks) { margin-top: var(--space-s); }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
 }
 <?= $customClasses ?>
