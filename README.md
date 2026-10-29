@@ -29,6 +29,22 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **SEO:** pro Seite Titel und Beschreibung mit Google-Vorschau und Zeichenzähler, eigenes Bild beim Teilen, «Nicht bei Google anzeigen» (z. B. Impressum); Hinweis bei Bildern ohne Alt-Text; vollständige Teilen-Vorschau (Open Graph, X), strukturierte Daten für Google (JSON-LD: Website, Person aus dem Profil, Projekte als kreatives Werk), Sitemap mit Titelbildern, `noindex` während der Testphase
 - **Backup:** Datenbank im Admin herunterladen
 
+## Vorgehen
+
+1. **Planung:** Anforderungen formuliert, Plan in Phasen erstellt, Regeln für die Zusammenarbeit in `CLAUDE.md` festgehalten.
+2. **Grundgerüst:** PHP und SQLite, Login, Admin-Bereich, Seiten und Projekte aus Blöcken.
+3. **Sicherheit der Struktur:** nur der Ordner `public/` ist öffentlich, Code und Datenbank liegen ausserhalb.
+4. **Corporate Design Manual:** Farben, Textstile wie in Figma (H1–Caption und eigene), Schriftgrössen in pt, Abstände in px, Live-Vorschau.
+5. **Code aufgeräumt:** in vier Paketen (Logik, Admin-Seiten, Admin-JavaScript, Website), jeweils mit Vorher-nachher-Vergleich.
+6. **Header und Footer:** als eigene Seiten, im Editor als gesperrte Blöcke sichtbar, mit Vorschau.
+7. **Baukasten angepasst:** neu Einleitung, Text mit Überschrift, Links, Copyright, Testimonial; entfernt Fakten, Hero, Logos.
+8. **Bedienung verbessert:** Titel als Block, Textstil-Etiketten, Gestaltung oben rechts, Zuklappen per Klick, Löschen direkt im CMS, Speichern immer oben rechts, Vorlagen bei «+ Neu».
+9. **SEO:** Google-Vorschau, Teilen-Bild, «Nicht bei Google», strukturierte Daten, Sitemap mit Bildern.
+10. **Profil:** Angaben über mich, E-Mail und Passwort ändern.
+11. **Ladezeit:** WebP automatisch, wichtigstes Bild zuerst, Komprimierung, Schriften vorladen.
+12. **Medien:** SVG-Upload mit Bereinigung, Warnungen bei fehlendem Alt-Text.
+13. **Absicherung:** Tests gegen eingeschleusten Code, Schutz vor leeren Block-Listen, Datenbank-Änderungen zuerst an einer Kopie getestet.
+
 ## Technik
 
 | Bereich | Wahl | Warum |
