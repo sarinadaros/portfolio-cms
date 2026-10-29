@@ -58,14 +58,74 @@
     var count = slider.querySelector('[data-slider-count]');
     var total = track.children.length;
     if (!count || total < 2) return;
-    var current = function () { return Math.round(track.scrollLeft / track.clientWidth); };
-    var go = function (i) {
-      var next = (i + total) % total; // nach dem letzten wieder das erste
-      track.scrollTo({ left: next * track.clientWidth });
+    var nav = slider.querySelector('.slider__nav');
+    // Schritt = Breite einer Folie inkl. Abstand (bei mehreren nebeneinander kleiner als die ganze Spur)
+    var step = function () {
+      var a = track.children[0].getBoundingClientRect();
+      var b = track.children[1].getBoundingClientRect();
+      return Math.max(1, b.left - a.left);
     };
-    track.addEventListener('scroll', function () {
+    var last = function () { return Math.max(0, total - Math.round(track.clientWidth / step())); };
+    var current = function () { return Math.min(Math.round(track.scrollLeft / step()), last()); };
+    var go = function (i) {
+      var next = i > last() ? 0 : (i < 0 ? last() : i); // nach dem letzten wieder das erste
+      track.scrollTo({ left: next * step() });
+    };
+    var update = function () {
+      // Passen alle auf einmal hinein: keine Pfeile nötig
+      nav.hidden = track.scrollWidth <= track.clientWidth + 2;
       count.textContent = (current() + 1) + ' / ' + total;
-    }, { passive: true });
+    };
+    // über eine Hülle aufrufen, damit das Karussell unten «update» ersetzen kann
+    track.addEventListener('scroll', function () { update(); }, { passive: true });
+    window.addEventListener('resize', function () { update(); });
+    update();
+
+    /*
+     * Video-Slider als Karussell (Endlos-Schleife): Am Ende wird das erste Video unsichtbar hinten angehängt
+     * (am Anfang das letzte vorne), dann gleitet der Slider weiter. So gibt es keinen Sprung zurück zum Anfang.
+     * Die Nummer zeigt weiterhin das ursprüngliche Video (data-i).
+     */
+    if (slider.classList.contains('slider--videos')) {
+      Array.prototype.forEach.call(track.children, function (c, i) { c.setAttribute('data-i', i + 1); });
+      var jump = function (fn) {
+        track.style.scrollBehavior = 'auto'; // ohne Animation umstellen
+        fn();
+        track.style.scrollBehavior = '';
+      };
+      // Einrasten (scroll-snap) während des Gleitens aus, sonst kämpfen Einrasten und Animation und es ruckelt
+      var snapTimer = null;
+      var snapOff = function () {
+        track.style.scrollSnapType = 'none';
+        clearTimeout(snapTimer);
+        snapTimer = setTimeout(function () { track.style.scrollSnapType = ''; }, 700);
+      };
+      var busy = false; // schnelles Mehrfachklicken: erst weiter, wenn das Gleiten fertig ist
+      var slide = function (dir) {
+        if (busy) return;
+        busy = true;
+        setTimeout(function () { busy = false; }, 450);
+        var w = step();
+        snapOff();
+        if (dir > 0 && track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) {
+          jump(function () { track.appendChild(track.firstElementChild); track.scrollLeft -= w; });
+        } else if (dir < 0 && track.scrollLeft < 2) {
+          jump(function () { track.insertBefore(track.lastElementChild, track.firstElementChild); track.scrollLeft += w; });
+        }
+        // Ziel genau auf eine Folie runden, damit nichts halb stehen bleibt
+        var target = Math.round((track.scrollLeft + dir * w) / w) * w;
+        track.scrollTo({ left: target, behavior: 'smooth' });
+      };
+      current = function () { return Math.round(track.scrollLeft / step()); };
+      update = function () {
+        nav.hidden = track.scrollWidth <= track.clientWidth + 2;
+        var first = track.children[Math.min(current(), total - 1)];
+        count.textContent = (first ? first.getAttribute('data-i') : 1) + ' / ' + total;
+      };
+      go = function (i) { slide(i > current() ? 1 : -1); };
+      update();
+    }
+
     slider.querySelector('[data-slider-prev]').addEventListener('click', function () { go(current() - 1); });
     slider.querySelector('[data-slider-next]').addEventListener('click', function () { go(current() + 1); });
     if (slider.hasAttribute('data-slider-click')) {

@@ -742,7 +742,7 @@ figcaption,
 
 .embed {
   position: relative;
-  aspect-ratio: 16 / 9;
+  aspect-ratio: var(--embed-ratio, 16 / 9);
   background: var(--surface);
   border-radius: var(--radius);
   overflow: hidden;
@@ -758,6 +758,19 @@ figcaption,
 .block--video.w-wide .media figcaption {
   margin-top: var(--space-s);
   text-align: center;
+}
+
+/* Hochformat und Quadrat: höchstens 70 % der Fensterhöhe, mittig (sonst würde ein Hochformat-Video sehr lang) */
+.embed--tall {
+  height: 70vh;
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+/* Eigene Videos (Upload, MP4-Link) behalten ihr Format, sind aber höchstens 70 % der Fensterhöhe */
+.media video {
+  max-height: 70vh;
 }
 
 .embed iframe {
@@ -875,6 +888,45 @@ figcaption,
   margin: 0;
 }
 
+/* Videos im Hochformat: mehrere nebeneinander (wie Reels) – Desktop 3, Tablet 2, Handy eins mit Blick aufs nächste.
+   Eine Folie ist höchstens so breit, dass das Video 70 % der Fensterhöhe hoch ist (--slide-w aus blocks.php). */
+.slider--multi {
+  --gap: var(--space-s);
+}
+
+.slider--videos.slider--multi {
+  max-width: none;
+}
+
+.slider--multi .slider__track {
+  gap: var(--gap);
+}
+
+.slider--multi .slider__slide {
+  flex: 0 0 min(calc((100% - 2 * var(--gap)) / 3), var(--slide-w, 40vh));
+}
+
+/* Wenige Videos: mittig statt links */
+.slider--multi .slider__slide:first-child { margin-left: auto; }
+.slider--multi .slider__slide:last-child { margin-right: auto; }
+
+.slider--multi .embed--tall {
+  height: auto;
+  width: 100%;
+}
+
+@media (max-width: 1100px) {
+  .slider--multi .slider__slide {
+    flex-basis: min(calc((100% - var(--gap)) / 2), var(--slide-w, 40vh));
+  }
+}
+
+@media (max-width: 760px) {
+  .slider--multi .slider__slide {
+    flex-basis: 80%;
+  }
+}
+
 .block-row .slider {
   max-width: none;
 }
@@ -924,6 +976,10 @@ figcaption,
 .slider__caption {
   padding: var(--space-s) var(--space-s) 0;
   text-align: center;
+}
+
+.slider__nav[hidden] {
+  display: none;
 }
 
 .slider__nav {
@@ -1157,22 +1213,11 @@ figcaption,
   border-bottom: 1px solid var(--line);
 }
 
-/* Aufgeklappt: statt der ganzen Linie ein kurzer Strich (ein Drittel lang) unter dem Text */
-.text-toggle {
-  position: relative;
-}
-
+/* Zugeklappt: ganze Linie. Aufgeklappt: statt der ganzen Linie ein kurzer Strich (ein Neuntel lang) unter dem Text.
+   Als Hintergrund gezeichnet, weil ::after bei <details> nicht in jedem Browser erscheint. */
 .text-toggle[open] {
   border-bottom-color: transparent;
-}
-
-.text-toggle[open]::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 33.333%;
-  border-bottom: 1px solid var(--line);
+  background: linear-gradient(var(--line), var(--line)) left bottom / 11.111% 1px no-repeat; /* ein Neuntel (ein Drittel von einem Drittel) */
 }
 
 .block:has(> .text-toggle) + .block:has(> .text-toggle),
@@ -1211,8 +1256,14 @@ figcaption,
   display: none;
 }
 
-.text-toggle summary .heading {
+.text-toggle summary .heading,
+.text-toggle__head .heading {
   margin: 0;
+}
+
+/* Aufklappbarer Text ohne Inhalt (noch nicht ausgefüllt): gleiche Höhe und Linie, kein Pfeil */
+.text-toggle__head {
+  padding: var(--space-s) 0;
 }
 
 /* Pfeil aus zwei feinen Linien, Grösse wie H3 */

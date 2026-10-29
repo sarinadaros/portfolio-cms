@@ -764,9 +764,10 @@
     video: {
       label: 'Video', desc: 'Upload, YouTube oder Vimeo',
       create: function () {
-        return { source: 'youtube', url: '', more: [], media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } };
+        return { source: 'youtube', url: '', ratio: 'auto', more: [], media_id: 0, poster_id: 0, width: 'wide', loop: false, caption: { de: '', en: '' } };
       },
       form: function (d, rerender) {
+        if (!d.ratio) d.ratio = 'auto';
         var parts = [el('div', { class: 'opts' }, [
           selectField(d, 'source', 'Quelle', [
             ['youtube', 'YouTube'],
@@ -774,6 +775,10 @@
             ['upload', 'Eigene Datei (Mediathek)'],
             ['link', 'Link zu MP4-Datei']
           ], rerender),
+          // Format nur für YouTube/Vimeo nötig; eigene Videos zeigen ihr Format von selbst
+          d.source === 'youtube' || d.source === 'vimeo'
+            ? selectField(d, 'ratio', 'Format', [['auto', 'Automatisch'], ['16/9', 'Quer 16:9'], ['9/16', 'Hoch 9:16'], ['4/5', 'Hoch 4:5'], ['1/1', 'Quadrat 1:1']])
+            : null,
           bleedField(d)
         ])];
         if (d.source === 'upload') {

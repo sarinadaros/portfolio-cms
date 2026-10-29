@@ -195,6 +195,8 @@ function normalize_block(string $type, array $d): array
                 'url' => trim(strip_tags((string) ($d['url'] ?? ''))),
                 'width' => pick($d['width'] ?? '', $widths, 'wide'),
                 'loop' => !empty($d['loop']),
+                // Format der eingebetteten Videos: auto = quer, YouTube-Shorts hoch
+                'ratio' => pick($d['ratio'] ?? '', ['auto', '16/9', '9/16', '1/1', '4/5'], 'auto'),
                 'caption' => clean_tr($d['caption'] ?? '', true),
                 'caption_style' => $style('caption_style'),
                 // Weitere Videos als Links (ein Link pro Zeile): zusammen mit dem ersten ein Slider
@@ -405,6 +407,10 @@ function render_block(array $block): string
                 $inner = '<details class="text-toggle"><summary>'
                     . heading_html($heading, (string) ($d['heading_size'] ?? 'l'))
                     . '</summary><div class="prose' . $style . '">' . $html . '</div></details>';
+            } elseif (!empty($d['collapsible']) && $heading !== '') {
+                // Noch ohne Text: gleich aussehen wie die anderen (Linie), aber ohne Pfeil, weil es nichts zum Aufklappen gibt
+                $inner = '<div class="text-toggle text-toggle--empty"><div class="text-toggle__head">'
+                    . heading_html($heading, (string) ($d['heading_size'] ?? 'l')) . '</div></div>';
             }
             $width = 'normal'; // gut lesbare Zeilenlänge (Textbreite), in schmalen Spalten die Spaltenbreite
             break;
@@ -439,11 +445,11 @@ function render_block(array $block): string
             if (!empty($d['more'])) {
                 $slides = $inner !== '' ? '<div class="slider__slide">' . $inner . '</div>' : '';
                 foreach ($d['more'] as $url) {
-                    $video = render_video(['source' => video_source(['source' => 'link', 'url' => $url]), 'url' => $url]);
+                    $video = render_video(['source' => video_source(['source' => 'link', 'url' => $url]), 'url' => $url, 'ratio' => $d['ratio'] ?? 'auto']);
                     $slides .= $video !== '' ? '<div class="slider__slide">' . $video . '</div>' : '';
                 }
                 $count = substr_count($slides, 'class="slider__slide"');
-                $inner = $count > 1 ? slider_markup($slides, $count, t('videos'), ' slider--videos') : $inner;
+                $inner = $count > 1 ? video_slider($slides, $count) : $inner;
             }
             if ($inner === '') {
                 return '';
@@ -604,6 +610,19 @@ function slider_markup(string $slides, int $count, string $label, string $class 
         . '</div>';
 }
 
+/**
+ * Video-Slider: Querformat = ein Video pro Ansicht; Hochformat/Quadrat = mehrere nebeneinander (wie Reels).
+ * Gibt den fertigen Slider zurück. Breite einer Folie: höchstens so breit, dass das Video 70 % der Fensterhöhe hoch ist.
+ */
+function video_slider(string $slides, int $count): string
+{
+    if (!preg_match('~embed--tall" style="--embed-ratio:(\d+)/(\d+)~', $slides, $m)) {
+        return slider_markup($slides, $count, t('videos'), ' slider--videos');
+    }
+    $width = round(70 * (int) $m[1] / (int) $m[2], 2); // z. B. 9/16 → 39.38vh
+    return slider_markup($slides, $count, t('videos'), ' slider--videos slider--multi', ' style="--slide-w:' . $width . 'vh"');
+}
+
 /** Mehrere Video-Blöcke hintereinander als ein Slider (ein Video pro Folie, gleich gross wie der Galerie-Slider) */
 function render_video_slider(array $group): string
 {
@@ -620,7 +639,7 @@ function render_video_slider(array $group): string
         return '';
     }
     $classes = 'block block--video w-wide' . block_style_classes($group[0]['style'] ?? []);
-    return '<section class="' . e($classes) . '">' . slider_markup($slides, $count, t('videos'), ' slider--videos') . '</section>';
+    return '<section class="' . e($classes) . '">' . video_slider($slides, $count) . '</section>';
 }
 
 /** Mehrere Testimonial-Blöcke hintereinander als ein Slider (eine Stimme pro Folie) */
@@ -775,7 +794,10 @@ function render_video(array $d): string
         if ($embed === '') {
             return '';
         }
-        return '<figure class="media"><div class="embed">'
+        // Format: gewählt, sonst automatisch (YouTube-Shorts hoch 9:16, alles andere quer 16:9)
+        $ratio = ($d['ratio'] ?? 'auto') !== 'auto' ? (string) $d['ratio'] : (str_contains((string) ($d['url'] ?? ''), '/shorts/') ? '9/16' : '16/9');
+        $tall = in_array($ratio, ['9/16', '4/5', '1/1'], true) ? ' embed--tall' : '';
+        return '<figure class="media"><div class="embed' . $tall . '" style="--embed-ratio:' . e($ratio) . '">'
             // referrerpolicy: YouTube braucht die Adresse der Website (nur die Domain, keine Unterseite), sonst «Fehler 153».
             // Im Admin (Vorschau) wird sonst gar keine Adresse mitgeschickt.
             . '<iframe src="' . e($embed) . '" title="Video" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
