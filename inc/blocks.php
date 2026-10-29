@@ -29,6 +29,7 @@ function block_labels(): array
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
         'testimonial' => 'Testimonial',
+        'contact' => 'Kontaktformular',
     ];
 }
 
@@ -253,6 +254,17 @@ function normalize_block(string $type, array $d): array
 
         case 'divider':
             return ['width' => pick($d['width'] ?? '', $widths, 'wide')];
+
+        case 'contact':
+            // Kontaktformular über Formspree: nur echte Formspree-Adressen (https://formspree.io/f/…)
+            $endpoint = trim((string) ($d['endpoint'] ?? ''));
+            return [
+                'heading' => clean_tr($d['heading'] ?? '', true),
+                'heading_size' => $headingSize(),
+                'text' => clean_tr($d['text'] ?? '', true),
+                'endpoint' => preg_match('~^https://formspree\.io/f/[A-Za-z0-9]{4,20}$~', $endpoint) ? $endpoint : '',
+                'button_label' => clean_tr($d['button_label'] ?? ''),
+            ];
 
         case 'testimonial':
             // Stimme einer Kundin / eines Kunden, alle Felder direkt im Block
@@ -519,6 +531,14 @@ function render_block(array $block): string
             $inner = '<hr class="divider">';
             break;
 
+        case 'contact':
+            $inner = render_contact($d);
+            if ($inner === '') {
+                return '';
+            }
+            $width = 'normal';
+            break;
+
         case 'testimonial':
             $inner = render_testimonial($d);
             if ($inner === '') {
@@ -749,6 +769,39 @@ function render_hero(array $d): string
 }
 
 /** Testimonial: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */
+/**
+ * Kontaktformular: schickt Name, E-Mail und Nachricht an Formspree. Mit JavaScript ohne Seitenwechsel
+ * (site.js, Meldung «Danke» direkt im Formular), ohne JavaScript normal per Formular.
+ * Spam-Schutz: unsichtbares Feld «_gotcha», das nur Spam-Programme ausfüllen.
+ */
+function render_contact(array $d): string
+{
+    $endpoint = (string) ($d['endpoint'] ?? '');
+    if ($endpoint === '') {
+        return '';
+    }
+    $html = '';
+    $heading = inline_html(tr($d['heading'] ?? []));
+    if ($heading !== '') {
+        $html .= heading_html($heading, (string) ($d['heading_size'] ?? 'l'));
+    }
+    $text = inline_html(tr($d['text'] ?? []), true);
+    if ($text !== '') {
+        $html .= '<p class="contact__intro">' . $text . '</p>';
+    }
+    $button = tr($d['button_label'] ?? []) ?: t('contact_send');
+    $field = fn (string $name, string $label, string $input) => '<label class="contact__field"><span>' . e($label) . '</span>' . $input . '</label>';
+    return $html . '<form class="contact" action="' . e($endpoint) . '" method="POST" data-contact'
+        . ' data-sending="' . e(t('contact_sending')) . '" data-thanks="' . e(t('contact_thanks')) . '" data-error="' . e(t('contact_error')) . '">'
+        . $field('name', t('contact_name'), '<input type="text" name="name" required maxlength="100" autocomplete="name">')
+        . $field('email', t('contact_email'), '<input type="email" name="email" required maxlength="200" autocomplete="email">')
+        . $field('message', t('contact_message'), '<textarea name="message" required rows="6" maxlength="5000"></textarea>')
+        . '<input type="text" name="_gotcha" class="contact__trap" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        . '<div class="contact__actions"><button type="submit" class="button button--primary">' . e($button) . '</button>'
+        . '<p class="contact__status" role="status" aria-live="polite"></p></div>'
+        . '</form>';
+}
+
 /** Rundes Bild im Testimonial mit gewähltem Ausschnitt (Mittelpunkt) oder ganz gezeigt (Logo) */
 function testimonial_img(array $image, string $name, array $d): string
 {

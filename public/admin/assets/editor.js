@@ -910,7 +910,7 @@
       form: function (d, rerender) {
         var list = el('div', { class: 'buttons-edit' });
         d.items.forEach(function (item, i) {
-          var url = el('input', { type: 'text', placeholder: 'https://… oder /impressum oder mailto:name@…' });
+          var url = el('input', { type: 'text', placeholder: 'https://… oder /impressum oder name@beispiel.ch' });
           url.value = item.url || '';
           url.addEventListener('input', function () { item.url = url.value.trim(); });
           list.appendChild(el('div', { class: 'buttons-edit__item' }, [
@@ -930,7 +930,7 @@
           d.items.length < 20 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Link', onclick: function () {
             d.items.push({ label: { de: '', en: '' }, url: '', new_tab: false }); markDirty(); rerender();
           } }) : null,
-          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: mailto:name@beispiel.ch. Ohne Text wird die Adresse angezeigt. Figma: Link aus «Teilen» kopieren und «Als Vorschau einbetten» wählen; in Figma muss «Jeder mit dem Link» Zugriff haben. Hinweis: Figma kann dabei Cookies setzen (in der Datenschutzerklärung erwähnen).' })
+          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: einfach die Adresse eintragen, z. B. hallo@sarinadaros.ch. Ohne Text wird die Adresse angezeigt. Figma: Link aus «Teilen» kopieren und «Als Vorschau einbetten» wählen; in Figma muss «Jeder mit dem Link» Zugriff haben. Hinweis: Figma kann dabei Cookies setzen (in der Datenschutzerklärung erwähnen).' })
         ];
       },
       summary: function (d) { return d.items.map(function (l) { return tr(l.label).de || l.url; }).filter(Boolean).join(' · '); }
@@ -945,6 +945,34 @@
         ];
       },
       summary: function (d) { return '© ' + (tr(d.name).de || 'Name der Website'); }
+    },
+    contact: {
+      label: 'Kontaktformular', desc: 'Name, E-Mail, Nachricht – über Formspree',
+      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', text: { de: '', en: '' }, endpoint: '', button_label: { de: '', en: '' } }; },
+      form: function (d) {
+        if (!d.heading_size) d.heading_size = 'l';
+        var endpoint = el('input', { type: 'url', placeholder: 'https://formspree.io/f/abcdwxyz' });
+        endpoint.value = d.endpoint || '';
+        var warn = el('p', { class: 'hint hint--warn' });
+        var check = function () {
+          d.endpoint = endpoint.value.trim();
+          warn.textContent = d.endpoint && !/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]{4,20}$/.test(d.endpoint)
+            ? 'Das ist keine Formspree-Adresse. Sie sieht so aus: https://formspree.io/f/abcdwxyz' : '';
+          refreshSummary();
+        };
+        endpoint.addEventListener('input', check);
+        check();
+        return [
+          inlineField(d, 'heading', 'Überschrift (optional)', 'z. B. Schreib mir', false,
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', headingStyles()); }),
+          inlineField(d, 'text', 'Text über dem Formular (optional)', 'z. B. Ich freue mich auf deine Nachricht.', true, null, true),
+          el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Formspree-Adresse (in Formspree unter «Integration»)' }), endpoint]),
+          warn,
+          trField(d, 'button_label', 'Text auf dem Button (optional)', { placeholder: 'Senden' }),
+          el('p', { class: 'hint', text: 'Felder: Name, E-Mail, Nachricht. Ohne gültige Formspree-Adresse erscheint das Formular nicht. Die Nachrichten laufen über Formspree (USA): in der Datenschutzerklärung erwähnen.' })
+        ];
+      },
+      summary: function (d) { return stripHtml(tr(d.heading).de) || (d.endpoint ? 'Formspree' : 'noch keine Adresse'); }
     },
     testimonial: {
       label: 'Testimonial', desc: 'Stimme einer Kundin oder eines Kunden',
@@ -985,7 +1013,7 @@
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
     'hero', 'intro', 'text', 'image', 'gallery', 'all_projects', 'video', 'image_text',
-    'links', 'testimonial', 'divider'
+    'links', 'testimonial', 'contact', 'divider'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
@@ -1011,6 +1039,7 @@
     image_text: 'Body',
     links: 'Body',
     testimonial: 'Lead',
+    contact: 'Body',
     image: 'Caption',
     video: 'Caption',
     gallery: 'Caption',

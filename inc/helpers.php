@@ -203,6 +203,13 @@ function t(string $key): string
         'categories' => ['de' => 'Kategorie', 'en' => 'Category'],
         'play_video' => ['de' => 'Video abspielen', 'en' => 'Play video'],
         'to_project' => ['de' => 'Zum Projekt', 'en' => 'View project'],
+        'contact_name' => ['de' => 'Name', 'en' => 'Name'],
+        'contact_email' => ['de' => 'E-Mail', 'en' => 'Email'],
+        'contact_message' => ['de' => 'Nachricht', 'en' => 'Message'],
+        'contact_send' => ['de' => 'Senden', 'en' => 'Send'],
+        'contact_sending' => ['de' => 'Wird gesendet …', 'en' => 'Sending …'],
+        'contact_thanks' => ['de' => 'Danke, deine Nachricht ist angekommen. Ich melde mich bald.', 'en' => 'Thank you, your message has arrived.'],
+        'contact_error' => ['de' => 'Das hat leider nicht geklappt. Bitte versuch es nochmals oder schreib mir eine E-Mail.', 'en' => 'Something went wrong. Please try again.'],
         'project_info' => ['de' => 'Projektinfos', 'en' => 'Project info'],
         'skip' => ['de' => 'Zum Inhalt springen', 'en' => 'Skip to content'],
     ];

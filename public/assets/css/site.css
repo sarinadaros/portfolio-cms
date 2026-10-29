@@ -477,8 +477,11 @@ figcaption,
 }
 
 .logo__img {
-  max-height: 2.4rem;
+  /* feste Höhe, Breite aus dem Seitenverhältnis: SVG-Logos ohne eigene Grösse wären sonst 0 px breit */
+  display: block;
+  height: 2.4rem;
   width: auto;
+  max-width: 60vw;
 }
 
 .site-nav {
@@ -1209,6 +1212,21 @@ figcaption,
   font-size: clamp(0.65rem, 1.2vw, var(--body-size));
 }
 
+/* Button im Hero: dunkel (Textfarbe) mit heller Schrift, beim Darüberfahren hell mit dunkler Schrift.
+   Unabhängig von der Farbe «Link», damit er auf der farbigen Box immer gut sichtbar ist. */
+.hero-block .hero-block__button {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.hero-block .hero-block__button:hover,
+.hero-block .hero-block__button:focus-visible {
+  background: var(--bg);
+  border-color: var(--bg);
+  color: var(--text);
+}
+
 /* Bild rechts: Box links, ragt nach rechts über das Bild */
 .hero-block--image-right {
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
@@ -1291,6 +1309,79 @@ figcaption,
 
 .testimonial__project {
   margin-top: 0.3rem;
+}
+
+/* Kontaktformular: Felder mit feiner Linie in der Farbe «Linie», Schrift wie Fliesstext */
+.contact {
+  display: grid;
+  gap: var(--space-s);
+  margin-top: var(--space-s);
+}
+
+.contact__intro {
+  margin: var(--space-s) 0 0;
+}
+
+.contact__field {
+  display: grid;
+  gap: 0.35rem;
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+  color: var(--text);
+}
+
+.contact__field input,
+.contact__field textarea {
+  width: 100%;
+  font-family: var(--body-font);
+  font-size: var(--body-size);
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 0.7em 0.8em;
+}
+
+.contact__field textarea {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.contact__field input:focus,
+.contact__field textarea:focus {
+  outline: 2px solid var(--link);
+  outline-offset: 1px;
+}
+
+/* Spam-Falle: für Menschen unsichtbar */
+.contact__trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.contact__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.contact__actions .button[disabled] {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.contact__status {
+  margin: 0;
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+}
+
+.contact__status.is-error {
+  color: var(--link);
 }
 
 /* Text aufklappbar: Überschrift mit Pfeil (zu: nach unten, offen: nach oben), nur eine feine Linie darunter (ruhiger).

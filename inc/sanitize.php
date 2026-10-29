@@ -126,7 +126,7 @@ function clean_html(string $html): string
 }
 
 /**
- * Link-Adresse prüfen. Erlaubt: https://…, mailto:, tel:, /eigene-seite, #anker.
+ * Link-Adresse prüfen. Erlaubt: https://…, mailto:, tel:, /eigene-seite, #anker, eine E-Mail-Adresse (wird zu mailto:).
  * «www.beispiel.ch» wird zu «https://www.beispiel.ch». Alles andere (z. B. javascript:) wird leer.
  */
 function clean_url(mixed $url): string
@@ -137,6 +137,10 @@ function clean_url(mixed $url): string
     }
     if (preg_match('~^(https?://|mailto:|tel:|/(?!/)|#)~i', $url)) {
         return mb_substr($url, 0, 500);
+    }
+    // Nur eine E-Mail-Adresse eingetragen (z. B. «hallo@sarinadaros.ch»): als E-Mail-Link
+    if (filter_var($url, FILTER_VALIDATE_EMAIL)) {
+        return 'mailto:' . $url;
     }
     if (preg_match('~^[a-z0-9-]+(\.[a-z0-9-]+)+(/|$)~i', $url)) {
         return mb_substr('https://' . $url, 0, 500);

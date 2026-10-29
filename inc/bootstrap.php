@@ -18,9 +18,9 @@ mb_internal_encoding('UTF-8');
 // Content-Security-Policy: Der Browser lädt Skripte nur von dieser Website, Einbettungen nur von YouTube/Vimeo/Figma.
 // So können eingeschleuste Skripte nicht ausgeführt werden.
 header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-    . "img-src 'self' data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self'; "
+    . "img-src 'self' data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://formspree.io; "
     . "frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://www.figma.com https://embed.figma.com; "
-    . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'");
+    . "object-src 'none'; base-uri 'self'; form-action 'self' https://formspree.io; frame-ancestors 'self'");
 
 require ROOT . '/inc/helpers.php';
 require ROOT . '/inc/db.php';

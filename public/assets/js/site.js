@@ -162,6 +162,29 @@
     });
   });
 
+  /* Kontaktformular (Formspree): senden ohne Seitenwechsel, Meldung direkt im Formular */
+  document.querySelectorAll('[data-contact]').forEach(function (form) {
+    var status = form.querySelector('.contact__status');
+    var button = form.querySelector('button[type=submit]');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      status.textContent = form.getAttribute('data-sending');
+      status.classList.remove('is-error');
+      button.disabled = true;
+      fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('send');
+          form.reset();
+          status.textContent = form.getAttribute('data-thanks');
+        })
+        .catch(function () {
+          status.textContent = form.getAttribute('data-error');
+          status.classList.add('is-error');
+        })
+        .then(function () { button.disabled = false; });
+    });
+  });
+
   /* Lightbox mit Blättern ------------------------------------------- */
   var lb = document.querySelector('[data-lightbox-root]');
   if (lb) {
