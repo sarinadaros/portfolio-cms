@@ -22,6 +22,8 @@ $jsData = [
     'media' => media_map_for_js(blocks_media_ids($blocks)),
     'types' => footer_block_types(),
     'textStyles' => type_style_options(),
+    // Formatierung «Farbe» im Text: Farben aus dem Corporate Design Manual
+    'textColors' => text_colors_for_js(),
 ];
 
 // Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab

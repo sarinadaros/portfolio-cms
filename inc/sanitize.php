@@ -18,7 +18,7 @@ function clean_html(string $html): string
         return '';
     }
 
-    $allowed = ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h3', 'h4', 'blockquote'];
+    $allowed = ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h3', 'h4', 'blockquote', 'span'];
     $rename = ['b' => 'strong', 'i' => 'em', 'div' => 'p', 'h1' => 'h3', 'h2' => 'h3', 'h5' => 'h4', 'h6' => 'h4'];
     $drop = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'select', 'textarea', 'svg', 'math', 'template', 'noscript', 'head', 'title', 'meta', 'link'];
 
@@ -64,7 +64,11 @@ function clean_html(string $html): string
                 $tag = $rename[$tag];
             }
 
-            if (!in_array($tag, $allowed, true)) {
+            // <span> nur als Schriftfarbe aus dem Manual, z. B. class="c-accent"; sonst Tag entfernen, Inhalt behalten
+            $colorClass = $tag === 'span' && in_array(preg_replace('/^c-/', '', trim($child->getAttribute('class'))), array_keys(color_choices()), true)
+                && str_starts_with(trim($child->getAttribute('class')), 'c-')
+                ? trim($child->getAttribute('class')) : '';
+            if (!in_array($tag, $allowed, true) || ($tag === 'span' && $colorClass === '')) {
                 // Tag entfernen, Inhalt behalten (z. B. <span>)
                 while ($child->firstChild) {
                     $node->insertBefore($child->firstChild, $child);
@@ -81,6 +85,9 @@ function clean_html(string $html): string
             $blank = $tag === 'a' && $child->getAttribute('target') === '_blank';
             foreach (iterator_to_array($child->attributes ?? []) as $attr) {
                 $child->removeAttribute($attr->name);
+            }
+            if ($colorClass !== '') {
+                $child->setAttribute('class', $colorClass);
             }
             if ($tag === 'a') {
                 if ($href !== '') {
@@ -138,13 +145,13 @@ function clean_url(mixed $url): string
 }
 
 /**
- * Kurzer formatierter Text (Überschrift, Bildunterschrift, Zitat) für die Ausgabe: nur fett, kursiv und Zeilenumbrüche.
+ * Kurzer formatierter Text (Überschrift, Bildunterschrift, Zitat) für die Ausgabe: nur fett, kursiv, Farbe und Zeilenumbrüche.
  * Absätze werden zu Zeilenumbrüchen. Der Text wurde beim Speichern schon mit clean_html() gesäubert.
  */
 function inline_html(string $html): string
 {
     $html = preg_replace('~</p>\s*<p>~', '<br>', $html) ?? '';
-    return trim(strip_tags($html, '<strong><em><br>'));
+    return trim(strip_tags($html, '<strong><em><br><span>'));
 }
 
 /** Formatierten Text als reinen Text (z. B. für Google, Browser-Tab, Attribute) */

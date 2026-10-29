@@ -53,7 +53,7 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 3. `inc/blocks.php` → `render_block()` (HTML ausgeben)
 4. `public/admin/assets/editor.js` → in `defs` und `order` eintragen
 
-**Corporate Design Manual** (`public/admin/brand.php`): Grundfarben in `brand_colors()`, Primär- und Sekundärfarben mit Namen in `palette()` (Variablen z. B. `--primary`, `--c-terracotta`), Grundstile h1, h2, h3, lead, body, caption in `type_style_defaults()`, eigene Stile dazu über `type_styles()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`). Grundstile wendet `site.css` unter «Textstile» an, eigene Stile bekommen die Klasse `.t-kürzel` direkt aus `design.php`.
+**Corporate Design Manual** (`public/admin/brand.php`): Farb-Rollen in `brand_roles()` (Hintergrund, Fläche, Text, Nebentext, Akzent, Link, Linie; Wert über `brand_color()`, Name über `color_name()`), Grundstile h1, h2, h3, lead, body, caption in `type_style_defaults()`, eigene Stile dazu über `type_styles()` (alle in `inc/settings.php`). Ausgabe als Variablen in `inc/views/design.php` (z. B. `--h1-size`, `--bg`). Grundstile wendet `site.css` unter «Textstile» an, eigene Stile bekommen die Klasse `.t-kürzel` direkt aus `design.php`.
 
 **Testimonials:** normaler Block «testimonial» mit eigenen Feldern (`render_testimonial()` in `inc/blocks.php`). Die frühere Tabelle `testimonials` (Migration 5) wird in Migration 6 wieder entfernt.
 

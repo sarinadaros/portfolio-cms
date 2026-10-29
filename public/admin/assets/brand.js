@@ -54,7 +54,10 @@
   function showContrast(out, ratio, min) {
     if (ratio === null) { out.textContent = ''; return; }
     var ok = ratio >= min;
-    out.textContent = 'Kontrast zum Hintergrund ' + ratio.toFixed(1) + ' : 1' + (ok ? '' : ' – zu schwach, mindestens ' + min + ' : 1');
+    var full = 'Kontrast zum Hintergrund ' + ratio.toFixed(1) + ' : 1' + (ok ? '' : ' – zu schwach, mindestens ' + min + ' : 1');
+    // In der Farbtabelle kurz neben dem Farbwert (Zeile bleibt gleich hoch), ganzer Satz beim Darüberfahren
+    out.textContent = out.closest('.color-roles') ? ratio.toFixed(1) + ' : 1' + (ok ? '' : ' zu schwach') : full;
+    out.title = full;
     out.classList.toggle('is-low', !ok);
   }
 
@@ -126,40 +129,70 @@
     updateAll();
   });
 
-  /* Primär- und Sekundärfarben hinzufügen und löschen */
-  var paletteTemplate = form.querySelector('[data-palette-template]');
-  var paletteCounter = 0;
-  form.querySelectorAll('[data-palette-add]').forEach(function (button) {
-    button.addEventListener('click', function () {
-      if (form.querySelectorAll('[data-palette-row]').length >= 24) return;
-      paletteCounter++;
-      var group = button.getAttribute('data-palette-add');
-      var key = 'neu' + paletteCounter;
-      var html = paletteTemplate.innerHTML.replace(/__i__/g, key).replace(/__group__/g, group)
-        .replace(/__grouplabel__/g, group === 'primary' ? 'Primär' : 'Sekundär')
-        .replace(/data-color-for=""/, 'data-color-for="' + key + '"').replace(/data-color=""/, 'data-color="' + key + '"')
-        .replace(/data-contrast-for=""/, 'data-contrast-for="' + key + '"');
-      var box = form.querySelector('[data-palette="' + group + '"]');
-      box.insertAdjacentHTML('beforeend', html);
-      box.lastElementChild.querySelector('input[name$="[name]"]').focus(); // letzte Kachel = die neue
-      updateAll();
-      markDirty();
-    });
+  /* Zusätzliche Farben hinzufügen und löschen (endgültig beim Speichern) */
+  var extraList = form.querySelector('[data-color-list]');
+  var extraTemplate = form.querySelector('[data-extra-template]');
+  var extraCounter = 0;
+  form.querySelector('[data-extra-add]').addEventListener('click', function () {
+    if (extraList.querySelectorAll('[data-extra-row]').length >= 20) return;
+    extraCounter++;
+    extraList.insertAdjacentHTML('beforeend', extraTemplate.innerHTML.replace(/__i__/g, 'n' + extraCounter));
+    extraList.lastElementChild.querySelector('input[name$="[name]"]').focus();
+    updateAll();
+    markDirty();
   });
   form.addEventListener('click', function (e) {
-    var button = e.target.closest('[data-palette-remove]');
+    var button = e.target.closest('[data-color-remove]');
     if (!button) return;
-    var row = button.closest('[data-palette-row]');
-    var name = row.querySelector('input[name$="[name]"]').value || 'neue Farbe';
-    CMS.confirmInline(button, 'Farbe «' + name + '» löschen? (endgültig beim Speichern; Textstile mit dieser Farbe nehmen dann ihre Standardfarbe)', function () {
-      // Die zwei versteckten Felder (Kürzel, Gruppe) stehen direkt vor der Kachel
-      [row.previousElementSibling, row.previousElementSibling && row.previousElementSibling.previousElementSibling].forEach(function (n) {
-        if (n && n.hasAttribute('data-palette-meta')) n.remove();
-      });
+    var row = button.closest('[data-color-row]');
+    var name = row.querySelector('input[name$="[name]"]').value || 'diese Farbe';
+    var msg = row.hasAttribute('data-extra-row')
+      ? '«' + name + '» löschen? (endgültig beim Speichern; Texte in dieser Farbe werden wieder normal)'
+      : '«' + name + '» löschen? (beim Speichern; die Website nimmt an diesen Stellen eine Ersatzfarbe, z. B. Linie → Text)';
+    CMS.confirmInline(button, msg, function () {
       row.remove();
       updateAll();
       markDirty();
     });
+  });
+
+  /* Gelöschte feste Farbe wieder hinzufügen */
+  form.querySelectorAll('[data-color-restore]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var tpl = form.querySelector('[data-restore-template="' + button.getAttribute('data-color-restore') + '"]');
+      extraList.insertAdjacentHTML('beforeend', tpl.innerHTML);
+      button.remove();
+      updateAll();
+      markDirty();
+    });
+  });
+
+  /* Reihenfolge der Farben: am Griff ziehen (gespeichert wird die Reihenfolge im Formular) */
+  var dragged = null;
+  extraList.addEventListener('mousedown', function (e) {
+    var row = e.target.closest('[data-color-row]');
+    if (row) row.draggable = !!e.target.closest('.handle');
+  });
+  extraList.addEventListener('dragstart', function (e) {
+    dragged = e.target.closest('[data-color-row]');
+    if (!dragged) return;
+    dragged.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+  });
+  extraList.addEventListener('dragover', function (e) {
+    var over = e.target.closest('[data-color-row]');
+    if (!dragged || !over || over === dragged) return;
+    e.preventDefault();
+    var box = over.getBoundingClientRect();
+    over.parentNode.insertBefore(dragged, e.clientY < box.top + box.height / 2 ? over : over.nextSibling);
+  });
+  extraList.addEventListener('dragend', function () {
+    if (!dragged) return;
+    dragged.classList.remove('is-dragging');
+    dragged.draggable = false;
+    dragged = null;
+    markDirty();
   });
 
   /* Eigenen Stil löschen (erst beim Speichern endgültig) */

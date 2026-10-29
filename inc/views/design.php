@@ -7,7 +7,6 @@
  */
 $defaults = setting_defaults();
 
-$color = fn (string $key) => preg_match('/^#[0-9a-f]{3,8}$/i', (string) setting($key)) ? setting($key) : $defaults[$key];
 $size = fn (string $key) => css_size(setting($key), $defaults[$key]);
 
 $styles = type_styles();
@@ -76,10 +75,10 @@ foreach ($styles as $st) {
 <style>
 <?= $fontFace ?>
 :root {
-<?php foreach (brand_colors() as $key => $label): ?>
-  --<?= substr($key, 6) ?>: <?= e($color($key)) ?>;
+<?php foreach (brand_colors() as $key => $label): // z. B. --bg, --text, --link, --line ?>
+  --<?= substr($key, 6) ?>: <?= e(brand_color($key)) ?>;
 <?php endforeach; ?>
-<?php foreach (palette() as $c): // Primär- und Sekundärfarben, z. B. --primary, --c-terracotta ?>
+<?php foreach (extra_colors() as $c): // zusätzliche Farben, z. B. --x-terracotta ?>
   --<?= e($c['key']) ?>: <?= e($c['hex']) ?>;
 <?php endforeach; ?>
 <?= $vars ?>
@@ -103,4 +102,7 @@ foreach ($styles as $st) {
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
 }
 <?= $customClasses ?>
+<?php foreach (extra_colors() as $c): // Schriftfarbe im Text, z. B. .c-x-terracotta ?>
+.c-<?= e($c['key']) ?> { color: var(--<?= e($c['key']) ?>); }
+<?php endforeach; ?>
 </style>

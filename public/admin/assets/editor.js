@@ -12,6 +12,13 @@
   if (!form) return;
 
   var data = JSON.parse(document.getElementById('editor-data').textContent);
+  // Schriftfarben aus dem Manual auch im Editor zeigen (z. B. .c-accent)
+  if ((data.textColors || []).length) {
+    var colorCss = data.textColors.map(function (c) {
+      return /^#[0-9a-f]{6}$/i.test(c[2]) && /^[a-z]+$/.test(c[0]) ? '.rte__area .c-' + c[0] + '{color:' + c[2] + '}' : '';
+    }).join('');
+    document.head.appendChild(el('style', { text: colorCss }));
+  }
   var blocks = Array.isArray(data.blocks) ? data.blocks : [];
   CMS.media = Object.assign(CMS.media || {}, data.media || {});
 
@@ -73,7 +80,20 @@
    * Textstil als Formatierung: kleine Auswahl in einer Leiste direkt über dem Feld (wie die Leiste im Text).
    * styleSelect() erzeugt die Auswahl, inlineField() und richField() setzen sie vorne in ihre Leiste.
    */
+  // Alle Textstile aus dem Manual, vorne «Standard» (= Stil, den das Feld sonst hat)
+  function allStyles(standardLabel) {
+    return [['', standardLabel || 'Standard']].concat(data.textStyles || []);
+  }
+  // Überschrift: H2 und H3 wie bisher, dazu alle übrigen Textstile
+  function headingStyles() {
+    return [['l', 'H2'], ['m', 'H3']].concat((data.textStyles || []).filter(function (st) { return st[0] !== 'h2' && st[0] !== 'h3'; }));
+  }
+  function headingLabel(size) {
+    var found = headingStyles().filter(function (st) { return st[0] === size; })[0];
+    return found ? found[1] : 'H2';
+  }
   function styleSelect(obj, key, label, options) {
+    if (obj[key] === undefined) obj[key] = options[0][0];
     var s = el('select', { class: 'format-select', 'aria-label': label, title: label });
     options.forEach(function (o) { s.appendChild(el('option', { value: String(o[0]), text: o[1] })); });
     s.value = String(obj[key]);
@@ -124,6 +144,7 @@
     var bar = el('div', { class: 'rte__bar' }, [
       btn('<b>B</b>', 'Fett (Cmd/Ctrl+B)', function () { cmd('bold'); }),
       btn('<i>I</i>', 'Kursiv (Cmd/Ctrl+I)', function () { cmd('italic'); }),
+      colorPicker(area, sync),
       btn('✕', 'Formatierung entfernen', function () { cmd('removeFormat'); })
     ]);
     if (makeExtra) {
@@ -131,6 +152,53 @@
       bar.insertBefore(makeExtra(), bar.firstChild);
     }
     return el('div', { class: 'rte rte--inline' + (multiline ? ' rte--multi' : '') + ' lang-' + lang }, [bar, area]);
+  }
+
+  /**
+   * Formatierung «Farbe»: Auswahl in der Textleiste, färbt markierte Wörter in einer Farbe aus dem Manual
+   * (<span class="c-accent">). «Standard» entfernt die Farbe wieder. Die Markierung wird gemerkt,
+   * weil sie beim Öffnen der Auswahl sonst verloren geht.
+   */
+  function colorPicker(area, sync) {
+    var colors = data.textColors || [];
+    var select = el('select', { class: 'format-select', 'aria-label': 'Schriftfarbe', title: 'Schriftfarbe' });
+    select.appendChild(el('option', { value: '', text: 'Farbe' }));
+    select.appendChild(el('option', { value: 'none', text: 'Standard (keine Farbe)' }));
+    colors.forEach(function (c) { select.appendChild(el('option', { value: c[0], text: c[1] })); });
+    var saved = null;
+    var remember = function () {
+      var sel = window.getSelection();
+      if (sel.rangeCount && area.contains(sel.anchorNode)) saved = sel.getRangeAt(0).cloneRange();
+    };
+    select.addEventListener('mousedown', remember);
+    select.addEventListener('focus', remember);
+    select.addEventListener('change', function () {
+      var key = select.value;
+      select.value = '';
+      if (!saved || saved.collapsed) return;
+      area.focus();
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(saved);
+      if (key === 'none') {
+        // Farbe entfernen: Farb-Spans in der Markierung auflösen
+        area.querySelectorAll('span[class^="c-"]').forEach(function (sp) {
+          if (saved.intersectsNode(sp)) sp.replaceWith.apply(sp, Array.prototype.slice.call(sp.childNodes));
+        });
+      } else {
+        // Browser setzt <font color>, das wird gleich zu <span class="c-…">
+        document.execCommand('styleWithCSS', false, false);
+        document.execCommand('foreColor', false, '#010203');
+        area.querySelectorAll('font[color]').forEach(function (f) {
+          var sp = el('span', { class: 'c-' + key });
+          while (f.firstChild) sp.appendChild(f.firstChild);
+          f.replaceWith(sp);
+        });
+      }
+      saved = null;
+      sync();
+    });
+    return el('label', { class: 'format-style' }, [select]);
   }
 
   /** Einfaches Textfeld ohne Übersetzung (z. B. Name, Firma) */
@@ -342,6 +410,7 @@
       btn('<b>B</b>', 'Fett (Cmd/Ctrl+B)', function () { cmd('bold'); }),
       btn('<i>I</i>', 'Kursiv (Cmd/Ctrl+I)', function () { cmd('italic'); }),
       btn('Link', 'Link (Cmd/Ctrl+K)', link),
+      colorPicker(area, sync),
       el('span', { class: 'sep' }),
       titleBtn,
       smallBtn,
@@ -592,8 +661,10 @@
       form: function (d) {
         return [
           mediaField(d, 'media_id', 'image', 'Bild'),
-          richField(d, 'title', 'Titel (einzelne Wörter mit I kursiv)', 'z. B. Design mit Haltung'),
-          inlineField(d, 'subtitle', 'Unterzeile (optional)', 'z. B. Grafik. Motion. Video.', true),
+          richField(d, 'title', 'Titel (einzelne Wörter mit I kursiv)', 'z. B. Design mit Haltung',
+            function () { return styleSelect(d, 'title_style', 'Textstil Titel', allStyles('Standard (H1)')); }),
+          inlineField(d, 'subtitle', 'Unterzeile (optional)', 'z. B. Grafik. Motion. Video.', true,
+            function () { return styleSelect(d, 'subtitle_style', 'Textstil Unterzeile', allStyles()); }),
           el('div', { class: 'opts' }, [
             trField(d, 'button_label', 'Button-Text', { placeholder: 'z. B. Kontakt' }),
             textField(d, 'button_url', 'Button-Adresse', '/kontakt')
@@ -617,7 +688,7 @@
         var styles = data.textStyles || [['lead', 'Lead']];
         return [
           inlineField(d, 'heading', 'Überschrift (optional)', 'Titel über der Einleitung', false,
-            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', headingStyles()); }),
           inlineField(d, 'text', 'Einleitung', 'Kurze Einleitung, 1–3 Sätze', true,
             function () { return styleSelect(d, 'text_style', 'Textstil Einleitung', styles); }),
           el('p', { class: 'hint', text: 'Die Einleitung dient auch als Beschreibung für Google.' })
@@ -637,7 +708,7 @@
         return [
           // Textstil als Formatierung: bei der Überschrift in einer Leiste darüber, beim Text vorne in der Textleiste
           inlineField(d, 'heading', 'Überschrift (optional)', 'Titel über dem Text', false,
-            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', headingStyles()); }),
           richField(d, 'html', null, null, function () { return styleSelect(d, 'text_style', 'Textstil Text', styles); }),
           checkField(d, 'collapsible', 'Aufklappbar: auf der Website nur die Überschrift zeigen, Text öffnet sich per Klick (braucht eine Überschrift)')
         ];
@@ -651,7 +722,8 @@
         if (!d.height) d.height = 'auto';
         return [
           mediaField(d, 'media_id', 'image'),
-          inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false),
+          inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false,
+            function () { return styleSelect(d, 'caption_style', 'Textstil Bildunterschrift', allStyles('Standard (Caption)')); }),
           el('div', { class: 'opts opts--tight' }, [
             selectField(d, 'height', 'Höhe', [['auto', 'Automatisch (ganzes Bild)'], ['screen', 'Bildschirmhoch (zugeschnitten)']]),
             bleedField(d)
@@ -665,7 +737,8 @@
       create: function () { return { media_id: 0, side: 'left', html: { de: '', en: '' } }; },
       form: function (d) {
         return [
-          el('div', { class: 'image-text-edit' }, [mediaField(d, 'media_id', 'image'), richField(d, 'html')]),
+          el('div', { class: 'image-text-edit' }, [mediaField(d, 'media_id', 'image'),
+            richField(d, 'html', null, null, function () { return styleSelect(d, 'text_style', 'Textstil Text', allStyles('Standard (Body)')); })]),
           el('div', { class: 'opts' }, [selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']])])
         ];
       },
@@ -701,7 +774,8 @@
         } else {
           parts.push(el('p', { class: 'hint', text: 'YouTube wird ohne Tracking-Cookies (youtube-nocookie) eingebettet, Vimeo mit «Do not track».' }));
         }
-        parts.push(inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false));
+        parts.push(inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false,
+          function () { return styleSelect(d, 'caption_style', 'Textstil Bildunterschrift', allStyles('Standard (Caption)')); }));
         return parts;
       },
       summary: function (d) {
@@ -713,10 +787,12 @@
       label: 'Galerie', desc: 'Mehrere Bilder, mit Lightbox oder verlinkt (Bildraster)',
       create: function () { return { items: [], columns: 3, crop: false, display: 'grid' }; },
       form: function (d) {
+        if (d.caption_style === undefined) d.caption_style = '';
         return [
           galleryField(d),
           el('div', { class: 'opts' }, [
             selectField(d, 'display', 'Darstellung', [['grid', 'Raster'], ['slider', 'Slider (ein Bild, unten blättern)']]),
+            selectField(d, 'caption_style', 'Textstil Bildunterschriften', allStyles('Standard (Caption)')),
             selectField(d, 'columns', 'Spalten (beim Raster)', [[2, '2'], [3, '3'], [4, '4']]),
             checkField(d, 'crop', 'Bilder quadratisch zuschneiden')
           ]),
@@ -792,7 +868,8 @@
       form: function (d) {
         var projects = [[0, 'Kein Projekt']].concat((data.projects || []).map(function (p) { return [p.id, p.name]; }));
         return [
-          inlineField(d, 'quote', 'Zitat', 'Was wurde über deine Arbeit gesagt?', true),
+          inlineField(d, 'quote', 'Zitat', 'Was wurde über deine Arbeit gesagt?', true,
+            function () { return styleSelect(d, 'quote_style', 'Textstil Zitat', allStyles('Standard (Lead)')); }),
           el('div', { class: 'opts' }, [
             textField(d, 'name', 'Name', 'z. B. Anna Muster'),
             trField(d, 'role', 'Rolle', { placeholder: 'z. B. Marketingleiterin' }),
@@ -833,12 +910,12 @@
     intro: function (d) {
       var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'lead'); })[0];
       var style = found ? found[1] : 'Lead';
-      return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + ' + style : style;
+      return tr(d.heading).de ? headingLabel(d.heading_size) + ' + ' + style : style;
     },
     text: function (d) {
       var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'body'); })[0];
       var body = found ? found[1] : 'Body';
-      return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + ' + body : body;
+      return tr(d.heading).de ? headingLabel(d.heading_size) + ' + ' + body : body;
     },
     image_text: 'Body',
     links: 'Body',

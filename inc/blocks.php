@@ -109,12 +109,30 @@ function block_items(array $d, int $max): array
     return array_slice(array_values((array) ($d['items'] ?? [])), 0, $max);
 }
 
+/** Gewählter Textstil eines Feldes als CSS-Klasse, z. B. ' t-lead'; leer = Standard des Feldes */
+function field_style(array $d, string $key): string
+{
+    $style = (string) ($d[$key] ?? '');
+    return $style !== '' && isset(type_styles()[$style]) ? ' t-' . e($style) : '';
+}
+
+/** Überschrift mit gewähltem Stil: l = H2, m = H3 (wie bisher) oder ein Textstil aus dem Manual */
+function heading_html(string $text, string $size): string
+{
+    $tag = heading_tag();
+    $class = in_array($size, ['l', 'm'], true) ? 'heading heading--' . $size : 'heading t-' . e($size);
+    return '<' . $tag . ' class="' . $class . '">' . $text . '</' . $tag . '>';
+}
+
 /** Felder eines Blocks prüfen. Unbekannte Felder fallen weg, ungültige Werte werden zum Standard. */
 function normalize_block(string $type, array $d): array
 {
     // Bild, Video, Trennlinie: «full» = randlos bis an den Bildschirmrand, sonst Inhaltsbreite.
     // Wie breit ein Block im Raster ist, steht in den Einstellungen des Blocks (span, start).
     $widths = ['wide', 'full'];
+    // Textstil pro Feld: '' = Standard des Feldes, sonst ein Stil aus dem Corporate Design Manual
+    $style = fn (string $k) => pick($d[$k] ?? '', array_merge([''], array_keys(type_styles())), '');
+    $headingSize = fn () => pick($d['heading_size'] ?? '', array_merge(['l', 'm'], array_keys(type_styles())), 'l');
 
     switch ($type) {
         case 'hero':
@@ -123,6 +141,8 @@ function normalize_block(string $type, array $d): array
                 'media_id' => (int) ($d['media_id'] ?? 0),
                 'title' => clean_tr($d['title'] ?? '', true), // fett/kursiv möglich, z. B. einzelne Wörter kursiv
                 'subtitle' => clean_tr($d['subtitle'] ?? '', true),
+                'title_style' => $style('title_style'),
+                'subtitle_style' => $style('subtitle_style'),
                 'button_label' => clean_tr($d['button_label'] ?? ''),
                 'button_url' => clean_url($d['button_url'] ?? ''),
                 'box' => pick($d['box'] ?? '', ['accent', 'dark', 'surface'], 'accent'),
@@ -132,7 +152,7 @@ function normalize_block(string $type, array $d): array
         case 'intro':
             return [
                 'heading' => clean_tr($d['heading'] ?? '', true), // optional, wie beim Text-Block; fett/kursiv möglich
-                'heading_size' => pick($d['heading_size'] ?? '', ['l', 'm'], 'l'),
+                'heading_size' => $headingSize(),
                 'text' => clean_tr($d['text'] ?? '', true),
                 'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'lead'),
             ];
@@ -141,7 +161,7 @@ function normalize_block(string $type, array $d): array
             return [
                 // Überschrift über dem Text (optional), Stil H2 («l») oder H3 («m»)
                 'heading' => clean_tr($d['heading'] ?? '', true), // fett/kursiv möglich
-                'heading_size' => pick($d['heading_size'] ?? '', ['l', 'm'], 'l'),
+                'heading_size' => $headingSize(),
                 'html' => clean_tr($d['html'] ?? '', true),
                 // Textstil für den Text, z. B. «body» (Standard), «lead» oder «h2» – aus dem Corporate Design Manual
                 'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'body'),
@@ -156,6 +176,7 @@ function normalize_block(string $type, array $d): array
                 // «screen» = bildschirmhoch, das Bild wird dafür zugeschnitten
                 'height' => pick($d['height'] ?? '', ['auto', 'screen'], 'auto'),
                 'caption' => clean_tr($d['caption'] ?? '', true),
+                'caption_style' => $style('caption_style'),
             ];
 
         case 'image_text':
@@ -163,6 +184,7 @@ function normalize_block(string $type, array $d): array
                 'media_id' => (int) ($d['media_id'] ?? 0),
                 'side' => pick($d['side'] ?? '', ['left', 'right'], 'left'),
                 'html' => clean_tr($d['html'] ?? '', true),
+                'text_style' => $style('text_style'),
             ];
 
         case 'video':
@@ -174,6 +196,7 @@ function normalize_block(string $type, array $d): array
                 'width' => pick($d['width'] ?? '', $widths, 'wide'),
                 'loop' => !empty($d['loop']),
                 'caption' => clean_tr($d['caption'] ?? '', true),
+                'caption_style' => $style('caption_style'),
             ];
 
         case 'gallery':
@@ -193,6 +216,7 @@ function normalize_block(string $type, array $d): array
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3))),
                 'crop' => !empty($d['crop']),
                 'display' => pick($d['display'] ?? '', ['grid', 'slider'], 'grid'), // slider = ein Bild, unten blättern
+                'caption_style' => $style('caption_style'), // Textstil aller Bildunterschriften
             ];
 
         case 'all_projects':
@@ -224,6 +248,7 @@ function normalize_block(string $type, array $d): array
             // Stimme einer Kundin / eines Kunden, alle Felder direkt im Block
             return [
                 'quote' => clean_tr($d['quote'] ?? '', true),
+                'quote_style' => $style('quote_style'),
                 'name' => mb_substr(trim(strip_tags((string) ($d['name'] ?? ''))), 0, 80),
                 'role' => clean_tr($d['role'] ?? ''),
                 'company' => mb_substr(trim(strip_tags((string) ($d['company'] ?? ''))), 0, 80),
@@ -345,8 +370,7 @@ function render_block(array $block): string
                 return '';
             }
             if ($heading !== '') {
-                $tag = heading_tag();
-                $inner = '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . $heading . '</' . $tag . '>';
+                $inner = heading_html($heading, (string) ($d['heading_size'] ?? 'l'));
             }
             if ($text !== '') {
                 $inner .= '<p class="t-' . e($d['text_style'] ?? 'lead') . '">' . $text . '</p>';
@@ -360,8 +384,7 @@ function render_block(array $block): string
                 return '';
             }
             if ($heading !== '') {
-                $tag = heading_tag();
-                $inner = '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . $heading . '</' . $tag . '>';
+                $inner = heading_html($heading, (string) ($d['heading_size'] ?? 'l'));
             }
             if ($html !== '') {
                 $style = ($d['text_style'] ?? 'body') !== 'body' ? ' t-' . e($d['text_style']) : '';
@@ -370,7 +393,7 @@ function render_block(array $block): string
             // Aufklappbar (nur mit Überschrift): <details> funktioniert ohne JavaScript und mit Tastatur
             if (!empty($d['collapsible']) && $heading !== '' && $html !== '') {
                 $inner = '<details class="text-toggle"><summary>'
-                    . '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . $heading . '</' . $tag . '>'
+                    . heading_html($heading, (string) ($d['heading_size'] ?? 'l'))
                     . '</summary><div class="prose' . $style . '">' . $html . '</div></details>';
             }
             $width = 'normal'; // gut lesbare Zeilenlänge (Textbreite), in schmalen Spalten die Spaltenbreite
@@ -395,7 +418,7 @@ function render_block(array $block): string
             }
             $inner = '<div class="image-text image-text--' . e($d['side'] ?? 'left') . '">'
                 . '<figure class="media">' . img_tag($image, '(max-width: 800px) 100vw, 50vw') . '</figure>'
-                . '<div class="prose">' . $html . '</div>'
+                . '<div class="prose' . field_style($d, 'text_style') . '">' . $html . '</div>'
                 . '</div>';
             $width = 'wide';
             break;
@@ -473,7 +496,8 @@ function render_block(array $block): string
 function figcaption(array $d): string
 {
     $caption = inline_html(tr($d['caption'] ?? []));
-    return $caption !== '' ? '<figcaption>' . $caption . '</figcaption>' : '';
+    $class = trim(field_style($d, 'caption_style'));
+    return $caption !== '' ? '<figcaption' . ($class !== '' ? ' class="' . $class . '"' : '') . '>' . $caption . '</figcaption>' : '';
 }
 
 /** Galerie: Raster aus Bildern, Klick öffnet die Lightbox (siehe site.js) */
@@ -484,7 +508,7 @@ function render_gallery(array $d, string $blockId): string
         return '';
     }
     if (($d['display'] ?? 'grid') === 'slider') {
-        return render_slider($items);
+        return render_slider($items, field_style($d, 'caption_style'));
     }
     $group = 'g' . e($blockId !== '' ? $blockId : bin2hex(random_bytes(3)));
     $cols = (int) ($d['columns'] ?? 3);
@@ -499,7 +523,7 @@ function render_gallery(array $d, string $blockId): string
         if (($item['url'] ?? '') !== '') {
             // Bild mit Link (z. B. zu einem Projekt): Bildunterschrift erscheint beim Darüberfahren
             $html .= '<a class="gallery__item gallery__item--link" href="' . e($item['url']) . '">' . $img
-                . ($caption !== '' ? '<span class="gallery__label">' . $caption . '</span>' : '')
+                . ($caption !== '' ? '<span class="gallery__label' . field_style($d, 'caption_style') . '">' . $caption . '</span>' : '')
                 . '</a>';
             continue;
         }
@@ -515,7 +539,7 @@ function render_gallery(array $d, string $blockId): string
  * Bilder werden nie zugeschnitten: Alle stehen ganz in einer gleich grossen Fläche (Format des ersten Bildes),
  * damit die Höhe beim Blättern nicht springt.
  */
-function render_slider(array $items): string
+function render_slider(array $items, string $captionStyle = ''): string
 {
     $slides = '';
     $ratio = '';
@@ -535,7 +559,7 @@ function render_slider(array $items): string
         }
         $count++;
         $slides .= '<figure class="slider__slide">' . $img
-            . ($caption !== '' ? '<figcaption class="slider__caption t-caption">' . $caption . '</figcaption>' : '')
+            . ($caption !== '' ? '<figcaption class="slider__caption' . ($captionStyle !== '' ? $captionStyle : ' t-caption') . '">' . $caption . '</figcaption>' : '')
             . '</figure>';
     }
     if ($slides === '') {
@@ -616,7 +640,7 @@ function render_hero(array $d): string
     $image = media_get((int) ($d['media_id'] ?? 0), 'image');
     // Titel: nur fett/kursiv, Absätze werden zu Zeilenumbrüchen
     $title = tr($d['title'] ?? []);
-    $title = trim(strip_tags(preg_replace('~</p>\s*<p>~', '<br>', $title), '<em><strong><br>'));
+    $title = trim(strip_tags(preg_replace('~</p>\s*<p>~', '<br>', $title), '<em><strong><br><span>'));
     $subtitle = inline_html(tr($d['subtitle'] ?? []));
     $button = tr($d['button_label'] ?? []);
     if (!$image && $title === '') {
@@ -626,10 +650,10 @@ function render_hero(array $d): string
     $box = '';
     if ($title !== '') {
         $tag = heading_tag();
-        $box .= '<' . $tag . ' class="hero-block__title t-h1">' . $title . '</' . $tag . '>';
+        $box .= '<' . $tag . ' class="hero-block__title' . (field_style($d, 'title_style') ?: ' t-h1') . '">' . $title . '</' . $tag . '>';
     }
     if ($subtitle !== '') {
-        $box .= '<p class="hero-block__subtitle">' . $subtitle . '</p>';
+        $box .= '<p class="hero-block__subtitle' . field_style($d, 'subtitle_style') . '">' . $subtitle . '</p>';
     }
     if ($button !== '' && ($d['button_url'] ?? '') !== '') {
         $box .= '<a class="button button--primary hero-block__button" href="' . e($d['button_url']) . '">' . e($button) . '</a>';
@@ -662,7 +686,7 @@ function render_testimonial(array $d): string
     // Kasten mit feiner Linie, rundes Foto mittig auf der oberen Linie, darunter Zitat und Name (alles zentriert)
     return '<figure class="testimonial' . ($image ? ' testimonial--photo' : '') . '">'
         . ($image ? img_tag($image, '160px', $name, 'testimonial__img') : '')
-        . '<blockquote class="testimonial__quote t-lead"><p>' . $quote . '</p></blockquote>'
+        . '<blockquote class="testimonial__quote' . (field_style($d, 'quote_style') ?: ' t-lead') . '"><p>' . $quote . '</p></blockquote>'
         . ($name !== '' || $details !== '' || $projectLink !== '' ? '<figcaption class="testimonial__author t-caption">'
             . ($name !== '' ? '<span class="testimonial__name">' . e($name) . '</span>' : '')
             . ($details !== '' ? '<span class="testimonial__details">' . e($details) . '</span>' : '')

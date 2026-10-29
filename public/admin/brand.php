@@ -14,33 +14,62 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $values = [];
     $values['color_names'] = [];
+    $values['color_roles'] = [];
     foreach (brand_colors() as $k => $label) {
-        $values[$k] = preg_match('/^#[0-9a-f]{6}$/i', (string) ($_POST[$k] ?? '')) ? strtolower($_POST[$k]) : $defaults[$k];
+        // Gelöschte Zeile (nicht im Formular): bisherige Werte behalten, damit sie beim Wiederherstellen noch da sind
+        if (!isset($_POST[$k])) {
+            $values[$k] = (string) setting($k, $defaults[$k]);
+            $values['color_names'][$k] = color_name($k);
+            $values['color_roles'][$k] = (array) (((array) setting('color_roles', []))[$k] ?? []);
+            continue;
+        }
+        $values['color_roles'][$k] = [
+            'role' => mb_substr(trim(strip_tags((string) ($_POST['color_roles'][$k]['role'] ?? ''))), 0, 60),
+            'usage' => mb_substr(trim(strip_tags((string) ($_POST['color_roles'][$k]['usage'] ?? ''))), 0, 60),
+        ];
+        $values[$k] = preg_match('/^#[0-9a-f]{6}$/i', (string) ($_POST[$k] ?? '')) ? strtolower($_POST[$k]) : brand_color($k);
         $values['color_names'][$k] = mb_substr(trim(strip_tags((string) ($_POST['color_names'][$k] ?? ''))), 0, 40);
     }
 
-    // Primär- und Sekundärfarben: Name und Farbe; neue bekommen ein Kürzel aus dem Namen (z. B. c-terracotta)
-    $palette = [];
+    // Zusätzliche Farben: brauchen einen Farbwert; neue bekommen ein Kürzel aus dem Namen (x-terracotta)
+    $extra = [];
     $usedKeys = [];
-    foreach (array_slice((array) ($_POST['palette'] ?? []), 0, MAX_PALETTE_COLORS) as $in) {
+    $clean = fn ($v, int $len) => mb_substr(trim(strip_tags((string) $v)), 0, $len);
+    $extraKeyOf = []; // Formularnummer => endgültiges Kürzel, für die Reihenfolge
+    foreach (array_slice((array) ($_POST['color_extra'] ?? []), 0, MAX_EXTRA_COLORS, true) as $formIndex => $in) {
         $in = (array) $in;
-        $name = mb_substr(trim(strip_tags((string) ($in['name'] ?? ''))), 0, 40);
         $hex = strtolower(trim((string) ($in['hex'] ?? '')));
-        if ($name === '' || !preg_match('/^#[0-9a-f]{6}$/', $hex)) {
+        if (!preg_match('/^#[0-9a-f]{6}$/', $hex)) {
             continue;
         }
+        $name = $clean($in['name'] ?? '', 40);
         $key = (string) ($in['key'] ?? '');
-        if (!preg_match('/^(primary|secondary|c-[a-z0-9-]{1,40})$/', $key) || in_array($key, $usedKeys, true)) {
-            $base = 'c-' . (substr(slugify($name), 0, 30) ?: 'farbe');
+        if (!preg_match('/^x-[a-z0-9-]{1,40}$/', $key) || in_array($key, $usedKeys, true)) {
+            $base = 'x-' . (substr(slugify($name), 0, 30) ?: 'farbe');
             $key = $base;
             for ($n = 2; in_array($key, $usedKeys, true); $n++) {
                 $key = $base . '-' . $n;
             }
         }
         $usedKeys[] = $key;
-        $palette[] = ['key' => $key, 'name' => $name, 'group' => ($in['group'] ?? '') === 'secondary' ? 'secondary' : 'primary', 'hex' => $hex];
+        $extraKeyOf[(string) $formIndex] = $key;
+        $extra[] = ['key' => $key, 'hex' => $hex, 'name' => $name, 'role' => $clean($in['role'] ?? '', 60), 'usage' => $clean($in['usage'] ?? '', 60)];
     }
-    $values['palette'] = $palette;
+    $values['color_extra'] = $extra;
+
+    // Reihenfolge so, wie die Zeilen im Formular stehen (gezogen oder mit ↑ ↓ verschoben)
+    $order = [];
+    foreach ((array) ($_POST['color_order'] ?? []) as $item) {
+        $item = (string) $item;
+        if (isset(brand_colors()[$item])) {
+            $order[] = $item;
+        } elseif (str_starts_with($item, 'extra:') && isset($extraKeyOf[substr($item, 6)])) {
+            $order[] = $extraKeyOf[substr($item, 6)];
+        }
+    }
+    $values['color_order'] = array_values(array_unique($order));
+    // Feste Farben, deren Zeile gelöscht wurde (nicht mehr im Formular). Hintergrund und Text bleiben immer.
+    $values['color_hidden'] = array_values(array_diff(array_keys(color_fallback()), $order));
 
     // Textstile: Grundstile (h1 … caption) und eigene Stile, in der Reihenfolge des Formulars
     $baseStyles = type_style_defaults();
@@ -92,34 +121,65 @@ $s = settings_all();
 $styles = type_styles();
 $fonts = font_choices();
 $colorNames = color_choices();
-$palette = palette();
 
-/**
- * Eine Farbe als kleine Kachel: oben der Zweck (Primär, Sekundär, Hintergrund …), darunter Name, Farbe, Kontrast.
- * $c = ['key', 'name', 'group', 'hex']; $n = Feldname-Anfang. Primär-/Sekundärfarben lassen sich löschen, Grundfarben nicht.
- */
-$colorTile = function (string $caption, string $key, string $nameField, string $name, string $hexField, string $hex, bool $removable, bool $contrast, string $placeholder) {
+/** Zeile einer festen Farbe (Hintergrund, Text …): nicht löschbar, Rolle und Einsatz umbenennbar */
+$fixedRow = function (string $k) {
+    [$role, $usage] = brand_roles()[$k];
+    $def = brand_role_defaults()[$k];
     ob_start(); ?>
-    <div class="color-tile"<?= $removable ? ' data-palette-row' : '' ?>>
-      <span class="color-tile__caption"><?= e($caption) ?></span>
-      <input type="text" class="color-tile__name" name="<?= e($nameField) ?>" value="<?= e($name) ?>" maxlength="40" placeholder="<?= e($placeholder) ?>" aria-label="Name der Farbe"<?= $removable ? ' required' : '' ?>>
-      <span class="color-field">
-        <input type="color" value="<?= e($hex) ?>" data-color-for="<?= e($key) ?>" aria-label="Farbe wählen">
-        <input type="text" name="<?= e($hexField) ?>" value="<?= e($hex) ?>" pattern="#[0-9a-fA-F]{6}" required data-color="<?= e($key) ?>" aria-label="Farbwert">
+    <div class="color-roles__row" role="row" data-color-row>
+      <span role="cell" class="color-roles__move">
+        <span class="handle" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>
       </span>
-      <?php if ($contrast): ?><output class="contrast" data-contrast-for="<?= e($key) ?>"></output><?php endif; ?>
-      <?php if ($removable): ?>
-        <button type="button" class="icon-btn icon-btn--danger color-tile__remove" data-palette-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
-      <?php endif; ?>
+      <span role="cell">
+        <input type="hidden" name="color_order[]" value="<?= e($k) ?>">
+        <input type="text" name="color_names[<?= $k ?>]" value="<?= e(color_name($k)) ?>" maxlength="40" placeholder="z. B. Creme" aria-label="Name der Farbe">
+      </span>
+      <span role="cell" class="color-field">
+        <input type="color" value="<?= e(brand_color($k)) ?>" data-color-for="<?= $k ?>" aria-label="<?= e($role) ?>: Farbe wählen">
+        <input type="text" name="<?= $k ?>" value="<?= e(brand_color($k)) ?>" pattern="#[0-9a-fA-F]{6}" required data-color="<?= $k ?>" aria-label="<?= e($role) ?>: Farbwert">
+      </span>
+      <span role="cell"><input type="text" name="color_roles[<?= $k ?>][role]" value="<?= e($role) ?>" maxlength="60" placeholder="<?= e($def[0]) ?>" aria-label="Rolle"></span>
+      <span role="cell"><input type="text" name="color_roles[<?= $k ?>][usage]" value="<?= e($usage) ?>" maxlength="60" placeholder="<?= e($def[1]) ?>" aria-label="Einsatz"></span>
+      <?php // Kontrast zum Hintergrund am Schluss; nicht bei Hintergrund, Fläche und Linie (keine Schriftfarben) ?>
+      <span role="cell" class="color-roles__last">
+        <?php if (!in_array($k, ['color_bg', 'color_surface', 'color_line'], true)): ?>
+          <output class="contrast" data-contrast-for="<?= $k ?>"></output>
+        <?php endif; ?>
+        <?php if (isset(color_fallback()[$k])): ?>
+          <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
+        <?php endif; ?>
+      </span>
     </div>
     <?php return ob_get_clean();
 };
-$paletteRow = function (array $c, string $i) use ($colorTile) {
-    $n = 'palette[' . $i . ']';
-    $caption = $c['group'] === 'secondary' ? 'Sekundär' : ($c['group'] === 'primary' ? 'Primär' : '__grouplabel__');
-    return '<input type="hidden" name="' . e($n) . '[key]" value="' . e($c['key']) . '" data-palette-meta>'
-        . '<input type="hidden" name="' . e($n) . '[group]" value="' . e($c['group']) . '" data-palette-meta>'
-        . $colorTile($caption, $c['key'], $n . '[name]', $c['name'], $n . '[hex]', $c['hex'], true, true, 'Name, z. B. Terracotta');
+
+/** Zeile einer zusätzlichen Farbe (löschbar). $i = Nummer im Formular, __i__ in der Vorlage */
+$extraRow = function (array $c, string $i) {
+    $n = 'color_extra[' . $i . ']';
+    $key = $c['key'] !== '' ? $c['key'] : 'neu-' . $i;
+    ob_start(); ?>
+    <div class="color-roles__row" role="row" data-extra-row data-color-row>
+      <span role="cell" class="color-roles__move">
+        <span class="handle" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>
+      </span>
+      <span role="cell">
+        <input type="hidden" name="color_order[]" value="extra:<?= e($i) ?>">
+        <input type="hidden" name="<?= e($n) ?>[key]" value="<?= e($c['key']) ?>">
+        <input type="text" name="<?= e($n) ?>[name]" value="<?= e($c['name']) ?>" maxlength="40" placeholder="z. B. Salbei" aria-label="Name der Farbe">
+      </span>
+      <span role="cell" class="color-field">
+        <input type="color" value="<?= e($c['hex']) ?>" data-color-for="<?= e($key) ?>" aria-label="Farbe wählen">
+        <input type="text" name="<?= e($n) ?>[hex]" value="<?= e($c['hex']) ?>" pattern="#[0-9a-fA-F]{6}" required data-color="<?= e($key) ?>" aria-label="Farbwert">
+      </span>
+      <span role="cell"><input type="text" name="<?= e($n) ?>[role]" value="<?= e($c['role']) ?>" maxlength="60" placeholder="z. B. Highlight" aria-label="Rolle"></span>
+      <span role="cell"><input type="text" name="<?= e($n) ?>[usage]" value="<?= e($c['usage']) ?>" maxlength="60" placeholder="z. B. Icons, Grafiken" aria-label="Einsatz"></span>
+      <span role="cell" class="color-roles__last">
+        <output class="contrast" data-contrast-for="<?= e($key) ?>"></output>
+        <button type="button" class="icon-btn icon-btn--danger" data-color-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
+      </span>
+    </div>
+    <?php return ob_get_clean();
 };
 
 /** Eingabe für eine Schriftgrösse in pt, daneben grau die Umrechnung in px */
@@ -224,23 +284,36 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
       <p class="hint">Gelten für die ganze Website. Die Textstile unten wählen ihre Farbe aus dieser Liste.
         Unter jeder Schriftfarbe steht der Kontrast zum Hintergrund: mindestens 4.5 : 1, damit Text gut lesbar ist (grosse Schrift: 3 : 1).</p>
     </div>
-    <?php // Alle Farben auf einen Blick: Primär, Sekundär (beide erweiterbar, Skript in brand.js), dann die Grundfarben ?>
-    <div class="color-grid">
-      <?php foreach (['primary' => 'Primärfarbe', 'secondary' => 'Sekundärfarbe'] as $group => $addLabel): ?>
-        <div class="palette" data-palette="<?= e($group) ?>">
-          <?php foreach ($palette as $i => $c): ?>
-            <?php if ($c['group'] === $group) echo $paletteRow($c, (string) $i); ?>
-          <?php endforeach; ?>
-        </div>
-        <button type="button" class="color-tile color-tile--add" data-palette-add="<?= e($group) ?>">+ <?= e($addLabel) ?></button>
-      <?php endforeach; ?>
-      <?php foreach (brand_colors() as $k => $label): ?>
-        <?php // Kontrast zum Hintergrund nicht bei Hintergrund und Fläche, die sind keine Schriftfarben ?>
-        <?= $colorTile($label, $k, 'color_names[' . $k . ']', color_name($k), $k, $s[$k], false, !in_array($k, ['color_bg', 'color_surface'], true), 'Name (optional)') ?>
-      <?php endforeach; ?>
+    <?php // Liste der Farben: Name, Farbe, Rolle, Einsatz, Kontrast – alles Eingabefelder. Jede Zeile hat eine feste Aufgabe auf der Website (klein darunter). ?>
+    <div class="color-roles" role="table" aria-label="Farben">
+      <div class="color-roles__row color-roles__head" role="row">
+        <span role="columnheader"></span><span role="columnheader">Name</span><span role="columnheader">Farbe</span><span role="columnheader">Rolle</span><span role="columnheader">Einsatz</span><span role="columnheader">Kontrast</span>
+      </div>
+      <div data-color-list style="display: contents">
+        <?php
+        $extraByKey = [];
+        foreach (extra_colors() as $i => $c) {
+            $extraByKey[$c['key']] = [$i, $c];
+        }
+        foreach (color_order() as $k) {
+            if (isset($extraByKey[$k])) {
+                [$i, $c] = $extraByKey[$k];
+                echo $extraRow($c + ['name' => '', 'role' => '', 'usage' => ''], (string) $i);
+            } else {
+                echo $fixedRow($k);
+            }
+        }
+        ?>
+      </div>
     </div>
-    <template data-palette-template><?= $paletteRow(['key' => '', 'name' => '', 'group' => '__group__', 'hex' => '#c24d2c'], '__i__') ?></template>
-    <p class="hint">Neue Farben stehen nach dem Speichern bei den Textstilen unter «Farbe» zur Auswahl. Im CSS heissen sie z. B. <code>--c-terracotta</code>.</p>
+    <button type="button" class="btn btn--small" data-extra-add>+ Farbe</button>
+    <?php // Gelöschte feste Farben wieder hinzufügen (Zeile liegt als Vorlage bereit) ?>
+    <?php foreach (color_hidden() as $k): ?>
+      <button type="button" class="btn btn--small btn--ghost" data-color-restore="<?= e($k) ?>">+ <?= e(brand_colors()[$k]) ?> wieder hinzufügen</button>
+      <template data-restore-template="<?= e($k) ?>"><?= $fixedRow($k) ?></template>
+    <?php endforeach; ?>
+    <template data-extra-template><?= $extraRow(['key' => '', 'hex' => '#c24d2c', 'name' => '', 'role' => '', 'usage' => ''], '__i__') ?></template>
+    <p class="hint">Reihenfolge ändern: am Griff ⋮⋮ ziehen. Die sieben Farben mit fester Rolle steuern feste Stellen der Website (Hintergrund, Fläche, Text, Nebentext, Akzent, Link, Linie). Mit «+ Farbe» kommen weitere dazu: Sie stehen bei den Textstilen und unter «Farbe» im Text zur Auswahl. Rolle und Einsatz sind deine Beschreibung.</p>
   </section>
 
   <section class="panel">

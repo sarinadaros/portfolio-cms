@@ -21,18 +21,25 @@ function setting_defaults(): array
         // Suchmaschinen: solange die Seite nicht offiziell live ist, ausgeschlossen
         'noindex' => true,
 
-        // Corporate Design Manual: Farben (Namen siehe brand_colors())
-        'color_primary' => '#1c1c1c',
-        'color_secondary' => '#6b6b6b',
+        // Corporate Design Manual: Farb-Rollen (siehe brand_roles())
         'color_bg' => '#f4f2ee',
         'color_text' => '#1c1c1c',
         'color_accent' => '#c24d2c',
         'color_surface' => '#e9e6e0',
         'color_muted' => '#6b6b6b',
-        // Primär- und Sekundärfarben mit Namen (Liste, siehe palette()). null = aus color_primary/color_secondary
-        'palette' => null,
-        // Eigene Namen der Grundfarben, z. B. ['color_bg' => 'Sand']. Leer = Name aus brand_colors()
+        // Neue Rollen: leer = wie Akzent (Link) bzw. Text (Linie), siehe brand_color()
+        'color_link' => '',
+        'color_line' => '',
+        // Eigener Name jeder Farbe, z. B. ['color_bg' => 'Creme']
         'color_names' => [],
+        // Eigene Texte für Rolle und Einsatz, z. B. ['color_bg' => ['role' => 'Hintergrund', 'usage' => 'Ganze Seite']]
+        'color_roles' => [],
+        // Zusätzliche Farben: [['key' => 'x-terracotta', 'hex' => '#…', 'name' => '…', 'role' => '…', 'usage' => '…'], …]
+        'color_extra' => [],
+        // Reihenfolge der Farben im Manual und in den Auswahlen, z. B. ['color_bg', 'x-salbei', 'color_text', …]
+        'color_order' => [],
+        // Gelöschte feste Farben (z. B. ['color_line']): nehmen dann eine andere Farbe, siehe color_fallback()
+        'color_hidden' => [],
 
         // Corporate Design Manual: Textstile (Grundstile siehe type_style_defaults(), dazu eigene)
         'type_styles' => type_style_defaults(),
@@ -175,58 +182,157 @@ function font_face_css(string $choice): string
 
 /* ---------- Corporate Design Manual ---------- */
 
-/** Farben des Corporate Design Manuals: Einstellung => Name. Auf der Website als Variable, z. B. color_bg => --bg */
-function brand_colors(): array
+/**
+ * Farb-Rollen des Corporate Design Manuals: Einstellung => [Rolle, Einsatz].
+ * Auf der Website als Variable, z. B. color_bg => --bg, color_link => --link.
+ */
+function brand_roles(): array
 {
-    // Grundfarben mit fester Aufgabe (Reihenfolge wie im Manual). Primär- und Sekundärfarben stehen in palette().
+    // Rolle und Einsatz lassen sich im Manual umschreiben; die Aufgabe auf der Website (Kürzel) bleibt gleich
+    $custom = (array) setting('color_roles', []);
+    $clean = fn ($v) => mb_substr(trim(strip_tags((string) $v)), 0, 60);
+    $out = [];
+    foreach (brand_role_defaults() as $key => [$role, $usage]) {
+        $c = (array) ($custom[$key] ?? []);
+        $out[$key] = [$clean($c['role'] ?? '') ?: $role, $clean($c['usage'] ?? '') ?: $usage];
+    }
+    return $out;
+}
+
+/** Standard-Texte der Rollen (feste Aufgaben auf der Website) */
+function brand_role_defaults(): array
+{
     return [
-        'color_bg' => 'Hintergrund',
-        'color_accent' => 'Akzent (Links, Hover)',
-        'color_surface' => 'Fläche (hinter Bildern)',
-        'color_text' => 'Text',
-        'color_muted' => 'Nebentext',
+        'color_bg' => ['Hintergrund', 'Ganze Seite'],
+        'color_surface' => ['Fläche', 'Hinter Bildern, abgesetzte Sektionen'],
+        'color_text' => ['Text', 'Titel, Fliesstext'],
+        'color_muted' => ['Nebentext', 'Bildlegenden, Jahr, Kategorie, Credits'],
+        'color_accent' => ['Akzent', 'Grosse Headlines, Highlights, Icons'],
+        'color_link' => ['Link', 'Links, Buttons, Hover'],
+        'color_line' => ['Linie', 'Trennlinien, Rahmen'],
     ];
 }
 
-/** Eigener Name einer Grundfarbe (z. B. «Sand»), sonst leer */
+/** Rollen mit Namen der Rolle: Einstellung => Rolle (z. B. color_bg => Hintergrund) */
+function brand_colors(): array
+{
+    return array_map(fn ($r) => $r[0], brand_roles());
+}
+
+/** Wert einer Farbe; Link und Linie übernehmen Akzent bzw. Text, solange sie nicht gesetzt sind */
+function brand_color(string $key): string
+{
+    $fallback = color_fallback();
+    // Gelöscht (oder Link/Linie noch nie gesetzt): Farbe der Ersatz-Rolle, z. B. Linie → Text
+    if (isset($fallback[$key]) && in_array($key, color_hidden(), true)) {
+        return brand_color($fallback[$key]);
+    }
+    $value = (string) setting($key, '');
+    if (preg_match('/^#[0-9a-f]{6}$/i', $value)) {
+        return $value;
+    }
+    return isset($fallback[$key]) && in_array($key, ['color_link', 'color_line'], true)
+        ? brand_color($fallback[$key]) : (string) (setting_defaults()[$key] ?? '#000000');
+}
+
+/** Ersatz, wenn eine feste Farbe gelöscht ist. Hintergrund und Text braucht die Website immer (nicht löschbar). */
+function color_fallback(): array
+{
+    return [
+        'color_surface' => 'color_bg',
+        'color_muted' => 'color_text',
+        'color_accent' => 'color_text',
+        'color_link' => 'color_accent',
+        'color_line' => 'color_text',
+    ];
+}
+
+/** Gelöschte feste Farben */
+function color_hidden(): array
+{
+    return array_values(array_intersect((array) setting('color_hidden', []), array_keys(color_fallback())));
+}
+
+/** Kürzel einer Farbe, die noch in der Liste steht (gelöschte → ihre Ersatz-Farbe), z. B. 'line' → 'text' */
+function visible_color_key(string $key): string
+{
+    $fallback = color_fallback();
+    for ($i = 0; $i < 5 && in_array('color_' . $key, color_hidden(), true); $i++) {
+        $key = substr($fallback['color_' . $key], 6);
+    }
+    return $key;
+}
+
+/** Eigener Name einer Farbe (z. B. «Creme»), sonst leer */
 function color_name(string $key): string
 {
     $names = (array) setting('color_names', []);
     return mb_substr(trim(strip_tags((string) ($names[$key] ?? ''))), 0, 40);
 }
 
-const MAX_PALETTE_COLORS = 24;
+const MAX_EXTRA_COLORS = 20;
 
 /**
- * Primär- und Sekundärfarben mit eigenem Namen: [['key' => 'primary', 'name' => 'Primär', 'group' => 'primary', 'hex' => '#…'], …]
- * key ergibt die CSS-Variable (z. B. --primary, --c-terracotta). Die ersten zwei heissen primary und secondary.
+ * Zusätzliche Farben aus dem Manual (ohne feste Aufgabe), geprüft.
+ * Kürzel x-… ergibt die Variable --x-… und die Schriftfarbe .c-x-…
  */
-function palette(): array
+function extra_colors(): array
 {
-    $list = setting('palette');
-    if (!is_array($list)) {
-        // Noch nie gespeichert: aus den früheren zwei Farben
-        return [
-            ['key' => 'primary', 'name' => 'Primär', 'group' => 'primary', 'hex' => (string) setting('color_primary', '#1c1c1c')],
-            ['key' => 'secondary', 'name' => 'Sekundär', 'group' => 'secondary', 'hex' => (string) setting('color_secondary', '#6b6b6b')],
-        ];
+    $out = [];
+    foreach (array_slice((array) setting('color_extra', []), 0, MAX_EXTRA_COLORS) as $c) {
+        if (is_array($c) && preg_match('/^x-[a-z0-9-]{1,40}$/', (string) ($c['key'] ?? '')) && preg_match('/^#[0-9a-f]{6}$/i', (string) ($c['hex'] ?? ''))) {
+            $out[] = $c;
+        }
     }
-    return array_values(array_filter($list, fn ($c) => is_array($c)
-        && preg_match('/^(primary|secondary|c-[a-z0-9-]{1,40})$/', (string) ($c['key'] ?? ''))
-        && preg_match('/^#[0-9a-f]{6}$/i', (string) ($c['hex'] ?? ''))));
+    return $out;
 }
 
-/** Alle Farben, die ein Textstil haben kann: Grundfarben und Palette, Kürzel => Name */
+/**
+ * Alle Farben in der gespeicherten Reihenfolge: Liste von Kürzeln wie 'color_bg' (feste) und 'x-salbei' (zusätzliche).
+ * Fehlende kommen hinten dazu, gelöschte fallen weg.
+ */
+function color_order(): array
+{
+    $all = array_merge(array_diff(array_keys(brand_colors()), color_hidden()), array_column(extra_colors(), 'key'));
+    $saved = array_values(array_intersect((array) setting('color_order', []), $all));
+    return array_values(array_unique(array_merge($saved, $all)));
+}
+
+/** Hex-Wert zu einem Kürzel (feste Rolle wie «accent» oder zusätzliche Farbe wie «x-terracotta») */
+function color_hex(string $key): string
+{
+    foreach (extra_colors() as $c) {
+        if ($c['key'] === $key) {
+            return $c['hex'];
+        }
+    }
+    return brand_color('color_' . $key);
+}
+
+/** Farben für die Formatierung im Editor: [[Kürzel, «Name (Rolle)», #hex], …] */
+function text_colors_for_js(): array
+{
+    $out = [];
+    foreach (color_choices() as $key => $label) {
+        $out[] = [$key, $label, color_hex($key)];
+    }
+    return $out;
+}
+
+/** Farben, die ein Textstil haben kann: Kürzel => «Name (Rolle)», z. B. text => «Espresso (Text)» */
 function color_choices(): array
 {
     $out = [];
-    foreach (brand_colors() as $k => $label) {
-        $name = color_name($k);
-        $out[substr($k, 6)] = $name !== '' ? $name . ' (' . strtok($label, ' ') . ')' : $label;
-    }
-    foreach (palette() as $c) {
-        $group = $c['group'] === 'primary' ? 'Primär' : 'Sekundär';
-        $out[$c['key']] = $c['name'] === $group ? $group : $c['name'] . ' (' . $group . ')';
+    $roles = brand_colors();
+    $extra = array_column(extra_colors(), null, 'key');
+    foreach (color_order() as $k) {
+        // Immer «Name (Rolle)»; ohne Name steht der Farbwert, ohne Rolle «Zusatzfarbe»
+        if (isset($roles[$k])) {
+            $out[substr($k, 6)] = (color_name($k) ?: brand_color($k)) . ' (' . $roles[$k] . ')';
+        } else {
+            $c = $extra[$k];
+            $out[$k] = ((string) ($c['name'] ?? '') ?: $c['hex']) . ' (' . ((string) ($c['role'] ?? '') ?: 'Zusatzfarbe') . ')';
+        }
     }
     return $out;
 }
@@ -315,7 +421,8 @@ function normalize_type_style(array $in, array $def): array
         'weight' => (int) (round($int('weight', 100, 900) / 100) * 100),
         'line_height' => $int('line_height', 50, 300),
         'letter_spacing' => $int('letter_spacing', -20, 50),
-        'color' => in_array($in['color'] ?? '', $colors, true) ? $in['color'] : $def['color'],
+        // Farbe gelöscht: die Ersatz-Farbe nehmen (z. B. Nebentext → Text)
+        'color' => in_array(visible_color_key((string) ($in['color'] ?? '')), $colors, true) ? visible_color_key((string) $in['color']) : visible_color_key($def['color']),
     ];
 }
 

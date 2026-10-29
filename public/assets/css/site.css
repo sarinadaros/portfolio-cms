@@ -65,11 +65,11 @@ a {
 }
 
 a:hover {
-  color: var(--accent);
+  color: var(--link);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: 3px;
 }
 
@@ -287,14 +287,14 @@ figcaption,
   height: calc(100vh - 6rem);
   min-height: 22rem;
   object-fit: cover;
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
   border-radius: 0;
 }
 
 /* Farbige Box, die über einen Nachbarn ragt (z. B. Hero): feine Linie, Inhalt mittig, viel Luft */
 .block-row > .has-bg.overlap-left,
 .block-row > .has-bg.overlap-right {
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
   border-radius: 0;
   text-align: center;
   padding-block: var(--space-l);
@@ -373,7 +373,16 @@ figcaption,
 }
 .has-bg.bg-box.w-full::before { inset: 0; }
 
-/* Buttons: rund, Grossbuchstaben. Hauptbutton in der Textfarbe mit Schrift in der Hintergrundfarbe */
+/* Schriftfarbe aus dem Corporate Design Manual (Formatierung «Farbe» im Editor) */
+.c-bg { color: var(--bg); }
+.c-surface { color: var(--surface); }
+.c-text { color: var(--text); }
+.c-muted { color: var(--muted); }
+.c-accent { color: var(--accent); }
+.c-link { color: var(--link); }
+.c-line { color: var(--line); }
+
+/* Buttons: rund, Grossbuchstaben. Hauptbutton in der Farbe der Rolle «Link» mit Schrift in der Hintergrundfarbe */
 .button {
   display: inline-block;
   padding: 0.55em 1.6em;
@@ -397,25 +406,25 @@ figcaption,
 }
 
 .button--primary {
-  background: var(--text);
-  border-color: var(--text);
+  background: var(--link);
+  border-color: var(--link);
   color: var(--bg);
 }
 
 .button--primary:hover {
   background: var(--bg);
-  color: var(--text);
+  color: var(--link);
 }
 
 /* Nebenbutton mit Umriss in der Textfarbe, füllt sich beim Darüberfahren */
 .button--secondary {
   background: transparent;
-  border-color: var(--text);
-  color: var(--text);
+  border-color: var(--link);
+  color: var(--link);
 }
 
 .button--secondary:hover {
-  background: var(--text);
+  background: var(--link);
   color: var(--bg);
 }
 
@@ -435,7 +444,7 @@ figcaption,
   position: relative;
   z-index: 20;
   background: var(--bg);
-  border-bottom: 1px solid var(--text); /* feine Linie unter dem Header */
+  border-bottom: 1px solid var(--line); /* feine Linie unter dem Header */
 }
 
 .header-sticky .site-header {
@@ -488,7 +497,7 @@ figcaption,
 
 /* Menüpunkte in der Akzentfarbe, beim Darüberfahren und auf der aktuellen Seite unterstrichen */
 .site-nav a:not(.button) {
-  color: var(--accent);
+  color: var(--link);
   text-decoration: none;
 }
 
@@ -796,7 +805,7 @@ figcaption,
 .gallery__item--link {
   position: relative;
   cursor: pointer;
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
   border-radius: 0;
 }
 
@@ -851,7 +860,7 @@ figcaption,
 }
 
 .slider__track:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--link);
   outline-offset: -2px;
 }
 
@@ -924,7 +933,7 @@ figcaption,
 .slider__btn--next::before { transform: translateX(-15%) rotate(-45deg); }
 
 .slider__btn:hover {
-  color: var(--accent);
+  color: var(--link);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -946,7 +955,7 @@ figcaption,
 
 .gallery--titles-below .gallery__item--link img,
 .gallery--titles-below .gallery__noimg {
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
 }
 
 .gallery--titles-below .gallery__label {
@@ -960,7 +969,7 @@ figcaption,
 }
 
 .gallery--titles-below .gallery__item--link:hover .gallery__label {
-  color: var(--accent);
+  color: var(--link);
 }
 
 
@@ -995,8 +1004,8 @@ figcaption,
 
 .hero-block__media {
   margin: 0;
-  border-right: 1px solid var(--text);
-  border-bottom: 1px solid var(--text);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Bild etwa quadratisch, wächst und schrumpft mit der Breite (Handy bis Desktop),
@@ -1017,7 +1026,7 @@ figcaption,
   /* grosszügiger Leerraum, wächst mit der Breite */
   padding: clamp(1.75rem, 7vw, calc(var(--space-l) * 1.25)) clamp(1.25rem, 4.5vw, var(--space-l));
   background: var(--block-bg);
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
   text-align: center;
 }
 
@@ -1046,7 +1055,7 @@ figcaption,
 .hero-block--image-right .hero-block__media {
   order: 2;
   border-right: 0;
-  border-left: 1px solid var(--text);
+  border-left: 1px solid var(--line);
 }
 
 .hero-block--image-right .hero-block__box {
@@ -1062,7 +1071,7 @@ figcaption,
   max-width: var(--text-width);
   margin: 0 auto;
   padding: var(--space-m) clamp(var(--space-s), 5vw, var(--space-l));
-  border: 1px solid var(--text);
+  border: 1px solid var(--line);
   text-align: center;
 }
 
@@ -1109,7 +1118,7 @@ figcaption,
 /* Text aufklappbar: Überschrift mit Pfeil (zu: nach unten, offen: nach oben), nur eine feine Linie darunter (ruhiger).
    Stehen mehrere untereinander, rücken sie ohne Abstand zusammen, auch in Spalten und auf dem Handy. */
 .text-toggle {
-  border-bottom: 1px solid var(--text);
+  border-bottom: 1px solid var(--line);
 }
 
 /* Aufgeklappt: keine Linie unter dem Text */
@@ -1176,7 +1185,7 @@ figcaption,
 
 .text-toggle summary:hover .heading,
 .text-toggle summary:hover::after {
-  color: var(--accent);
+  color: var(--link);
 }
 
 .text-toggle .prose {
@@ -1192,7 +1201,7 @@ figcaption,
 .next-project a {
   display: block;
   text-decoration: none;
-  border-top: 1px solid color-mix(in srgb, var(--text) 20%, transparent);
+  border-top: 1px solid var(--line);
   padding-top: 1.5rem;
 }
 

@@ -166,6 +166,8 @@ $jsData = [
     'type' => $type,
     // Für den Text-Block: Auswahl des Textstils aus dem Corporate Design Manual
     'textStyles' => type_style_options(),
+    // Formatierung «Farbe» im Text: Farben aus dem Corporate Design Manual
+    'textColors' => text_colors_for_js(),
 ];
 $en = en_enabled();
 $val = fn (array $arr, string $l) => e($arr[$l] ?? '');
