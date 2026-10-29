@@ -2380,6 +2380,19 @@ dialog::backdrop {
   font-size: 0.85rem;
 }
 
+/* Der grosse Knopf «+ Block hinzufügen» am Ende bleibt über die ganze Breite (gestrichelt) */
+.editor .inserter--end {
+  height: auto;
+  margin-top: 0.75rem;
+}
+
+.editor .inserter--end .inserter__btn {
+  width: 100%;
+  height: auto;
+  padding: 0.7rem;
+  font-size: 0.9rem;
+}
+
 .editor .title-input {
   font-size: 1.5rem !important;
 }
