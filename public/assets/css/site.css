@@ -863,6 +863,38 @@ figcaption,
   opacity: 1;
 }
 
+/* Block «Alle Projekte»: Projekt ohne Bild bekommt eine leere quadratische Fläche */
+.gallery__noimg {
+  display: block;
+  aspect-ratio: 1;
+  background: var(--surface);
+}
+
+/* «Alle Projekte» mit Titel immer unter dem Bild: keine Linie ums Ganze, Linie nur ums Bild */
+.gallery--titles-below .gallery__item--link {
+  border: 0;
+  background: none;
+}
+
+.gallery--titles-below .gallery__item--link img,
+.gallery--titles-below .gallery__noimg {
+  border: 1px solid var(--text);
+}
+
+.gallery--titles-below .gallery__label {
+  position: static;
+  display: block;
+  padding: var(--space-s) 0 0;
+  text-align: left;
+  background: none;
+  color: var(--text);
+  opacity: 1;
+}
+
+.gallery--titles-below .gallery__item--link:hover .gallery__label {
+  color: var(--accent);
+}
+
 
 
 

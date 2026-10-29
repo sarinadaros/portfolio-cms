@@ -26,6 +26,7 @@ function block_labels(): array
         'image_text' => 'Bild + Text',
         'video' => 'Video',
         'gallery' => 'Galerie',
+        'all_projects' => 'Alle Projekte',
         'buttons' => 'Buttons',
         'links' => 'Links',
         'copyright' => 'Copyright',
@@ -202,6 +203,12 @@ function normalize_block(string $type, array $d): array
                 'items' => $items,
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3))),
                 'crop' => !empty($d['crop']),
+            ];
+
+        case 'all_projects':
+            return [
+                'columns' => max(2, min(4, (int) ($d['columns'] ?? 2))),
+                'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
             ];
 
         case 'buttons':
@@ -423,6 +430,11 @@ function render_block(array $block): string
             $width = $d['width'] ?? 'wide';
             break;
 
+        case 'all_projects':
+            $inner = render_all_projects($d);
+            $width = 'wide';
+            break;
+
         case 'gallery':
             $inner = render_gallery($d, (string) ($block['id'] ?? ''));
             if ($inner === '') {
@@ -528,6 +540,31 @@ function render_gallery(array $d, string $blockId): string
         }
         $html .= '<a class="gallery__item" href="' . e(media_src($image, 2400)) . '" data-lightbox="' . $group . '"'
             . ' data-caption="' . e($caption) . '" data-alt="' . e(tr($image['alt'])) . '">' . $img . '</a>';
+    }
+    return $html . '</div>';
+}
+
+/**
+ * Alle veröffentlichten Projekte als Bildraster (wie die Galerie mit Links).
+ * Bild = Titelbild des Projekts, sonst das erste Bild darin. Reihenfolge wie in der Übersicht im Admin.
+ */
+function render_all_projects(array $d): string
+{
+    $projects = entries('project');
+    if (!$projects) {
+        return '<p>' . e(t('no_projects')) . '</p>';
+    }
+    $cols = (int) ($d['columns'] ?? 2);
+    $below = ($d['titles'] ?? 'hover') === 'below';
+    $html = '<div class="gallery gallery--' . $cols . ' gallery--crop' . ($below ? ' gallery--titles-below' : '') . '">';
+    foreach ($projects as $p) {
+        $cover = entry_cover($p);
+        $title = entry_title($p);
+        $img = $cover
+            ? img_tag($cover, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw', $title)
+            : '<span class="gallery__noimg"></span>';
+        $html .= '<a class="gallery__item gallery__item--link" href="' . e(entry_url($p)) . '">' . $img
+            . '<span class="gallery__label">' . e($title) . '</span></a>';
     }
     return $html . '</div>';
 }

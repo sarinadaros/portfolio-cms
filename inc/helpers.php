@@ -185,6 +185,7 @@ function tr(mixed $value, ?string $lang = null): string
 function t(string $key): string
 {
     static $strings = [
+        'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
         'next_project' => ['de' => 'Nächstes Projekt', 'en' => 'Next project'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],

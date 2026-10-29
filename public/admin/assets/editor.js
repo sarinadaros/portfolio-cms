@@ -682,6 +682,20 @@
       },
       summary: function (d) { return (d.items || []).length + ' Bilder'; }
     },
+    all_projects: {
+      label: 'Alle Projekte', desc: 'Alle veröffentlichten Projekte als Bildraster, automatisch',
+      create: function () { return { columns: 2, titles: 'hover' }; },
+      form: function (d) {
+        return [
+          el('div', { class: 'opts' }, [
+            selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']]),
+            selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
+          ]),
+          el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links.' })
+        ];
+      },
+      summary: function (d) { return d.columns + ' Spalten'; }
+    },
     buttons: {
       label: 'Buttons', desc: '1–3 Buttons, z. B. Kontakt',
       create: function () { return { items: [{ label: { de: '', en: '' }, url: '', style: 'primary', new_tab: false }], align: 'left' }; },
@@ -789,7 +803,7 @@
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
-    'hero', 'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns',
+    'hero', 'intro', 'text', 'heading', 'image', 'gallery', 'all_projects', 'video', 'image_text', 'columns',
     'buttons', 'links', 'testimonial', 'divider'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
