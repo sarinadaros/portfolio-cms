@@ -569,10 +569,15 @@ input[type="color"] {
 
 .handle {
   cursor: grab;
-  color: var(--a-line-strong);
+  color: var(--a-muted); /* gut sichtbar, damit man den Griff zum Ziehen findet */
+  font-size: 1.1rem;
   letter-spacing: -2px;
   user-select: none;
-  padding: 0 0.2rem;
+  padding: 0 0.3rem;
+}
+
+.handle:hover {
+  color: var(--a-accent);
 }
 
 .list__thumb {
@@ -867,6 +872,18 @@ details.side-box[open] summary {
   aspect-ratio: auto;
   margin-bottom: 0;
   cursor: crosshair;
+}
+
+/* Bild mit Mittelpunkt: Rahmen genau so gross wie das Bild, damit der Punkt richtig sitzt */
+.focus-pick {
+  position: relative;
+  display: block;
+  width: fit-content;
+  margin: 0 auto;
+}
+
+.focus-pick img {
+  display: block;
 }
 
 .focus-dot {
@@ -2843,7 +2860,7 @@ select.format-select:hover {
   color: var(--a-accent);
 }
 
-/* Knöpfe der Blöcke (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen) in einem ☰-Menü, Löschen ✕ daneben immer sichtbar.
+/* Knöpfe der Blöcke (Einstellungen, Duplizieren, Ein-/Ausklappen) in einem ☰-Menü, Löschen ✕ daneben immer sichtbar.
    Bei schmalen Kästen (Klasse is-narrow aus editor.js, unter 480 px) fällt zusätzlich die Kurzinfo weg. */
 .blocks-editor > .block-card {
   position: relative;

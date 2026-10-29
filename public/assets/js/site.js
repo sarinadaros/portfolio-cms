@@ -82,11 +82,11 @@
     update();
 
     /*
-     * Video-Slider als Karussell (Endlos-Schleife): Am Ende wird das erste Video unsichtbar hinten angehängt
+     * Video-Slider und Projekt-Karussell als Endlos-Schleife: Am Ende wird das erste Video unsichtbar hinten angehängt
      * (am Anfang das letzte vorne), dann gleitet der Slider weiter. So gibt es keinen Sprung zurück zum Anfang.
      * Die Nummer zeigt weiterhin das ursprüngliche Video (data-i).
      */
-    if (slider.classList.contains('slider--videos')) {
+    if (slider.classList.contains('slider--videos') || slider.hasAttribute('data-slider-loop')) {
       Array.prototype.forEach.call(track.children, function (c, i) { c.setAttribute('data-i', i + 1); });
       var jump = function (fn) {
         track.style.scrollBehavior = 'auto'; // ohne Animation umstellen
@@ -124,6 +124,29 @@
       };
       go = function (i) { slide(i > current() ? 1 : -1); };
       update();
+
+      // Mausrad über den Bildern blättert das Karussell (nach unten = weiter, nach oben = zurück).
+      // Waagrechtes Wischen auf dem Trackpad macht der Browser selbst.
+      track.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || Math.abs(e.deltaY) < 4) return;
+        e.preventDefault();
+        slide(e.deltaY > 0 ? 1 : -1);
+      }, { passive: false });
+
+      // Projekt-Karussell: Maus über einem Pfeil = läuft von selbst weiter, solange die Maus dort bleibt
+      if (slider.hasAttribute('data-slider-loop')) {
+        var hoverTimer = null;
+        var stopHover = function () { clearInterval(hoverTimer); hoverTimer = null; };
+        [['[data-slider-prev]', -1], ['[data-slider-next]', 1]].forEach(function (pair) {
+          var b = slider.querySelector(pair[0]);
+          b.addEventListener('mouseenter', function () {
+            stopHover();
+            hoverTimer = setInterval(function () { slide(pair[1]); }, 900);
+          });
+          b.addEventListener('mouseleave', stopHover);
+          b.addEventListener('click', stopHover);
+        });
+      }
     }
 
     slider.querySelector('[data-slider-prev]').addEventListener('click', function () { go(current() - 1); });

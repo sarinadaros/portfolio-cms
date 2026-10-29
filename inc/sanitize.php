@@ -164,6 +164,49 @@ function plain_text(string $html): string
     return trim(preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')) ?? '');
 }
 
+/**
+ * Klassen-Regeln aus <style> in einer SVG als Attribute an die Elemente schreiben (z. B. class="cls-1" → fill="#c56240").
+ * Erlaubt sind nur Darstellungs-Eigenschaften mit harmlosen Werten (keine Verweise nach aussen, kein Code).
+ */
+function svg_inline_styles(DOMDocument $doc): void
+{
+    $props = ['fill', 'fill-opacity', 'fill-rule', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-linecap', 'stroke-linejoin',
+        'stroke-miterlimit', 'stroke-dasharray', 'opacity', 'clip-rule', 'font-family', 'font-size', 'font-weight', 'font-style',
+        'letter-spacing', 'text-anchor', 'isolation', 'mix-blend-mode'];
+    $rules = [];
+    foreach ($doc->getElementsByTagName('style') as $style) {
+        $css = preg_replace('~/\*.*?\*/~s', '', $style->textContent) ?? '';
+        preg_match_all('~([^{}]+)\{([^{}]*)\}~', $css, $m, PREG_SET_ORDER);
+        foreach ($m as [, $selectors, $body]) {
+            $decl = [];
+            foreach (explode(';', $body) as $line) {
+                [$prop, $value] = array_map('trim', explode(':', $line, 2) + [1 => '']);
+                $prop = strtolower($prop);
+                // Wert: nur Buchstaben, Zahlen, #, Komma, Punkt, Prozent, Leerzeichen, Bindestrich, Anführungszeichen
+                if (in_array($prop, $props, true) && $value !== '' && preg_match('~^[a-z0-9#.,%\s\-"\']+$~i', $value)) {
+                    $decl[$prop] = $value;
+                }
+            }
+            foreach (explode(',', $selectors) as $sel) {
+                if (preg_match('~^\s*\.([a-z0-9_-]+)\s*$~i', $sel, $c)) {
+                    $rules[$c[1]] = ($rules[$c[1]] ?? []) + $decl;
+                }
+            }
+        }
+    }
+    if (!$rules) {
+        return;
+    }
+    $xpath = new DOMXPath($doc);
+    foreach ($xpath->query('//*[@class]') as $el) {
+        foreach (preg_split('~\s+~', trim($el->getAttribute('class'))) as $class) {
+            foreach ($rules[$class] ?? [] as $prop => $value) {
+                $el->setAttribute($prop, $value);
+            }
+        }
+    }
+}
+
 /** Übersetzbares Textfeld ({de, en}) säubern */
 function clean_tr(mixed $value, bool $html = false): array
 {
@@ -203,6 +246,10 @@ function clean_svg(string $svg): ?string
         'clippath', 'mask', 'pattern', 'use', 'symbol', 'title', 'desc',
         'filter', 'fegaussianblur', 'feoffset', 'feblend', 'fecolormatrix', 'femerge', 'femergenode', 'feflood', 'fecomposite',
     ];
+
+    // Farben und Schrift aus <style> (z. B. «.cls-1 { fill: #c56240 }» aus Illustrator) direkt an die Formen schreiben,
+    // denn <style> selbst wird entfernt. Nur einfache Klassen-Regeln und sichere Eigenschaften.
+    svg_inline_styles($doc);
 
     $walk = function (DOMElement $el) use (&$walk, $allowed): void {
         foreach (iterator_to_array($el->childNodes) as $child) {

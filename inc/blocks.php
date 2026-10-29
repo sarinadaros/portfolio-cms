@@ -228,7 +228,9 @@ function normalize_block(string $type, array $d): array
 
         case 'all_projects':
             return [
-                'columns' => max(2, min(6, (int) ($d['columns'] ?? 2))), // bis 6 Spalten = kleinere Quadrate, mehr Projekte auf einen Blick
+                // Projekte pro Zeile am Desktop (Standard 4); Tablet höchstens 3, Handy 2
+                'per_row' => max(2, min(6, (int) ($d['per_row'] ?? 4))),
+                'display' => pick($d['display'] ?? '', ['grid', 'carousel'], 'grid'), // Raster oder Karussell (Endlos-Schleife)
                 'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
             ];
@@ -261,6 +263,9 @@ function normalize_block(string $type, array $d): array
                 'role' => clean_tr($d['role'] ?? ''),
                 'company' => mb_substr(trim(strip_tags((string) ($d['company'] ?? ''))), 0, 80),
                 'media_id' => (int) ($d['media_id'] ?? 0),
+                // Bild im Kreis: zuschneiden (Foto) oder ganz zeigen (Logo); Mittelpunkt z. B. «50% 30%»
+                'photo_fit' => pick($d['photo_fit'] ?? '', ['cover', 'contain'], 'cover'),
+                'photo_focus' => preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', (string) ($d['photo_focus'] ?? '')) ? (string) $d['photo_focus'] : '50% 50%',
                 'entry_id' => (int) ($d['entry_id'] ?? 0),
             ];
 
@@ -686,19 +691,27 @@ function render_all_projects(array $d): string
     if (!$projects) {
         return '<p>' . e(t('no_projects')) . '</p>';
     }
-    $cols = (int) ($d['columns'] ?? 2);
+    // Gespeicherte Blöcke von früher haben noch kein «per_row»: dann 4 pro Zeile
+    $cols = max(2, min(6, (int) ($d['per_row'] ?? 4)));
     $below = ($d['titles'] ?? 'hover') === 'below';
-    $html = '<div class="gallery gallery--' . $cols . ' gallery--crop' . ($below ? ' gallery--titles-below' : '') . '">';
+    $carousel = ($d['display'] ?? 'grid') === 'carousel';
+    $tiles = [];
     foreach ($projects as $p) {
         $cover = entry_cover($p);
         $title = entry_title($p);
         $img = $cover
             ? img_tag($cover, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw', $title)
             : '<span class="gallery__noimg"></span>';
-        $html .= '<a class="gallery__item gallery__item--link" href="' . e(entry_url($p)) . '">' . $img
+        $tiles[] = '<a class="gallery__item gallery__item--link" href="' . e(entry_url($p)) . '">' . $img
             . '<span class="gallery__label">' . e($title) . '</span></a>';
     }
-    return $html . '</div>';
+    $look = ' gallery--crop' . ($below ? ' gallery--titles-below' : '');
+    if ($carousel && count($projects) > 1) {
+        // Karussell: so viele nebeneinander wie «pro Zeile», mit Pfeilen in einer Endlos-Schleife (site.js)
+        $slides = implode('', array_map(fn ($t) => '<div class="slider__slide">' . $t . '</div>', $tiles));
+        return slider_markup($slides, count($tiles), t('projects'), ' slider--multi slider--projects' . $look, ' data-slider-loop style="--per-row:' . $cols . '"');
+    }
+    return '<div class="gallery gallery--' . $cols . $look . '">' . implode('', $tiles) . '</div>';
 }
 
 /**
@@ -736,6 +749,15 @@ function render_hero(array $d): string
 }
 
 /** Testimonial: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */
+/** Rundes Bild im Testimonial mit gewähltem Ausschnitt (Mittelpunkt) oder ganz gezeigt (Logo) */
+function testimonial_img(array $image, string $name, array $d): string
+{
+    $contain = ($d['photo_fit'] ?? 'cover') === 'contain';
+    $html = img_tag($image, '160px', $name, 'testimonial__img' . ($contain ? ' testimonial__img--logo' : ''));
+    $focus = preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', (string) ($d['photo_focus'] ?? '')) ? $d['photo_focus'] : '50% 50%';
+    return $contain ? $html : preg_replace('~^<img~', '<img style="object-position:' . e($focus) . '"', $html);
+}
+
 function render_testimonial(array $d): string
 {
     $quote = inline_html(tr($d['quote'] ?? []));
@@ -755,7 +777,7 @@ function render_testimonial(array $d): string
 
     // Kasten mit feiner Linie, rundes Foto mittig auf der oberen Linie, darunter Zitat und Name (alles zentriert)
     return '<figure class="testimonial' . ($image ? ' testimonial--photo' : '') . '">'
-        . ($image ? img_tag($image, '160px', $name, 'testimonial__img') : '')
+        . ($image ? testimonial_img($image, $name, $d) : '')
         . '<blockquote class="testimonial__quote' . (field_style($d, 'quote_style') ?: ' t-lead') . '"><p>' . $quote . '</p></blockquote>'
         . ($name !== '' || $details !== '' || $projectLink !== '' ? '<figcaption class="testimonial__author t-caption">'
             . ($name !== '' ? '<span class="testimonial__name">' . e($name) . '</span>' : '')

@@ -816,6 +816,7 @@ figcaption,
 .gallery--5 { --cols: 5; }
 .gallery--6 { --cols: 6; }
 
+
 /* Auf mittleren Bildschirmen (Tablet) höchstens 3 Spalten, damit die Quadrate nicht zu klein werden */
 @media (max-width: 1100px) {
   .gallery--4,
@@ -924,6 +925,58 @@ figcaption,
 .slider--multi .embed--tall {
   height: auto;
   width: 100%;
+}
+
+/* «Alle Projekte» als Karussell: genau «pro Zeile» nebeneinander (Tablet höchstens 3, Handy 2) */
+.slider--projects {
+  position: relative;
+  max-width: none;
+}
+
+/* Pfeile links und rechts am Rand, mittig in der Höhe der Bilder; Nummer ausgeblendet */
+.slider--projects .slider__nav {
+  padding: 0;
+}
+
+.slider--projects .slider__count,
+.slider--videos .slider__count {
+  display: none; /* Karussells ohne Nummer, nur Pfeile */
+}
+
+.slider--projects .slider__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.slider--projects .slider__btn--prev { left: calc(var(--space-s) * -0.5); }
+.slider--projects .slider__btn--next { right: calc(var(--space-s) * -0.5); }
+
+.slider--projects.gallery--titles-below .slider__btn {
+  top: calc(50% - 1rem); /* Titel unter dem Bild: Pfeile auf Bildhöhe */
+}
+
+.slider--multi.slider--projects .slider__slide {
+  flex: 0 0 calc((100% - (var(--per-row, 4) - 1) * var(--gap)) / var(--per-row, 4));
+  margin: 0;
+}
+
+@media (max-width: 1100px) {
+  .slider--multi.slider--projects .slider__slide {
+    flex-basis: calc((100% - (min(var(--per-row, 4), 3) - 1) * var(--gap)) / min(var(--per-row, 4), 3));
+  }
+}
+
+@media (max-width: 760px) {
+  .slider--multi.slider--projects .slider__slide {
+    flex-basis: calc((100% - var(--gap)) / 2);
+  }
 }
 
 @media (max-width: 1100px) {
@@ -1052,6 +1105,11 @@ figcaption,
 .gallery--titles-below .gallery__item--link {
   border: 0;
   background: none;
+  text-decoration: none; /* Projekttitel unter dem Bild ohne Unterstreichung */
+}
+
+.gallery__item--link {
+  text-decoration: none;
 }
 
 .gallery--titles-below .gallery__item--link img,
@@ -1091,6 +1149,7 @@ figcaption,
   .gallery--6 {
     --cols: 2;
   }
+
 }
 
 /* Block «Hero»: Bild über rund 60 % der Breite (bis an den Bildschirmrand), daneben eine farbige Box,
@@ -1178,6 +1237,13 @@ figcaption,
   text-align: center;
 }
 
+/* Mehr Abstand zum Block davor, damit der Kreis nicht am vorherigen Inhalt klebt
+   (gilt nicht, wenn im Block «Abstand oben» gewählt ist) */
+.block + .block--testimonial:not([class*="pt-"]),
+.block-row + .block--testimonial:not([class*="pt-"]) {
+  margin-top: var(--space-l);
+}
+
 /* Platz oben für die halbe Fotohöhe */
 .testimonial--photo {
   margin-top: calc(var(--photo) / 2);
@@ -1194,6 +1260,15 @@ figcaption,
   object-fit: cover;
   border-radius: 50%;
   background: var(--bg);
+}
+
+/* Logo im Kreis: ganz zeigen, mit etwas Luft zum Rand, auf der Hintergrundfarbe */
+.testimonial__img--logo {
+  object-fit: contain;
+  padding: 14%;
+  box-sizing: border-box;
+  background: var(--bg);
+  border: 1px solid var(--line);
 }
 
 .testimonial__quote {

@@ -481,7 +481,26 @@
         ]));
         return;
       }
-      if (m.kind === 'image') {
+      if (m.kind === 'image' && opts.focus) {
+        // Mittelpunkt: Klick ins Bild setzt den Punkt, der beim Zuschneiden sichtbar bleibt
+        var img = el('img', { src: m.thumb, alt: '', style: 'cursor:crosshair' });
+        var dot = el('span', { class: 'focus-dot', title: 'Mittelpunkt' });
+        var place = function () {
+          var p = String(obj[opts.focus] || '50% 50%').split(' ');
+          dot.style.left = p[0];
+          dot.style.top = p[1];
+        };
+        img.addEventListener('click', function (e) {
+          var r = img.getBoundingClientRect();
+          var x = Math.round(Math.min(100, Math.max(0, (e.clientX - r.left) / r.width * 100)));
+          var y = Math.round(Math.min(100, Math.max(0, (e.clientY - r.top) / r.height * 100)));
+          obj[opts.focus] = x + '% ' + y + '%';
+          place();
+          markDirty();
+        });
+        slot.appendChild(el('span', { class: 'focus-pick' }, [img, dot]));
+        place();
+      } else if (m.kind === 'image') {
         slot.appendChild(el('img', { src: m.thumb, alt: '' }));
       } else if (m.kind === 'video') {
         slot.appendChild(el('video', { src: m.url, muted: true, playsinline: true, preload: 'metadata', style: 'max-height:320px' }));
@@ -866,21 +885,24 @@
     },
     all_projects: {
       label: 'Alle Projekte', desc: 'Alle veröffentlichten Projekte als Bildraster, automatisch',
-      create: function () { return { columns: 2, limit: 0, titles: 'hover' }; },
+      create: function () { return { per_row: 4, limit: 0, titles: 'hover', display: 'grid' }; },
       form: function (d) {
+        if (!d.per_row) d.per_row = 4;
+        if (!d.display) d.display = 'grid';
         var limit = el('input', { type: 'number', min: '0', max: '100', step: '1', style: 'width:7rem' });
         limit.value = d.limit || 0;
         limit.addEventListener('input', function () { d.limit = Math.max(0, parseInt(limit.value, 10) || 0); });
         return [
           el('div', { class: 'opts' }, [
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
-            selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
+            selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)']]),
+            selectField(d, 'per_row', 'Projekte pro Zeile', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
           el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
         ];
       },
-      summary: function (d) { return (d.limit ? d.limit + ' Projekte, ' : 'alle, ') + d.columns + ' Spalten'; }
+      summary: function (d) { return (d.limit ? d.limit + ' Projekte, ' : 'alle, ') + (d.per_row || 4) + ' pro Zeile'; }
     },
     links: {
       label: 'Links', desc: 'Liste von Links, z. B. Social Media, E-Mail, Impressum',
@@ -927,9 +949,10 @@
     testimonial: {
       label: 'Testimonial', desc: 'Stimme einer Kundin oder eines Kunden',
       create: function () {
-        return { quote: { de: '', en: '' }, name: '', role: { de: '', en: '' }, company: '', media_id: 0, entry_id: 0 };
+        return { quote: { de: '', en: '' }, name: '', role: { de: '', en: '' }, company: '', media_id: 0, photo_fit: 'cover', photo_focus: '50% 50%', entry_id: 0 };
       },
       form: function (d) {
+        if (!d.photo_fit) d.photo_fit = 'cover';
         var projects = [[0, 'Kein Projekt']].concat((data.projects || []).map(function (p) { return [p.id, p.name]; }));
         return [
           inlineField(d, 'quote', 'Zitat', 'Was wurde über deine Arbeit gesagt?', true,
@@ -940,7 +963,11 @@
             textField(d, 'company', 'Firma', 'z. B. Valida')
           ]),
           selectField(d, 'entry_id', 'Zugehöriges Projekt', projects),
-          mediaField(d, 'media_id', 'image', 'Bild (optional, z. B. Porträt oder Logo)'),
+          mediaField(d, 'media_id', 'image', 'Bild (optional, z. B. Porträt oder Logo)', { focus: 'photo_focus' }),
+          el('div', { class: 'opts' }, [
+            selectField(d, 'photo_fit', 'Bild im Kreis', [['cover', 'Zuschneiden (Foto)'], ['contain', 'Ganz zeigen (Logo)']])
+          ]),
+          el('p', { class: 'hint', text: 'Foto: Klick ins Bild setzt den Mittelpunkt, der im Kreis sichtbar bleibt (z. B. das Gesicht). Logo: «Ganz zeigen» stellt es vollständig und mittig in den Kreis.' }),
           el('p', { class: 'hint', text: 'Der Link «Zum Projekt» erscheint, sobald das Projekt online ist. Mehrere Testimonials direkt untereinander werden auf der Website automatisch zu einem Slider (Einstellungen vom ersten).' })
         ];
       },
@@ -1083,13 +1110,6 @@
     handle.addEventListener('mousedown', function () { node.draggable = true; });
     node.addEventListener('dragend', function () { node.draggable = false; });
 
-    var move = function (dir) {
-      var to = index + dir;
-      if (to < 0 || to >= blocks.length) return;
-      blocks.splice(to, 0, blocks.splice(index, 1)[0]);
-      markDirty();
-      render(block.id);
-    };
 
     // Ein- und ausklappen: mit dem Pfeil (CSS-Klasse chev) oder mit einem Klick auf die Kopfzeile
     var collapseBtn = el('button', {
@@ -1112,21 +1132,13 @@
       el('span', { class: 'block-card__type', text: def.label }),
       styleTag,
       summary,
-      // ☰ öffnet die Knöpfe (Einstellungen, Verschieben, Duplizieren, Ein-/Ausklappen) als Menü (siehe admin.css)
+      // ☰ öffnet die Knöpfe (Einstellungen, Duplizieren, Ein-/Ausklappen) als Menü; verschoben wird am Griff ⋮⋮
       el('button', {
         type: 'button', class: 'icon-btn block-card__burger', title: 'Einstellungen und Werkzeuge', 'aria-label': 'Menü des Blocks', text: '☰',
         onclick: function () { node.classList.toggle('tools-open'); }
       }),
       el('span', { class: 'block-card__tools' }, [
         styleBox(block),
-        el('button', {
-          type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑',
-          disabled: index === 0, onclick: function () { move(-1); }
-        }),
-        el('button', {
-          type: 'button', class: 'icon-btn', title: 'Nach unten', 'aria-label': 'Nach unten', text: '↓',
-          disabled: index === blocks.length - 1, onclick: function () { move(1); }
-        }),
         el('button', { type: 'button', class: 'icon-btn', title: 'Duplizieren', 'aria-label': 'Duplizieren', text: '⧉', onclick: function () {
           var copy = JSON.parse(JSON.stringify(block));
           copy.id = uid();
