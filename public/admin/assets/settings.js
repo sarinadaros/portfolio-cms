@@ -5,13 +5,14 @@
   var form = document.querySelector('[data-settings]');
   if (!form) return;
 
-  /* Farben: Farbfeld und Hex-Text synchron halten */
-  form.querySelectorAll('[data-color-for]').forEach(function (picker) {
-    var text = form.querySelector('[data-color="' + picker.getAttribute('data-color-for') + '"]');
-    picker.addEventListener('input', function () { text.value = picker.value; });
-    text.addEventListener('input', function () {
-      if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value;
-    });
+  /* Farben: Farbfeld und Hex-Text synchron halten (auch bei neu hinzugefügten Farben) */
+  form.addEventListener('input', function (e) {
+    var wrap = e.target.closest('.color-field');
+    if (!wrap) return;
+    var picker = wrap.querySelector('input[type=color]');
+    var text = wrap.querySelector('input[type=text]');
+    if (e.target === picker) text.value = picker.value;
+    else if (e.target === text && /^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value;
   });
 
   /* Bild/Schrift aus der Mediathek wählen */

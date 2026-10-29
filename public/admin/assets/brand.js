@@ -29,7 +29,7 @@
 
   /* Aktueller Wert einer Farbe aus dem Farb-Bereich oben, z. B. 'text' → '#1c1c1c' */
   function colorValue(name) {
-    var field = form.querySelector('[name="color_' + name + '"]');
+    var field = form.querySelector('[data-color="color_' + name + '"]') || form.querySelector('[data-color="' + name + '"]');
     return field ? field.value : '';
   }
 
@@ -124,6 +124,42 @@
     setOpen(added, true); // neuer Stil gleich offen zum Einstellen
     added.querySelector('[data-style-name]').select();
     updateAll();
+  });
+
+  /* Primär- und Sekundärfarben hinzufügen und löschen */
+  var paletteTemplate = form.querySelector('[data-palette-template]');
+  var paletteCounter = 0;
+  form.querySelectorAll('[data-palette-add]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      if (form.querySelectorAll('[data-palette-row]').length >= 24) return;
+      paletteCounter++;
+      var group = button.getAttribute('data-palette-add');
+      var key = 'neu' + paletteCounter;
+      var html = paletteTemplate.innerHTML.replace(/__i__/g, key).replace(/__group__/g, group)
+        .replace(/__grouplabel__/g, group === 'primary' ? 'Primär' : 'Sekundär')
+        .replace(/data-color-for=""/, 'data-color-for="' + key + '"').replace(/data-color=""/, 'data-color="' + key + '"')
+        .replace(/data-contrast-for=""/, 'data-contrast-for="' + key + '"');
+      var box = form.querySelector('[data-palette="' + group + '"]');
+      box.insertAdjacentHTML('beforeend', html);
+      box.lastElementChild.querySelector('input[name$="[name]"]').focus(); // letzte Kachel = die neue
+      updateAll();
+      markDirty();
+    });
+  });
+  form.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-palette-remove]');
+    if (!button) return;
+    var row = button.closest('[data-palette-row]');
+    var name = row.querySelector('input[name$="[name]"]').value || 'neue Farbe';
+    CMS.confirmInline(button, 'Farbe «' + name + '» löschen? (endgültig beim Speichern; Textstile mit dieser Farbe nehmen dann ihre Standardfarbe)', function () {
+      // Die zwei versteckten Felder (Kürzel, Gruppe) stehen direkt vor der Kachel
+      [row.previousElementSibling, row.previousElementSibling && row.previousElementSibling.previousElementSibling].forEach(function (n) {
+        if (n && n.hasAttribute('data-palette-meta')) n.remove();
+      });
+      row.remove();
+      updateAll();
+      markDirty();
+    });
   });
 
   /* Eigenen Stil löschen (erst beim Speichern endgültig) */

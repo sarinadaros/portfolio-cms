@@ -264,6 +264,65 @@ function migrate(PDO $pdo): void
                 }
             }
         },
+        // Kurze Texte mit Formatierung (fett/kursiv): Überschriften, Einleitung, Bildunterschriften, Unterzeile, Zitat.
+        // Bisher reiner Text, ab jetzt gesäubertes HTML. Bestehende Texte werden einmal sicher umgewandelt
+        // (Sonderzeichen maskiert, Zeilenumbrüche als <br>). Schon umgewandelte Texte (beginnen mit <p>) bleiben.
+        8 => function (PDO $pdo): void {
+            $toHtml = function ($value): array {
+                $value = is_array($value) ? $value : ['de' => (string) $value];
+                foreach (['de', 'en'] as $l) {
+                    $v = trim((string) ($value[$l] ?? ''));
+                    $value[$l] = ($v === '' || str_starts_with($v, '<p>'))
+                        ? $v
+                        : '<p>' . str_replace("\n", '<br>', htmlspecialchars($v, ENT_QUOTES, 'UTF-8')) . '</p>';
+                }
+                return $value;
+            };
+            $fields = [
+                'text' => ['heading'],
+                'intro' => ['heading', 'text'],
+                'image' => ['caption'],
+                'video' => ['caption'],
+                'hero' => ['subtitle'],
+                'testimonial' => ['quote'],
+            ];
+            $convert = function (array $blocks) use ($toHtml, $fields): array {
+                foreach ($blocks as &$b) {
+                    $type = $b['type'] ?? '';
+                    foreach ($fields[$type] ?? [] as $key) {
+                        if (isset($b['data'][$key])) {
+                            $b['data'][$key] = $toHtml($b['data'][$key]);
+                        }
+                    }
+                    if ($type === 'gallery') {
+                        foreach ($b['data']['items'] ?? [] as $i => $item) {
+                            $b['data']['items'][$i]['caption'] = $toHtml($item['caption'] ?? '');
+                        }
+                    }
+                }
+                unset($b);
+                return $blocks;
+            };
+
+            foreach (['entries', 'templates'] as $table) {
+                $update = $pdo->prepare("UPDATE $table SET blocks = ? WHERE id = ?");
+                foreach ($pdo->query("SELECT id, blocks FROM $table")->fetchAll() as $row) {
+                    $blocks = json_decode_array($row['blocks']);
+                    $new = $convert($blocks);
+                    if ($new !== $blocks) {
+                        $update->execute([to_json($new), $row['id']]);
+                    }
+                }
+            }
+            $row = $pdo->query("SELECT value FROM settings WHERE key = 'footer_blocks'")->fetch();
+            if ($row) {
+                $blocks = json_decode_array($row['value']);
+                $new = $convert($blocks);
+                if ($new !== $blocks) {
+                    $pdo->prepare("UPDATE settings SET value = ? WHERE key = 'footer_blocks'")->execute([to_json($new)]);
+                }
+            }
+        },
     ];
 
     foreach ($steps as $number => $step) {

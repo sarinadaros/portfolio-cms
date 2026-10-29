@@ -29,6 +29,10 @@ function setting_defaults(): array
         'color_accent' => '#c24d2c',
         'color_surface' => '#e9e6e0',
         'color_muted' => '#6b6b6b',
+        // Primär- und Sekundärfarben mit Namen (Liste, siehe palette()). null = aus color_primary/color_secondary
+        'palette' => null,
+        // Eigene Namen der Grundfarben, z. B. ['color_bg' => 'Sand']. Leer = Name aus brand_colors()
+        'color_names' => [],
 
         // Corporate Design Manual: Textstile (Grundstile siehe type_style_defaults(), dazu eigene)
         'type_styles' => type_style_defaults(),
@@ -174,15 +178,57 @@ function font_face_css(string $choice): string
 /** Farben des Corporate Design Manuals: Einstellung => Name. Auf der Website als Variable, z. B. color_bg => --bg */
 function brand_colors(): array
 {
+    // Grundfarben mit fester Aufgabe (Reihenfolge wie im Manual). Primär- und Sekundärfarben stehen in palette().
     return [
-        'color_primary' => 'Primär',
-        'color_secondary' => 'Sekundär',
         'color_bg' => 'Hintergrund',
-        'color_text' => 'Text',
         'color_accent' => 'Akzent (Links, Hover)',
         'color_surface' => 'Fläche (hinter Bildern)',
+        'color_text' => 'Text',
         'color_muted' => 'Nebentext',
     ];
+}
+
+/** Eigener Name einer Grundfarbe (z. B. «Sand»), sonst leer */
+function color_name(string $key): string
+{
+    $names = (array) setting('color_names', []);
+    return mb_substr(trim(strip_tags((string) ($names[$key] ?? ''))), 0, 40);
+}
+
+const MAX_PALETTE_COLORS = 24;
+
+/**
+ * Primär- und Sekundärfarben mit eigenem Namen: [['key' => 'primary', 'name' => 'Primär', 'group' => 'primary', 'hex' => '#…'], …]
+ * key ergibt die CSS-Variable (z. B. --primary, --c-terracotta). Die ersten zwei heissen primary und secondary.
+ */
+function palette(): array
+{
+    $list = setting('palette');
+    if (!is_array($list)) {
+        // Noch nie gespeichert: aus den früheren zwei Farben
+        return [
+            ['key' => 'primary', 'name' => 'Primär', 'group' => 'primary', 'hex' => (string) setting('color_primary', '#1c1c1c')],
+            ['key' => 'secondary', 'name' => 'Sekundär', 'group' => 'secondary', 'hex' => (string) setting('color_secondary', '#6b6b6b')],
+        ];
+    }
+    return array_values(array_filter($list, fn ($c) => is_array($c)
+        && preg_match('/^(primary|secondary|c-[a-z0-9-]{1,40})$/', (string) ($c['key'] ?? ''))
+        && preg_match('/^#[0-9a-f]{6}$/i', (string) ($c['hex'] ?? ''))));
+}
+
+/** Alle Farben, die ein Textstil haben kann: Grundfarben und Palette, Kürzel => Name */
+function color_choices(): array
+{
+    $out = [];
+    foreach (brand_colors() as $k => $label) {
+        $name = color_name($k);
+        $out[substr($k, 6)] = $name !== '' ? $name . ' (' . strtok($label, ' ') . ')' : $label;
+    }
+    foreach (palette() as $c) {
+        $group = $c['group'] === 'primary' ? 'Primär' : 'Sekundär';
+        $out[$c['key']] = $c['name'] === $group ? $group : $c['name'] . ' (' . $group . ')';
+    }
+    return $out;
 }
 
 /**
@@ -257,7 +303,7 @@ function normalize_type_style(array $in, array $def): array
         }
         return max($min, min($max, (int) round((float) $in[$k])));
     };
-    $colors = array_map(fn ($k) => substr($k, 6), array_keys(brand_colors()));
+    $colors = array_keys(color_choices());
     $font = (string) ($in['font'] ?? '');
     $name = mb_substr(trim(strip_tags((string) ($in['name'] ?? ''))), 0, 40);
 

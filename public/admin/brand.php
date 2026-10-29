@@ -13,9 +13,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $size = fn (mixed $in, string $default, string $unit = 'pt') => css_size(trim((string) $in) . $unit, $default);
 
     $values = [];
+    $values['color_names'] = [];
     foreach (brand_colors() as $k => $label) {
         $values[$k] = preg_match('/^#[0-9a-f]{6}$/i', (string) ($_POST[$k] ?? '')) ? strtolower($_POST[$k]) : $defaults[$k];
+        $values['color_names'][$k] = mb_substr(trim(strip_tags((string) ($_POST['color_names'][$k] ?? ''))), 0, 40);
     }
+
+    // Primär- und Sekundärfarben: Name und Farbe; neue bekommen ein Kürzel aus dem Namen (z. B. c-terracotta)
+    $palette = [];
+    $usedKeys = [];
+    foreach (array_slice((array) ($_POST['palette'] ?? []), 0, MAX_PALETTE_COLORS) as $in) {
+        $in = (array) $in;
+        $name = mb_substr(trim(strip_tags((string) ($in['name'] ?? ''))), 0, 40);
+        $hex = strtolower(trim((string) ($in['hex'] ?? '')));
+        if ($name === '' || !preg_match('/^#[0-9a-f]{6}$/', $hex)) {
+            continue;
+        }
+        $key = (string) ($in['key'] ?? '');
+        if (!preg_match('/^(primary|secondary|c-[a-z0-9-]{1,40})$/', $key) || in_array($key, $usedKeys, true)) {
+            $base = 'c-' . (substr(slugify($name), 0, 30) ?: 'farbe');
+            $key = $base;
+            for ($n = 2; in_array($key, $usedKeys, true); $n++) {
+                $key = $base . '-' . $n;
+            }
+        }
+        $usedKeys[] = $key;
+        $palette[] = ['key' => $key, 'name' => $name, 'group' => ($in['group'] ?? '') === 'secondary' ? 'secondary' : 'primary', 'hex' => $hex];
+    }
+    $values['palette'] = $palette;
 
     // Textstile: Grundstile (h1 … caption) und eigene Stile, in der Reihenfolge des Formulars
     $baseStyles = type_style_defaults();
@@ -56,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $values['radius'] = $int('radius', 0, 40);
     $values['mobile_breakpoint'] = $int('mobile_breakpoint', 320, 1400);
     $values['logo_id'] = (int) ($_POST['logo_id'] ?? 0);
+    $values['favicon_id'] = (int) ($_POST['favicon_id'] ?? 0);
 
     save_settings($values);
     flash('Corporate Design Manual gespeichert.');
@@ -65,10 +91,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $s = settings_all();
 $styles = type_styles();
 $fonts = font_choices();
-$colorNames = [];
-foreach (brand_colors() as $k => $label) {
-    $colorNames[substr($k, 6)] = $label;
-}
+$colorNames = color_choices();
+$palette = palette();
+
+/**
+ * Eine Farbe als kleine Kachel: oben der Zweck (Primär, Sekundär, Hintergrund …), darunter Name, Farbe, Kontrast.
+ * $c = ['key', 'name', 'group', 'hex']; $n = Feldname-Anfang. Primär-/Sekundärfarben lassen sich löschen, Grundfarben nicht.
+ */
+$colorTile = function (string $caption, string $key, string $nameField, string $name, string $hexField, string $hex, bool $removable, bool $contrast, string $placeholder) {
+    ob_start(); ?>
+    <div class="color-tile"<?= $removable ? ' data-palette-row' : '' ?>>
+      <span class="color-tile__caption"><?= e($caption) ?></span>
+      <input type="text" class="color-tile__name" name="<?= e($nameField) ?>" value="<?= e($name) ?>" maxlength="40" placeholder="<?= e($placeholder) ?>" aria-label="Name der Farbe"<?= $removable ? ' required' : '' ?>>
+      <span class="color-field">
+        <input type="color" value="<?= e($hex) ?>" data-color-for="<?= e($key) ?>" aria-label="Farbe wählen">
+        <input type="text" name="<?= e($hexField) ?>" value="<?= e($hex) ?>" pattern="#[0-9a-fA-F]{6}" required data-color="<?= e($key) ?>" aria-label="Farbwert">
+      </span>
+      <?php if ($contrast): ?><output class="contrast" data-contrast-for="<?= e($key) ?>"></output><?php endif; ?>
+      <?php if ($removable): ?>
+        <button type="button" class="icon-btn icon-btn--danger color-tile__remove" data-palette-remove title="Farbe löschen" aria-label="Farbe löschen">✕</button>
+      <?php endif; ?>
+    </div>
+    <?php return ob_get_clean();
+};
+$paletteRow = function (array $c, string $i) use ($colorTile) {
+    $n = 'palette[' . $i . ']';
+    $caption = $c['group'] === 'secondary' ? 'Sekundär' : ($c['group'] === 'primary' ? 'Primär' : '__grouplabel__');
+    return '<input type="hidden" name="' . e($n) . '[key]" value="' . e($c['key']) . '" data-palette-meta>'
+        . '<input type="hidden" name="' . e($n) . '[group]" value="' . e($c['group']) . '" data-palette-meta>'
+        . $colorTile($caption, $c['key'], $n . '[name]', $c['name'], $n . '[hex]', $c['hex'], true, true, 'Name, z. B. Terracotta');
+};
 
 /** Eingabe für eine Schriftgrösse in pt, daneben grau die Umrechnung in px */
 $sizeField = function (string $name, string $value, string $label) {
@@ -172,21 +224,23 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
       <p class="hint">Gelten für die ganze Website. Die Textstile unten wählen ihre Farbe aus dieser Liste.
         Unter jeder Schriftfarbe steht der Kontrast zum Hintergrund: mindestens 4.5 : 1, damit Text gut lesbar ist (grosse Schrift: 3 : 1).</p>
     </div>
-    <div class="settings-grid">
+    <?php // Alle Farben auf einen Blick: Primär, Sekundär (beide erweiterbar, Skript in brand.js), dann die Grundfarben ?>
+    <div class="color-grid">
+      <?php foreach (['primary' => 'Primärfarbe', 'secondary' => 'Sekundärfarbe'] as $group => $addLabel): ?>
+        <div class="palette" data-palette="<?= e($group) ?>">
+          <?php foreach ($palette as $i => $c): ?>
+            <?php if ($c['group'] === $group) echo $paletteRow($c, (string) $i); ?>
+          <?php endforeach; ?>
+        </div>
+        <button type="button" class="color-tile color-tile--add" data-palette-add="<?= e($group) ?>">+ <?= e($addLabel) ?></button>
+      <?php endforeach; ?>
       <?php foreach (brand_colors() as $k => $label): ?>
-        <label class="field">
-          <span class="field__label"><?= e($label) ?></span>
-          <span class="color-field">
-            <input type="color" value="<?= e($s[$k]) ?>" data-color-for="<?= $k ?>" aria-label="<?= e($label) ?> wählen">
-            <input type="text" name="<?= $k ?>" value="<?= e($s[$k]) ?>" pattern="#[0-9a-fA-F]{6}" data-color="<?= $k ?>">
-          </span>
-          <?php // Kontrast zum Hintergrund (brand.js); nicht bei Hintergrund und Fläche, die sind keine Schriftfarben ?>
-          <?php if (!in_array($k, ['color_bg', 'color_surface'], true)): ?>
-            <output class="contrast" data-contrast-for="<?= $k ?>"></output>
-          <?php endif; ?>
-        </label>
+        <?php // Kontrast zum Hintergrund nicht bei Hintergrund und Fläche, die sind keine Schriftfarben ?>
+        <?= $colorTile($label, $k, 'color_names[' . $k . ']', color_name($k), $k, $s[$k], false, !in_array($k, ['color_bg', 'color_surface'], true), 'Name (optional)') ?>
       <?php endforeach; ?>
     </div>
+    <template data-palette-template><?= $paletteRow(['key' => '', 'name' => '', 'group' => '__group__', 'hex' => '#c24d2c'], '__i__') ?></template>
+    <p class="hint">Neue Farben stehen nach dem Speichern bei den Textstilen unter «Farbe» zur Auswahl. Im CSS heissen sie z. B. <code>--c-terracotta</code>.</p>
   </section>
 
   <section class="panel">
@@ -233,9 +287,10 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
   </section>
 
   <section class="panel">
-    <div class="panel__head"><h2>Logo</h2></div>
+    <div class="panel__head"><h2>Logo und Favicon</h2></div>
     <div class="settings-grid">
-      <?= admin_media_pick('logo_id', (int) $s['logo_id'], 'Logo (statt Text)', 'image', 'PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.') ?>
+      <?= admin_media_pick('logo_id', (int) $s['logo_id'], 'Logo (statt Text)', 'image', 'SVG, PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.') ?>
+      <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Symbol im Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px, z. B. dein Logo-Zeichen ohne Schrift. SVG oder PNG.') ?>
     </div>
   </section>
 </form>

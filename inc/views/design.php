@@ -79,6 +79,9 @@ foreach ($styles as $st) {
 <?php foreach (brand_colors() as $key => $label): ?>
   --<?= substr($key, 6) ?>: <?= e($color($key)) ?>;
 <?php endforeach; ?>
+<?php foreach (palette() as $c): // Primär- und Sekundärfarben, z. B. --primary, --c-terracotta ?>
+  --<?= e($c['key']) ?>: <?= e($c['hex']) ?>;
+<?php endforeach; ?>
 <?= $vars ?>
   --space-s: <?= $size('space_s') ?>;
   --space-m: <?= $size('space_m') ?>;

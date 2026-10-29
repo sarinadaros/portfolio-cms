@@ -71,7 +71,7 @@
 
   /**
    * Textstil als Formatierung: kleine Auswahl in einer Leiste direkt über dem Feld (wie die Leiste im Text).
-   * styleSelect() erzeugt die Auswahl, withFormatBar() setzt sie über die Eingabefelder eines trField().
+   * styleSelect() erzeugt die Auswahl, inlineField() und richField() setzen sie vorne in ihre Leiste.
    */
   function styleSelect(obj, key, label, options) {
     var s = el('select', { class: 'format-select', 'aria-label': label, title: label });
@@ -80,12 +80,57 @@
     s.addEventListener('change', function () { obj[key] = s.value; refreshSummary(); });
     return el('label', { class: 'format-style' }, [el('span', { text: 'Stil' }), s]);
   }
-  function withFormatBar(field, makeSelect) {
-    var bar = el('div', { class: 'rte__bar format-bar' }, [makeSelect()]);
-    var firstInput = field.querySelector('input, textarea');
-    field.insertBefore(bar, firstInput);
-    field.classList.add('format-field');
-    return field;
+  /**
+   * Kurzer Text mit Formatierung (Überschrift, Bildunterschrift, Zitat): Leiste mit B (fett), I (kursiv), ✕.
+   * multiline = Zeilenumbruch mit Enter erlaubt (z. B. Zitat). makeExtra (optional) setzt die Textstil-Auswahl vorne in die Leiste.
+   */
+  function inlineField(obj, key, label, placeholder, multiline, makeExtra) {
+    obj[key] = tr(obj[key]);
+    var wrap = el('div', { class: 'field' });
+    if (label) wrap.appendChild(el('span', { class: 'field__label', text: label }));
+    ['de', 'en'].forEach(function (lang) {
+      wrap.appendChild(inlineRte(obj[key], lang, (placeholder || '') + (lang === 'en' ? ' (English)' : ''), multiline, makeExtra));
+    });
+    return wrap;
+  }
+
+  function inlineRte(target, lang, placeholder, multiline, makeExtra) {
+    var area = el('div', { class: 'rte__area', contenteditable: 'true', 'data-placeholder': placeholder, role: 'textbox', 'aria-multiline': multiline ? 'true' : 'false' });
+    area.innerHTML = target[lang] || '';
+    var sync = function () {
+      var html = area.innerHTML;
+      if (stripHtml(html) === '') html = '';
+      if (html === '' && area.innerHTML !== '') area.innerHTML = '';
+      target[lang] = html;
+      refreshSummary();
+    };
+    area.addEventListener('input', sync);
+    area.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault(); // kein neuer Absatz; bei mehrzeiligen Feldern ein Zeilenumbruch
+      if (multiline) { document.execCommand('insertLineBreak'); sync(); }
+    });
+    area.addEventListener('paste', function (e) {
+      // Nur reinen Text einfügen
+      e.preventDefault();
+      var text = (e.clipboardData || window.clipboardData).getData('text/plain').replace(/\r/g, '');
+      var esc = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      document.execCommand('insertHTML', false, multiline ? esc.replace(/\n/g, '<br>') : esc.replace(/\s*\n\s*/g, ' '));
+    });
+    var cmd = function (name) { area.focus(); document.execCommand(name, false, null); sync(); };
+    var btn = function (label, title, fn) {
+      return el('button', { type: 'button', title: title, html: label, onmousedown: function (e) { e.preventDefault(); }, onclick: fn });
+    };
+    var bar = el('div', { class: 'rte__bar' }, [
+      btn('<b>B</b>', 'Fett (Cmd/Ctrl+B)', function () { cmd('bold'); }),
+      btn('<i>I</i>', 'Kursiv (Cmd/Ctrl+I)', function () { cmd('italic'); }),
+      btn('✕', 'Formatierung entfernen', function () { cmd('removeFormat'); })
+    ]);
+    if (makeExtra) {
+      bar.insertBefore(el('span', { class: 'sep' }), bar.firstChild);
+      bar.insertBefore(makeExtra(), bar.firstChild);
+    }
+    return el('div', { class: 'rte rte--inline' + (multiline ? ' rte--multi' : '') + ' lang-' + lang }, [bar, area]);
   }
 
   /** Einfaches Textfeld ohne Übersetzung (z. B. Name, Firma) */
@@ -488,22 +533,23 @@
         var m = CMS.media[item.media_id];
         item.caption = tr(item.caption);
         var cap = ['de', 'en'].map(function (lang) {
-          var input = el('input', { type: 'text', class: 'lang-' + lang, placeholder: 'Bildunterschrift' + (lang === 'en' ? ' (EN)' : '') });
-          input.value = item.caption[lang] || '';
-          input.addEventListener('input', function () { item.caption[lang] = input.value; });
-          return input;
+          return inlineRte(item.caption, lang, 'Bildunterschrift' + (lang === 'en' ? ' (EN)' : ''), false);
         });
         // Link pro Bild (optional): dann führt ein Klick dorthin statt in die Lightbox
         var linkInput = el('input', { type: 'text', placeholder: 'Link (optional), z. B. /projekt/…', 'aria-label': 'Link des Bildes' });
         linkInput.value = item.url || '';
         linkInput.addEventListener('input', function () { item.url = linkInput.value.trim(); });
         cap.push(linkInput);
-        grid.appendChild(el('div', { class: 'gallery-edit__item', draggable: 'true', 'data-index': i }, [
+        var tile = el('div', { class: 'gallery-edit__item', draggable: 'true', 'data-index': i }, [
           m && m.thumb ? el('img', { src: m.thumb, alt: '' }) : el('div', { style: 'aspect-ratio:1', text: '?' }),
           el('button', { type: 'button', class: 'gallery-edit__remove', 'aria-label': 'Bild entfernen', text: '×', onclick: function () {
             d.items.splice(i, 1); markDirty(); render(); refreshSummary();
           } })
-        ].concat(cap, m ? [altInputSmall(m)] : [])));
+        ].concat(cap, m ? [altInputSmall(m)] : []));
+        // Beim Schreiben in der Bildunterschrift das Bild nicht verschieben (sonst lässt sich kein Wort markieren)
+        tile.addEventListener('mousedown', function (e) { if (e.target.closest('.rte')) tile.draggable = false; });
+        tile.addEventListener('focusout', function () { tile.draggable = true; });
+        grid.appendChild(tile);
       });
       grid.appendChild(el('button', { type: 'button', class: 'gallery-edit__add', text: '+ Bilder hinzufügen', onclick: function () {
         CMS.pickMedia({ kind: 'image', multiple: true }).then(function (items) { if (items) add(items); });
@@ -547,7 +593,7 @@
         return [
           mediaField(d, 'media_id', 'image', 'Bild'),
           richField(d, 'title', 'Titel (einzelne Wörter mit I kursiv)', 'z. B. Design mit Haltung'),
-          trField(d, 'subtitle', 'Unterzeile (optional)', { placeholder: 'z. B. Grafik. Motion. Video.' }),
+          inlineField(d, 'subtitle', 'Unterzeile (optional)', 'z. B. Grafik. Motion. Video.', true),
           el('div', { class: 'opts' }, [
             trField(d, 'button_label', 'Button-Text', { placeholder: 'z. B. Kontakt' }),
             textField(d, 'button_url', 'Button-Adresse', '/kontakt')
@@ -570,14 +616,14 @@
         if (!d.text_style) d.text_style = 'lead';
         var styles = data.textStyles || [['lead', 'Lead']];
         return [
-          withFormatBar(trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über der Einleitung' }),
+          inlineField(d, 'heading', 'Überschrift (optional)', 'Titel über der Einleitung', false,
             function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
-          withFormatBar(trField(d, 'text', 'Einleitung', { placeholder: 'Kurze Einleitung, 1–3 Sätze', multiline: true, rows: 4 }),
+          inlineField(d, 'text', 'Einleitung', 'Kurze Einleitung, 1–3 Sätze', true,
             function () { return styleSelect(d, 'text_style', 'Textstil Einleitung', styles); }),
           el('p', { class: 'hint', text: 'Die Einleitung dient auch als Beschreibung für Google.' })
         ];
       },
-      summary: function (d) { return tr(d.heading).de || tr(d.text).de; }
+      summary: function (d) { return stripHtml(tr(d.heading).de) || stripHtml(tr(d.text).de); }
     },
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
@@ -590,13 +636,13 @@
         var styles = data.textStyles || [['body', 'Body']];
         return [
           // Textstil als Formatierung: bei der Überschrift in einer Leiste darüber, beim Text vorne in der Textleiste
-          withFormatBar(trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über dem Text' }),
+          inlineField(d, 'heading', 'Überschrift (optional)', 'Titel über dem Text', false,
             function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']]); }),
           richField(d, 'html', null, null, function () { return styleSelect(d, 'text_style', 'Textstil Text', styles); }),
           checkField(d, 'collapsible', 'Aufklappbar: auf der Website nur die Überschrift zeigen, Text öffnet sich per Klick (braucht eine Überschrift)')
         ];
       },
-      summary: function (d) { return tr(d.heading).de || stripHtml(tr(d.html).de); }
+      summary: function (d) { return stripHtml(tr(d.heading).de) || stripHtml(tr(d.html).de); }
     },
     image: {
       label: 'Bild', desc: 'Ein Bild mit Bildunterschrift',
@@ -605,7 +651,7 @@
         if (!d.height) d.height = 'auto';
         return [
           mediaField(d, 'media_id', 'image'),
-          trField(d, 'caption', 'Bildunterschrift (optional)'),
+          inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false),
           el('div', { class: 'opts opts--tight' }, [
             selectField(d, 'height', 'Höhe', [['auto', 'Automatisch (ganzes Bild)'], ['screen', 'Bildschirmhoch (zugeschnitten)']]),
             bleedField(d)
@@ -655,7 +701,7 @@
         } else {
           parts.push(el('p', { class: 'hint', text: 'YouTube wird ohne Tracking-Cookies (youtube-nocookie) eingebettet, Vimeo mit «Do not track».' }));
         }
-        parts.push(trField(d, 'caption', 'Bildunterschrift (optional)'));
+        parts.push(inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false));
         return parts;
       },
       summary: function (d) {
@@ -746,7 +792,7 @@
       form: function (d) {
         var projects = [[0, 'Kein Projekt']].concat((data.projects || []).map(function (p) { return [p.id, p.name]; }));
         return [
-          trField(d, 'quote', 'Zitat', { multiline: true, rows: 3, placeholder: 'Was wurde über deine Arbeit gesagt?' }),
+          inlineField(d, 'quote', 'Zitat', 'Was wurde über deine Arbeit gesagt?', true),
           el('div', { class: 'opts' }, [
             textField(d, 'name', 'Name', 'z. B. Anna Muster'),
             trField(d, 'role', 'Rolle', { placeholder: 'z. B. Marketingleiterin' }),
@@ -757,7 +803,7 @@
           el('p', { class: 'hint', text: 'Der Link «Zum Projekt» erscheint, sobald das Projekt online ist. Mehrere Testimonials direkt untereinander werden auf der Website automatisch zu einem Slider (Einstellungen vom ersten).' })
         ];
       },
-      summary: function (d) { return [d.name, tr(d.quote).de].filter(Boolean).join(': '); }
+      summary: function (d) { return [d.name, stripHtml(tr(d.quote).de)].filter(Boolean).join(': '); }
     },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',

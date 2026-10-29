@@ -34,7 +34,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'site_url' => rtrim($siteUrl, '/'),
         'tagline' => clean_tr($_POST['tagline'] ?? []),
         'meta_description' => clean_tr($_POST['meta_description'] ?? []),
-        'favicon_id' => (int) ($_POST['favicon_id'] ?? 0),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'noindex' => !empty($_POST['noindex']),
     ]);
@@ -88,9 +87,8 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
   </section>
 
   <section class="panel">
-    <div class="panel__head"><h2>Icons</h2><p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
+    <div class="panel__head"><h2>Teilen</h2><p class="hint">Logo und Favicon stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
     <div class="settings-grid">
-      <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px.') ?>
       <?= admin_media_pick('share_image_id', (int) $s['share_image_id'], 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
     </div>
   </section>
