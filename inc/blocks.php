@@ -208,6 +208,7 @@ function normalize_block(string $type, array $d): array
         case 'all_projects':
             return [
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 2))),
+                'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
             ];
 
@@ -551,6 +552,9 @@ function render_gallery(array $d, string $blockId): string
 function render_all_projects(array $d): string
 {
     $projects = entries('project');
+    if (!empty($d['limit'])) {
+        $projects = array_slice($projects, 0, (int) $d['limit']);
+    }
     if (!$projects) {
         return '<p>' . e(t('no_projects')) . '</p>';
     }

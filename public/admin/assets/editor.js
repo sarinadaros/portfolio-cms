@@ -684,17 +684,21 @@
     },
     all_projects: {
       label: 'Alle Projekte', desc: 'Alle veröffentlichten Projekte als Bildraster, automatisch',
-      create: function () { return { columns: 2, titles: 'hover' }; },
+      create: function () { return { columns: 2, limit: 0, titles: 'hover' }; },
       form: function (d) {
+        var limit = el('input', { type: 'number', min: '0', max: '100', step: '1', style: 'width:7rem' });
+        limit.value = d.limit || 0;
+        limit.addEventListener('input', function () { d.limit = Math.max(0, parseInt(limit.value, 10) || 0); });
         return [
           el('div', { class: 'opts' }, [
+            el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
             selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
-          el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links.' })
+          el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
         ];
       },
-      summary: function (d) { return d.columns + ' Spalten'; }
+      summary: function (d) { return (d.limit ? d.limit + ' Projekte, ' : 'alle, ') + d.columns + ' Spalten'; }
     },
     buttons: {
       label: 'Buttons', desc: '1–3 Buttons, z. B. Kontakt',
