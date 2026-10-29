@@ -57,6 +57,8 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 
 **Testimonials:** normaler Block «testimonial» mit eigenen Feldern (`render_testimonial()` in `inc/blocks.php`). Die frühere Tabelle `testimonials` (Migration 5) wird in Migration 6 wieder entfernt.
 
+**Blöcke nebeneinander:** `render_blocks()` in `inc/blocks.php` fasst aufeinanderfolgende Blöcke mit Breite ≠ «full» zu `<div class="block-row">` zusammen (6-Spalten-Raster in `site.css`, Mobile in `design.php`).
+
 **Neue Einstellung hinzufügen:** Standardwert in `inc/settings.php` → `setting_defaults()`, Feld in `public/admin/settings.php`, speichern im POST-Teil von `public/admin/settings.php`.
 
 ## Sicherheit (immer einhalten)

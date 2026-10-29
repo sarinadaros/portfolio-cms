@@ -407,14 +407,23 @@
     },
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
-      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, width: 'normal' }; },
+      create: function () {
+        return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, text_style: 'body', width: 'normal' };
+      },
       form: function (d) {
         if (!d.heading_size) d.heading_size = 'l';
+        if (!d.text_style) d.text_style = 'body';
+        var styles = data.textStyles || [['body', 'Body']];
         return [
+          // Überschrift, direkt darunter ihr Textstil
           trField(d, 'heading', 'Überschrift (optional)', { placeholder: 'Titel über dem Text' }),
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2'], ['m', 'H3']], refreshSummary)
+          ]),
+          // Text, direkt darunter sein Textstil (z. B. Body, Lead oder H2)
           richField(d, 'html'),
-          el('div', { class: 'opts' }, [
-            selectField(d, 'heading_size', 'Textstil Überschrift', [['l', 'H2 (mittel)'], ['m', 'H3 (klein)']], refreshSummary),
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'text_style', 'Textstil Text', styles, refreshSummary),
             selectField(d, 'width', 'Breite', [['narrow', 'Schmal'], ['normal', 'Normal'], ['wide', 'Breit']])
           ])
         ];
@@ -659,7 +668,11 @@
   var textStyles = {
     intro: 'Lead',
     heading: function (d) { return { xl: 'H1', l: 'H2', m: 'H3' }[d.size] || 'H2'; },
-    text: function (d) { return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + Body' : 'Body'; },
+    text: function (d) {
+      var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'body'); })[0];
+      var body = found ? found[1] : 'Body';
+      return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + ' + body : body;
+    },
     columns: 'Body',
     image_text: 'Body',
     links: 'Body',
@@ -737,7 +750,12 @@
     var styleTag = el('span', { class: 'block-card__tag', title: 'Textstil aus dem Corporate Design Manual' });
     summaries.push({ node: summary, styleNode: styleTag, def: def, block: block });
 
-    var node = el('div', { class: 'block-card' + (collapsed[block.id] ? ' is-collapsed' : ''), 'data-id': block.id });
+    // Breite in der Zeile (Gestaltung): schmale Kästen stehen auch im Editor nebeneinander
+    var span = (block.style && block.style.span) || 'full';
+    var node = el('div', {
+      class: 'block-card span-' + span + (collapsed[block.id] ? ' is-collapsed' : ''),
+      'data-id': block.id
+    });
     var handle = el('span', { class: 'handle', title: 'Ziehen zum Verschieben', text: '⋮⋮' });
     handle.addEventListener('mousedown', function () { node.draggable = true; });
     node.addEventListener('dragend', function () { node.draggable = false; });
@@ -834,17 +852,26 @@
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', anim: 'up', delay: '0', span: 'full' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto';
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.anim !== 'up' || s.delay !== '0' || s.span !== 'full';
       toggle.textContent = 'Gestaltung' + (changed ? ' •' : '');
     };
     var fill = function () {
       opts.innerHTML = '';
+      opts.appendChild(selectField(s, 'span', 'Breite in der Zeile', [
+        ['full', 'Ganze Zeile'],
+        ['half', 'Hälfte'],
+        ['third', 'Drittel'],
+        ['twothirds', 'Zwei Drittel']
+      ], function () { markDirty(); render(block.id); }));
+      if (s.span !== 'full') {
+        opts.appendChild(el('p', { class: 'hint', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
+      }
       opts.appendChild(selectField(s, 'bg', 'Hintergrund', [
         ['none', 'Keiner'],
         ['surface', 'Fläche'],
@@ -856,6 +883,16 @@
       }
       opts.appendChild(selectField(s, 'pt', 'Abstand oben', spaceOptions, mark));
       opts.appendChild(selectField(s, 'pb', 'Abstand unten', spaceOptions, mark));
+      opts.appendChild(selectField(s, 'anim', 'Animation beim Einblenden', [
+        ['none', 'Keine'],
+        ['fade', 'Einblenden'],
+        ['up', 'Von unten (Standard)'],
+        ['left', 'Von links'],
+        ['zoom', 'Zoom']
+      ], mark));
+      opts.appendChild(selectField(s, 'delay', 'Verzögerung', [
+        ['0', 'Keine'], ['150', '0,15 Sekunden'], ['300', '0,3 Sekunden'], ['500', '0,5 Sekunden']
+      ], mark));
       mark();
     };
     fill();
@@ -868,8 +905,10 @@
     if (!blocks.length) {
       root.appendChild(el('p', { class: 'blocks-empty', text: 'Noch keine Blöcke. Füge Text, Bilder, Videos oder eine Galerie hinzu.' }));
     }
+    var isNarrow = function (b) { return b && b.style && b.style.span && b.style.span !== 'full'; };
     blocks.forEach(function (block, i) {
-      root.appendChild(inserter(i));
+      // Zwischen zwei schmalen Blöcken kein «+», sonst stünden sie nicht nebeneinander
+      if (!(isNarrow(blocks[i - 1]) && isNarrow(block))) root.appendChild(inserter(i));
       var c = card(block, i);
       if (c) root.appendChild(c);
     });

@@ -2312,3 +2312,106 @@ dialog::backdrop {
 .type-style .contrast {
   margin: -0.6rem 0 0.8rem;
 }
+
+/* Kompakter Editor: weniger Abstand und kleinere Vorschauen, damit man weniger scrollen muss.
+   Gilt nur im Block-Editor (Seiten, Projekte, Vorlagen, Footer). */
+.editor .block-card__head {
+  padding: 0.35rem 0.5rem 0.35rem 0.65rem;
+}
+
+.editor .block-card__body {
+  padding: 0.6rem 0.75rem 0.7rem;
+  gap: 0.5rem;
+}
+
+.editor .block-card__body .field {
+  margin: 0;
+}
+
+.editor .field__label {
+  font-size: 0.75rem;
+  margin-bottom: 0.2rem;
+}
+
+.editor input[type="text"],
+.editor input[type="url"],
+.editor input[type="number"],
+.editor textarea,
+.editor select {
+  padding: 0.38rem 0.55rem;
+  font-size: 0.88rem;
+}
+
+.editor .opts {
+  gap: 0.4rem 0.9rem;
+}
+
+/* Textstil-Auswahl direkt unter Überschrift bzw. Text */
+.editor .opts--tight {
+  margin-top: -0.15rem;
+}
+
+.editor .rte__area {
+  min-height: 4.5rem;
+  padding: 0.5rem 0.65rem;
+  line-height: 1.5;
+}
+
+.editor .media-slot {
+  min-height: 5.5rem;
+}
+
+.editor .media-slot img {
+  max-height: 180px;
+}
+
+.editor .gallery-edit {
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 0.45rem;
+}
+
+.editor .inserter {
+  height: 1.1rem;
+}
+
+.editor .inserter__btn {
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: 0.85rem;
+}
+
+.editor .title-input {
+  font-size: 1.5rem !important;
+}
+
+.editor .block-card--locked,
+.editor .block-card--title {
+  margin-bottom: 0.6rem;
+}
+
+/* Blöcke nebeneinander im Editor: 6 Spalten wie auf der Website (Hälfte = 3, Drittel = 2, Zwei Drittel = 4) */
+.blocks-editor {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  column-gap: 0.75rem;
+  align-items: start;
+}
+
+.blocks-editor > * {
+  grid-column: 1 / -1;
+}
+
+.blocks-editor > .block-card.span-half { grid-column: span 3; }
+.blocks-editor > .block-card.span-third { grid-column: span 2; }
+.blocks-editor > .block-card.span-twothirds { grid-column: span 4; }
+
+/* Zwei schmale Kästen nebeneinander brauchen etwas Abstand nach unten */
+.blocks-editor > .block-card[class*="span-"]:not(.span-full) {
+  margin-bottom: 0.75rem;
+}
+
+/* Auf kleinen Bildschirmen im Editor immer untereinander */
+@media (max-width: 900px) {
+  .blocks-editor > .block-card[class*="span-"] {
+    grid-column: 1 / -1;
+  }
+}

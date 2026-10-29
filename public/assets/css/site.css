@@ -225,6 +225,53 @@ figcaption,
   margin-top: var(--space-m);
 }
 
+/* Blöcke nebeneinander (Breite unter «Gestaltung»): 6 Spalten, Hälfte = 3, Drittel = 2, Zwei Drittel = 4.
+   Auf dem Handy untereinander (siehe Mobile-Breite in inc/views/design.php). */
+.block-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-m);
+  align-items: start;
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  margin: var(--space-m) auto 0;
+  padding-inline: var(--gutter);
+}
+
+.blocks > .block-row:first-child {
+  margin-top: var(--space-l);
+}
+
+.block-row + .block {
+  margin-top: var(--space-m);
+}
+
+.block-row > .block {
+  margin: 0;
+  max-width: none;
+  padding-inline: 0;
+}
+
+.block-row > .block > * {
+  max-width: none;
+}
+
+.block-row > .span-half { grid-column: span 3; }
+.block-row > .span-third { grid-column: span 2; }
+.block-row > .span-twothirds { grid-column: span 4; }
+
+/* Hintergrund in einer Zeile: immer als Fläche in Spaltenbreite (ein Band über die ganze Breite passt nicht) */
+.block-row > .has-bg {
+  background: var(--block-bg);
+  box-shadow: none;
+  clip-path: none;
+  border-radius: var(--radius);
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.block-row > .has-bg::before {
+  content: none;
+}
+
 /* Abstand oben/unten pro Block (im Editor unter «Gestaltung») */
 .block.pt-0 { margin-top: 0; }
 .block.pt-s { margin-top: var(--space-s); }
@@ -1027,6 +1074,17 @@ figcaption,
   transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* Animation pro Block (im Editor unter «Gestaltung»). Standard ist «von unten» (oben). */
+.js [data-reveal].anim-fade:not(.is-visible) { transform: none; }
+.js [data-reveal].anim-left:not(.is-visible) { transform: translateX(-40px); }
+.js [data-reveal].anim-zoom:not(.is-visible) { transform: scale(0.94); }
+.js [data-reveal].anim-none { opacity: 1; transform: none; transition: none; }
+
+/* Verzögerung, z. B. damit zwei Blöcke nacheinander erscheinen */
+.js [data-reveal].delay-150 { transition-delay: 0.15s; }
+.js [data-reveal].delay-300 { transition-delay: 0.3s; }
+.js [data-reveal].delay-500 { transition-delay: 0.5s; }
+
 .js [data-reveal].is-visible {
   opacity: 1;
   transform: none;
@@ -1058,10 +1116,12 @@ figcaption,
     animation-duration: 0.01ms !important;
   }
 
+  /* «Bewegung reduzieren»: alles sofort sichtbar, auch bei «von links» oder «Zoom» */
   .js [data-reveal],
   .js .card {
-    opacity: 1;
-    transform: none;
+    opacity: 1 !important;
+    transform: none !important;
+    transition-delay: 0s !important;
   }
 }
 

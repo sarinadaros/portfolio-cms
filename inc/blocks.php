@@ -86,7 +86,7 @@ function normalize_blocks(mixed $raw): array
     return $out;
 }
 
-/** Gestaltung, die jeder Block hat: Hintergrund und Abstand oben/unten */
+/** Gestaltung, die jeder Block hat: Hintergrund, Abstand oben/unten, Animation beim Einblenden */
 function normalize_block_style(array $s): array
 {
     return [
@@ -94,6 +94,11 @@ function normalize_block_style(array $s): array
         'bg_mode' => pick($s['bg_mode'] ?? '', ['band', 'box'], 'band'),
         'pt' => pick($s['pt'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
         'pb' => pick($s['pb'] ?? '', ['auto', '0', 's', 'm', 'l'], 'auto'),
+        // «up» (von unten) ist der Standard, so wie alle Blöcke bisher eingeblendet wurden
+        'anim' => pick($s['anim'] ?? '', ['up', 'none', 'fade', 'left', 'zoom'], 'up'),
+        'delay' => pick($s['delay'] ?? '', ['0', '150', '300', '500'], '0'),
+        // Breite in der Zeile: schmalere Blöcke nacheinander stehen nebeneinander
+        'span' => pick($s['span'] ?? '', ['full', 'half', 'third', 'twothirds'], 'full'),
     ];
 }
 
@@ -125,6 +130,8 @@ function normalize_block(string $type, array $d): array
                 'heading' => clean_tr($d['heading'] ?? ''),
                 'heading_size' => pick($d['heading_size'] ?? '', ['l', 'm'], 'l'),
                 'html' => clean_tr($d['html'] ?? '', true),
+                // Textstil für den Text, z. B. «body» (Standard), «lead» oder «h2» – aus dem Corporate Design Manual
+                'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'body'),
                 'width' => pick($d['width'] ?? '', ['narrow', 'normal', 'wide'], 'normal'),
             ];
 
@@ -232,11 +239,32 @@ function normalize_block(string $type, array $d): array
 
 /* ---------- Ausgabe auf der Website ---------- */
 
+/**
+ * Alle Blöcke als HTML. Blöcke mit Breite «Hälfte», «Drittel» oder «Zwei Drittel», die aufeinander folgen,
+ * kommen zusammen in eine Zeile (<div class="block-row">) und stehen so nebeneinander (auf dem Handy untereinander).
+ */
 function render_blocks(array $blocks): string
 {
     $html = '';
+    $row = '';
     foreach ($blocks as $block) {
-        $html .= render_block($block);
+        $part = render_block($block);
+        if ($part === '') {
+            continue;
+        }
+        $span = normalize_block_style((array) ($block['style'] ?? []))['span'];
+        if ($span === 'full') {
+            if ($row !== '') {
+                $html .= '<div class="block-row">' . $row . '</div>';
+                $row = '';
+            }
+            $html .= $part;
+        } else {
+            $row .= $part;
+        }
+    }
+    if ($row !== '') {
+        $html .= '<div class="block-row">' . $row . '</div>';
     }
     return $html;
 }
@@ -265,6 +293,15 @@ function block_style_classes(array $s): string
     }
     if ($s['pb'] !== 'auto') {
         $classes .= ' pb-' . $s['pb'];
+    }
+    if ($s['anim'] !== 'up') {
+        $classes .= ' anim-' . $s['anim'];
+    }
+    if ($s['delay'] !== '0') {
+        $classes .= ' delay-' . $s['delay'];
+    }
+    if ($s['span'] !== 'full') {
+        $classes .= ' span-' . $s['span'];
     }
     return $classes;
 }
@@ -309,7 +346,8 @@ function render_block(array $block): string
                 $inner = '<' . $tag . ' class="heading heading--' . e($d['heading_size'] ?? 'l') . '">' . e($heading) . '</' . $tag . '>';
             }
             if ($html !== '') {
-                $inner .= '<div class="prose">' . $html . '</div>';
+                $style = ($d['text_style'] ?? 'body') !== 'body' ? ' t-' . e($d['text_style']) : '';
+                $inner .= '<div class="prose' . $style . '">' . $html . '</div>';
             }
             $width = $d['width'] ?? 'normal';
             break;

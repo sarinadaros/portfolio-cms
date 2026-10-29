@@ -167,6 +167,8 @@ $jsData = [
         'name' => entry_title($p) . ($p['status'] === 'published' ? '' : ' (Entwurf)'),
     ], entries('project', false)),
     'type' => $type,
+    // Für den Text-Block: Auswahl des Textstils aus dem Corporate Design Manual
+    'textStyles' => type_style_options(),
 ];
 $en = en_enabled();
 $val = fn (array $arr, string $l) => e($arr[$l] ?? '');

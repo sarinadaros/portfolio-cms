@@ -69,8 +69,10 @@ foreach ($styles as $st) {
   --grid-columns: <?= max(1, min(4, (int) setting('grid_columns', 2))) ?>;
   --card-ratio: <?= $ratio ?>;
 }
-/* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen */
+/* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen, und Blöcke nebeneinander stehen untereinander */
 @media (max-width: <?= $breakpoint ?>px) {
+  .block-row { grid-template-columns: minmax(0, 1fr); }
+  .block-row > .block { grid-column: auto; }
   :root {
 <?php foreach ($styles as $key => $st): ?>
     --<?= $key ?>-size: <?= $st['size_m'] ?>;

@@ -264,6 +264,12 @@ function type_style_key(string $name, array $taken): string
 /** Höchstens so viele eigene Stile */
 const MAX_CUSTOM_STYLES = 20;
 
+/** Textstile als Auswahlliste für den Editor: [[kürzel, Name], …], z. B. ['lead', 'Lead'] */
+function type_style_options(): array
+{
+    return array_map(fn ($key, $st) => [$key, $st['name']], array_keys(type_styles()), type_styles());
+}
+
 /**
  * Alle Textstile, geprüft: zuerst die sechs Grundstile, dann die eigenen.
  * Ergebnis: [kürzel => [name, font, size, …]]
