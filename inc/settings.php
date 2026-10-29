@@ -54,13 +54,11 @@ function setting_defaults(): array
         // Darstellung
         'grid_columns' => 2,
         'card_ratio' => '4/3',
-        'card_style' => 'below',
         'header_sticky' => true,
         'animations' => true,
         'smooth_scroll' => true,
 
-        // Footer
-        'footer_text' => ['de' => '© Sarina Daros', 'en' => '© Sarina Daros'],
+        // Frühere Footer-Einstellung: nur noch für die Übernahme in den Block-Footer (footer_default_blocks())
         'socials' => [],
     ];
 }

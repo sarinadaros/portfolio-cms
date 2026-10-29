@@ -107,6 +107,7 @@ $styleFieldset = function (string $key, array $st, string $i) use ($fonts, $colo
       <?php endif; ?>
 
       <p class="type-style__preview" data-style-preview><?= e($st['name'] . ($hint !== '' ? ' – ' . $hint : '')) ?></p>
+      <p class="contrast" data-style-contrast></p>
 
       <div class="type-style__grid">
         <label class="field">
@@ -164,7 +165,8 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
   <section class="panel">
     <div class="panel__head">
       <h2>Farben</h2>
-      <p class="hint">Gelten für die ganze Website. Die Textstile unten wählen ihre Farbe aus dieser Liste.</p>
+      <p class="hint">Gelten für die ganze Website. Die Textstile unten wählen ihre Farbe aus dieser Liste.
+        Unter jeder Schriftfarbe steht der Kontrast zum Hintergrund: mindestens 4.5 : 1, damit Text gut lesbar ist (grosse Schrift: 3 : 1).</p>
     </div>
     <div class="settings-grid">
       <?php foreach (brand_colors() as $k => $label): ?>
@@ -174,6 +176,10 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
             <input type="color" value="<?= e($s[$k]) ?>" data-color-for="<?= $k ?>" aria-label="<?= e($label) ?> wählen">
             <input type="text" name="<?= $k ?>" value="<?= e($s[$k]) ?>" pattern="#[0-9a-fA-F]{6}" data-color="<?= $k ?>">
           </span>
+          <?php // Kontrast zum Hintergrund (brand.js); nicht bei Hintergrund und Fläche, die sind keine Schriftfarben ?>
+          <?php if (!in_array($k, ['color_bg', 'color_surface'], true)): ?>
+            <output class="contrast" data-contrast-for="<?= $k ?>"></output>
+          <?php endif; ?>
         </label>
       <?php endforeach; ?>
     </div>

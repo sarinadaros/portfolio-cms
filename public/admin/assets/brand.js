@@ -4,6 +4,7 @@
  *  - Live-Vorschau jedes Textstils
  *  - eigene Stile hinzufügen und löschen
  *  - Speichern: Punkt am Button bei ungespeicherten Änderungen, Cmd+S, Warnung beim Verlassen
+ *  - Kontrast-Warnung: Schriftfarbe zum Hintergrund nach dem Richtwert für Barrierefreiheit (WCAG)
  */
 (function () {
   'use strict';
@@ -32,6 +33,48 @@
     return field ? field.value : '';
   }
 
+  /* Kontrast zweier Farben nach WCAG, z. B. Schwarz auf Weiss = 21 : 1, gleiche Farbe = 1 : 1 */
+  function luminance(hex) {
+    var m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return null;
+    var c = [m[1], m[2], m[3]].map(function (h) {
+      var v = parseInt(h, 16) / 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  }
+  function contrast(a, b) {
+    var la = luminance(a);
+    var lb = luminance(b);
+    if (la === null || lb === null) return null;
+    return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+  }
+
+  /* Hinweis «Kontrast 9.8 : 1» – rot, wenn er unter dem Mindestwert liegt */
+  function showContrast(out, ratio, min) {
+    if (ratio === null) { out.textContent = ''; return; }
+    var ok = ratio >= min;
+    out.textContent = 'Kontrast zum Hintergrund ' + ratio.toFixed(1) + ' : 1' + (ok ? '' : ' – zu schwach, mindestens ' + min + ' : 1');
+    out.classList.toggle('is-low', !ok);
+  }
+
+  function updateContrast() {
+    var bg = colorValue('bg');
+    form.querySelectorAll('[data-contrast-for]').forEach(function (out) {
+      var key = out.getAttribute('data-contrast-for').replace('color_', '');
+      showContrast(out, contrast(colorValue(key), bg), 4.5);
+    });
+    // Pro Textstil: grosse Schrift (ab 24 px, oder ab 18.7 px fett) braucht nur 3 : 1
+    form.querySelectorAll('[data-style]').forEach(function (fieldset) {
+      var out = fieldset.querySelector('[data-style-contrast]');
+      var color = colorValue(fieldset.querySelector('[data-prop="color"]').value);
+      var px = sizePx(fieldset.querySelector('[data-size-field]'));
+      var bold = Number(fieldset.querySelector('[data-prop="weight"]').value) >= 700;
+      var large = px >= 24 || (px >= 18.7 && bold);
+      showContrast(out, contrast(color, bg), large ? 3 : 4.5);
+    });
+  }
+
   /* Vorschau eines Stils mit den eingestellten Werten (Grösse Desktop) */
   function updatePreview(fieldset) {
     var preview = fieldset.querySelector('[data-style-preview]');
@@ -53,6 +96,7 @@
     form.querySelectorAll('[data-style]').forEach(updatePreview);
     var customCount = list.querySelectorAll('[data-style-name]').length;
     addButton.hidden = customCount >= MAX_CUSTOM;
+    updateContrast();
   }
 
   /* Neuer Stil: Vorlage kopieren, Platzhalter __i__ durch eine eindeutige Nummer ersetzen */

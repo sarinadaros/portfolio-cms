@@ -825,38 +825,11 @@ details.side-box[open] summary {
   background: var(--a-bg);
 }
 
-.tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-}
 
-.tag {
-  cursor: pointer;
-}
 
-.tag input {
-  position: absolute;
-  opacity: 0;
-}
 
-.tag span {
-  display: inline-block;
-  padding: 0.25rem 0.7rem;
-  border: 1px solid var(--a-line-strong);
-  border-radius: 999px;
-  font-size: 0.85rem;
-}
 
-.tag input:checked + span {
-  background: var(--a-text);
-  border-color: var(--a-text);
-  color: #fff;
-}
 
-.tag input:focus-visible + span {
-  outline: 2px solid var(--a-accent);
-}
 
 /* Sprachumschalter im Editor */
 
@@ -934,27 +907,8 @@ body.no-en .only-en {
   display: none;
 }
 
-.item-list {
-  display: grid;
-  gap: 0.75rem;
-}
 
-.item-list__item {
-  display: grid;
-  gap: 0.6rem;
-  padding: 0.75rem;
-  border: 1px solid var(--a-line);
-  border-radius: 8px;
-  background: var(--a-bg);
-}
 
-.item-list__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  font-size: 0.85rem;
-}
 
 .buttons-edit {
   display: grid;
@@ -1394,10 +1348,6 @@ body.no-en .only-en {
   color: var(--a-text);
 }
 
-.warn-alt {
-  color: var(--a-warn);
-  font-size: 0.8rem;
-}
 
 /* Modale Fenster (Mediathek-Auswahl, Bilddetails) */
 
@@ -1776,21 +1726,8 @@ dialog::backdrop {
   width: 7rem;
 }
 
-.preview-swatch {
-  border-radius: 10px;
-  padding: 1.25rem;
-  border: 1px solid var(--a-line);
-  margin-top: 0.5rem;
-}
 
-.preview-swatch h3 {
-  font-size: 1.6rem;
-  margin-bottom: 0.4rem;
-}
 
-.preview-swatch p {
-  margin: 0.25rem 0;
-}
 
 
 .media-pick {
@@ -2357,4 +2294,21 @@ dialog::backdrop {
 
 .alt-small.is-missing::placeholder {
   color: var(--a-danger);
+}
+
+/* Kontrast-Hinweis im Corporate Design Manual: grau, wenn gut lesbar; rot, wenn zu schwach */
+.contrast {
+  display: block;
+  margin: 0.3rem 0 0;
+  font-size: 0.75rem;
+  color: var(--a-muted);
+}
+
+.contrast.is-low {
+  color: var(--a-danger);
+  font-weight: 600;
+}
+
+.type-style .contrast {
+  margin: -0.6rem 0 0.8rem;
 }

@@ -235,36 +235,6 @@
     return wrap;
   }
 
-  /**
-   * Liste von Einträgen (z. B. Fragen im Akkordeon): verschieben, entfernen, hinzufügen.
-   * fields(item, i) gibt die Formularfelder für einen Eintrag zurück.
-   */
-  function itemList(d, opts, rerender) {
-    var list = el('div', { class: 'item-list' });
-    d.items.forEach(function (item, i) {
-      var change = function (fn) { return function () { fn(); markDirty(); rerender(); }; };
-      list.appendChild(el('div', { class: 'item-list__item' }, [
-        el('div', { class: 'item-list__head' }, [
-          el('strong', { text: opts.label + ' ' + (i + 1) }),
-          el('span', { class: 'block-card__tools' }, [
-            el('button', { type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑', disabled: i === 0,
-              onclick: change(function () { d.items.splice(i - 1, 0, d.items.splice(i, 1)[0]); }) }),
-            el('button', { type: 'button', class: 'icon-btn', title: 'Nach unten', 'aria-label': 'Nach unten', text: '↓', disabled: i === d.items.length - 1,
-              onclick: change(function () { d.items.splice(i + 1, 0, d.items.splice(i, 1)[0]); }) }),
-            el('button', { type: 'button', class: 'icon-btn icon-btn--danger', title: 'Entfernen', 'aria-label': 'Entfernen', text: '✕',
-              onclick: change(function () { d.items.splice(i, 1); }) })
-          ])
-        ])
-      ].concat(opts.fields(item, i))));
-    });
-    var add = d.items.length < opts.max && opts.create
-      ? el('button', { type: 'button', class: 'btn btn--small', text: '+ ' + opts.label, onclick: function () {
-        d.items.push(opts.create()); markDirty(); rerender();
-      } })
-      : null;
-    return [list, add];
-  }
-
   /** Einfaches Adressfeld (Link) */
   function urlField(obj, key, label) {
     var input = el('input', { type: 'text', placeholder: 'https://… oder /kontakt' });
@@ -548,25 +518,6 @@
       },
       summary: function (d) { return (d.items || []).length + ' Bilder'; }
     },
-    quote: {
-      label: 'Zitat', desc: 'Hervorgehobener Satz',
-      create: function () { return { text: { de: '', en: '' }, author: { de: '', en: '' } }; },
-      form: function (d) {
-        return [
-          trField(d, 'text', 'Zitat', { multiline: true, rows: 2 }),
-          trField(d, 'author', 'Von (optional)', { placeholder: 'z. B. Name, Firma' })
-        ];
-      },
-      summary: function (d) { return tr(d.text).de; }
-    },
-    spacer: {
-      label: 'Abstand', desc: 'Leerer Raum',
-      create: function () { return { size: 'm' }; },
-      form: function (d) {
-        return [el('div', { class: 'opts' }, [selectField(d, 'size', 'Höhe', [['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']])])];
-      },
-      summary: function (d) { return { s: 'Klein', m: 'Mittel', l: 'Gross' }[d.size] || ''; }
-    },
     projects: {
       label: 'Projektliste', desc: 'Raster mit deinen Projekten',
       create: function () { return { filter: true, category: 0, limit: 0 }; },
@@ -689,26 +640,12 @@
         return [el('div', { class: 'opts' }, [selectField(d, 'width', 'Breite', widthOptions)])];
       },
       summary: function () { return ''; }
-    },
-    accordion: {
-      label: 'Akkordeon', desc: 'Aufklappbare Abschnitte, z. B. FAQ',
-      create: function () { return { items: [{ title: { de: '', en: '' }, html: { de: '', en: '' } }], open_first: false }; },
-      form: function (d, rerender) {
-        return itemList(d, {
-          label: 'Abschnitt', max: 30,
-          create: function () { return { title: { de: '', en: '' }, html: { de: '', en: '' } }; },
-          fields: function (item) {
-            return [trField(item, 'title', 'Titel (immer sichtbar)'), richField(item, 'html', 'Inhalt (aufgeklappt)')];
-          }
-        }, rerender).concat([checkField(d, 'open_first', 'Ersten Abschnitt offen anzeigen')]);
-      },
-      summary: function (d) { return d.items.length + ' Abschnitte'; }
     }
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
-    'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns', 'quote',
-    'buttons', 'links', 'accordion', 'testimonial', 'divider', 'spacer', 'projects'
+    'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns',
+    'buttons', 'links', 'testimonial', 'divider', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
@@ -725,9 +662,7 @@
     text: function (d) { return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + Body' : 'Body'; },
     columns: 'Body',
     image_text: 'Body',
-    accordion: 'Body',
     links: 'Body',
-    quote: 'H2',
     testimonial: 'Lead',
     image: 'Caption',
     video: 'Caption',
@@ -834,7 +769,7 @@
       styleTag,
       summary,
       el('span', { class: 'block-card__tools' }, [
-        block.type !== 'spacer' ? styleBox(block) : null,
+        styleBox(block),
         el('button', {
           type: 'button', class: 'icon-btn', title: 'Nach oben', 'aria-label': 'Nach oben', text: '↑',
           disabled: index === 0, onclick: function () { move(-1); }

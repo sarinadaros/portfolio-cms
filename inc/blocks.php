@@ -25,14 +25,11 @@ function block_labels(): array
         'image_text' => 'Bild + Text',
         'video' => 'Video',
         'gallery' => 'Galerie',
-        'quote' => 'Zitat',
-        'spacer' => 'Abstand',
         'projects' => 'Projektliste',
         'buttons' => 'Buttons',
         'links' => 'Links',
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
-        'accordion' => 'Akkordeon',
         'testimonial' => 'Testimonial',
     ];
 }
@@ -40,7 +37,7 @@ function block_labels(): array
 /** Blöcke, die im Footer erlaubt sind */
 function footer_block_types(): array
 {
-    return ['text', 'columns', 'image', 'buttons', 'links', 'copyright', 'divider', 'spacer'];
+    return ['text', 'columns', 'image', 'buttons', 'links', 'copyright', 'divider'];
 }
 
 /** Nur die Kürzel, z. B. ['heading', 'text', …] */
@@ -178,15 +175,6 @@ function normalize_block(string $type, array $d): array
                 'crop' => !empty($d['crop']),
             ];
 
-        case 'quote':
-            return [
-                'text' => clean_tr($d['text'] ?? ''),
-                'author' => clean_tr($d['author'] ?? ''),
-            ];
-
-        case 'spacer':
-            return ['size' => pick($d['size'] ?? '', ['s', 'm', 'l'], 'm')];
-
         case 'projects':
             return [
                 'filter' => !empty($d['filter']),
@@ -226,16 +214,6 @@ function normalize_block(string $type, array $d): array
 
         case 'divider':
             return ['width' => pick($d['width'] ?? '', $widths, 'wide')];
-
-        case 'accordion':
-            $items = [];
-            foreach (block_items($d, 30) as $item) {
-                $items[] = [
-                    'title' => clean_tr($item['title'] ?? ''),
-                    'html' => clean_tr($item['html'] ?? '', true),
-                ];
-            }
-            return ['items' => $items, 'open_first' => !empty($d['open_first'])];
 
         case 'testimonial':
             // Stimme einer Kundin / eines Kunden, alle Felder direkt im Block
@@ -388,20 +366,6 @@ function render_block(array $block): string
             $width = 'wide';
             break;
 
-        case 'quote':
-            $text = tr($d['text'] ?? []);
-            if ($text === '') {
-                return '';
-            }
-            $author = tr($d['author'] ?? []);
-            $inner = '<blockquote class="quote"><p>' . nl2br(e($text)) . '</p>'
-                . ($author !== '' ? '<cite>' . e($author) . '</cite>' : '')
-                . '</blockquote>';
-            break;
-
-        case 'spacer':
-            return '<div class="spacer spacer--' . e($d['size'] ?? 'm') . '" aria-hidden="true"></div>';
-
         case 'buttons':
             foreach ($d['items'] ?? [] as $item) {
                 $label = tr($item['label'] ?? []);
@@ -448,24 +412,6 @@ function render_block(array $block): string
         case 'divider':
             $width = $d['width'] ?? 'wide';
             $inner = '<hr class="divider">';
-            break;
-
-        case 'accordion':
-            foreach ($d['items'] ?? [] as $i => $item) {
-                $title = tr($item['title'] ?? []);
-                if ($title === '') {
-                    continue;
-                }
-                $open = $i === 0 && !empty($d['open_first']) ? ' open' : '';
-                $inner .= '<details class="accordion__item"' . $open . '>'
-                    . '<summary class="accordion__title">' . e($title) . '</summary>'
-                    . '<div class="accordion__content prose">' . tr($item['html'] ?? []) . '</div>'
-                    . '</details>';
-            }
-            if ($inner === '') {
-                return '';
-            }
-            $inner = '<div class="accordion">' . $inner . '</div>';
             break;
 
         case 'testimonial':
