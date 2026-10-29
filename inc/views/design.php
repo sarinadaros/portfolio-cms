@@ -80,6 +80,10 @@ foreach ($styles as $st) {
   .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   .project-layout { grid-template-columns: minmax(0, 1fr); }
   .project-aside { position: static; }
+  .hero-block { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .hero-block__media { order: 0 !important; border-left: 0 !important; border-right: 0 !important; }
+  .hero-block__img { min-height: 60vh; }
+  .hero-block__box { margin: 0 !important; border-left: 0; border-right: 0; }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
   :root {
 <?php foreach ($styles as $key => $st): ?>

@@ -17,6 +17,7 @@ declare(strict_types=1);
 function block_labels(): array
 {
     return [
+        'hero' => 'Hero',
         'intro' => 'Einleitung',
         'heading' => 'Überschrift',
         'text' => 'Text',
@@ -119,6 +120,18 @@ function normalize_block(string $type, array $d): array
     $widths = ['wide', 'full'];
 
     switch ($type) {
+        case 'hero':
+            // Grosses Bild mit farbiger Box daneben, die über den Bildrand ragt (z. B. oben auf Home)
+            return [
+                'media_id' => (int) ($d['media_id'] ?? 0),
+                'title' => clean_tr($d['title'] ?? '', true), // fett/kursiv möglich, z. B. einzelne Wörter kursiv
+                'subtitle' => clean_tr($d['subtitle'] ?? ''),
+                'button_label' => clean_tr($d['button_label'] ?? ''),
+                'button_url' => clean_url($d['button_url'] ?? ''),
+                'box' => pick($d['box'] ?? '', ['accent', 'dark', 'surface'], 'accent'),
+                'side' => pick($d['side'] ?? '', ['left', 'right'], 'left'),
+            ];
+
         case 'intro':
             return ['text' => clean_tr($d['text'] ?? '')];
 
@@ -324,6 +337,14 @@ function render_block(array $block): string
     $width = 'normal';
 
     switch ($type) {
+        case 'hero':
+            $inner = render_hero($d);
+            if ($inner === '') {
+                return '';
+            }
+            $width = 'full';
+            break;
+
         case 'intro':
             // Einleitung im Textstil «Lead» aus dem Corporate Design Manual
             $text = tr($d['text'] ?? []);
@@ -511,6 +532,40 @@ function render_gallery(array $d, string $blockId): string
             . '</a>';
     }
     return $html . '</div>';
+}
+
+/**
+ * Hero: Bild (links oder rechts) und eine farbige Box mit Titel, Unterzeile und Button,
+ * die über den Bildrand ragt. Farben aus dem Corporate Design Manual (Akzent, Dunkel oder Fläche).
+ */
+function render_hero(array $d): string
+{
+    $image = media_get((int) ($d['media_id'] ?? 0), 'image');
+    // Titel: nur fett/kursiv, Absätze werden zu Zeilenumbrüchen
+    $title = tr($d['title'] ?? []);
+    $title = trim(strip_tags(preg_replace('~</p>\s*<p>~', '<br>', $title), '<em><strong><br>'));
+    $subtitle = tr($d['subtitle'] ?? []);
+    $button = tr($d['button_label'] ?? []);
+    if (!$image && $title === '') {
+        return '';
+    }
+
+    $box = '';
+    if ($title !== '') {
+        $tag = heading_tag();
+        $box .= '<' . $tag . ' class="hero-block__title t-h1">' . $title . '</' . $tag . '>';
+    }
+    if ($subtitle !== '') {
+        $box .= '<p class="hero-block__subtitle">' . nl2br(e($subtitle)) . '</p>';
+    }
+    if ($button !== '' && ($d['button_url'] ?? '') !== '') {
+        $box .= '<a class="button button--primary hero-block__button" href="' . e($d['button_url']) . '">' . e($button) . '</a>';
+    }
+
+    return '<div class="hero-block hero-block--image-' . e($d['side'] ?? 'left') . '">'
+        . ($image ? '<figure class="hero-block__media">' . img_tag($image, '(max-width: 800px) 100vw, 60vw', '', 'hero-block__img', false) . '</figure>' : '')
+        . ($box !== '' ? '<div class="hero-block__box bg-' . e($d['box'] ?? 'accent') . '">' . $box . '</div>' : '')
+        . '</div>';
 }
 
 /** Testimonial: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */

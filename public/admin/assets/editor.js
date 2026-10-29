@@ -503,6 +503,32 @@
   }
 
   var defs = {
+    hero: {
+      label: 'Hero', desc: 'Grosses Bild mit farbiger Box, z. B. oben auf Home',
+      create: function () {
+        return {
+          media_id: 0, title: { de: '', en: '' }, subtitle: { de: '', en: '' },
+          button_label: { de: '', en: '' }, button_url: '', box: 'accent', side: 'left'
+        };
+      },
+      form: function (d) {
+        return [
+          mediaField(d, 'media_id', 'image', 'Bild'),
+          richField(d, 'title', 'Titel (einzelne Wörter mit I kursiv)', 'z. B. Design mit Haltung'),
+          trField(d, 'subtitle', 'Unterzeile (optional)', { placeholder: 'z. B. Grafik. Motion. Video.' }),
+          el('div', { class: 'opts' }, [
+            trField(d, 'button_label', 'Button-Text', { placeholder: 'z. B. Kontakt' }),
+            textField(d, 'button_url', 'Button-Adresse', '/kontakt')
+          ]),
+          el('div', { class: 'opts opts--tight' }, [
+            selectField(d, 'box', 'Farbe der Box', [['accent', 'Akzent'], ['dark', 'Dunkel (Textfarbe)'], ['surface', 'Fläche']]),
+            selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']])
+          ]),
+          el('p', { class: 'hint', text: 'Farben kommen aus dem Corporate Design Manual. Auf dem Handy steht die Box unter dem Bild.' })
+        ];
+      },
+      summary: function (d) { return stripHtml(tr(d.title).de); }
+    },
     intro: {
       label: 'Einleitung', desc: 'Kurzer Einstieg im Stil «Lead»',
       create: function () { return { text: { de: '', en: '' } }; },
@@ -776,7 +802,7 @@
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
-    'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns',
+    'hero', 'intro', 'text', 'heading', 'image', 'gallery', 'video', 'image_text', 'columns',
     'buttons', 'links', 'testimonial', 'divider', 'projects'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
@@ -789,6 +815,7 @@
    * Muss zu site.css passen. Blöcke ohne Eintrag haben eine eigene Gestaltung (z. B. Buttons).
    */
   var textStyles = {
+    hero: 'H1',
     intro: 'Lead',
     heading: function (d) { return { xl: 'H1', l: 'H2', m: 'H3' }[d.size] || 'H2'; },
     text: function (d) {
