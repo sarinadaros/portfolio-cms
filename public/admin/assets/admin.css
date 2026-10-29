@@ -2447,3 +2447,9 @@ dialog::backdrop {
 .type-style.is-open .type-style__toggle::before {
   content: "▾ ";
 }
+
+/* Werkzeugleiste im Text: aktiver Schalter (z. B. «Titel», solange der Cursor in einem Zwischentitel steht) */
+.rte__bar button.is-active {
+  background: var(--a-accent-soft);
+  color: var(--a-accent);
+}

@@ -159,19 +159,47 @@
     var btn = function (label, title, fn) {
       return el('button', { type: 'button', title: title, html: label, onmousedown: function (e) { e.preventDefault(); }, onclick: fn });
     };
+
+    /* Absatz, in dem gerade der Cursor steht: 'h3', 'h4', 'p' … */
+    function currentBlock() {
+      var sel = window.getSelection();
+      if (!sel || !sel.anchorNode || !area.contains(sel.anchorNode)) return '';
+      var node = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement;
+      var block = node.closest('h3, h4, p, li');
+      return block && area.contains(block) ? block.tagName.toLowerCase() : '';
+    }
+    /* «Titel» und «Klein» sind Schalter: nochmals klicken = wieder normaler Text */
+    function toggleHeading(tag) {
+      cmd('formatBlock', currentBlock() === tag ? '<p>' : '<' + tag + '>');
+      markActive();
+    }
+    var titleBtn = btn('Titel', 'Zwischentitel ein/aus', function () { toggleHeading('h3'); });
+    var smallBtn = btn('Klein', 'Kleiner Titel ein/aus', function () { toggleHeading('h4'); });
+    function markActive() {
+      var current = currentBlock();
+      titleBtn.classList.toggle('is-active', current === 'h3');
+      smallBtn.classList.toggle('is-active', current === 'h4');
+      titleBtn.setAttribute('aria-pressed', current === 'h3' ? 'true' : 'false');
+      smallBtn.setAttribute('aria-pressed', current === 'h4' ? 'true' : 'false');
+    }
+    area.addEventListener('keyup', markActive);
+    area.addEventListener('mouseup', markActive);
+    area.addEventListener('focus', markActive);
     var bar = el('div', { class: 'rte__bar' }, [
       btn('<b>B</b>', 'Fett (Cmd/Ctrl+B)', function () { cmd('bold'); }),
       btn('<i>I</i>', 'Kursiv (Cmd/Ctrl+I)', function () { cmd('italic'); }),
       btn('Link', 'Link (Cmd/Ctrl+K)', link),
       el('span', { class: 'sep' }),
-      btn('Titel', 'Zwischentitel', function () { cmd('formatBlock', '<h3>'); }),
-      btn('Klein', 'Kleiner Titel', function () { cmd('formatBlock', '<h4>'); }),
-      btn('¶', 'Normaler Absatz', function () { cmd('formatBlock', '<p>'); }),
+      titleBtn,
+      smallBtn,
+      btn('Text', 'Normaler Text (Standard)', function () { cmd('formatBlock', '<p>'); markActive(); }),
       el('span', { class: 'sep' }),
       btn('• Liste', 'Aufzählung', function () { cmd('insertUnorderedList'); }),
       btn('1. Liste', 'Nummerierte Liste', function () { cmd('insertOrderedList'); }),
       el('span', { class: 'sep' }),
-      btn('✕', 'Formatierung entfernen', function () { cmd('removeFormat'); cmd('unlink'); })
+      btn('✕', 'Formatierung entfernen (auch Titel wird wieder normaler Text)', function () {
+        cmd('removeFormat'); cmd('unlink'); cmd('formatBlock', '<p>'); markActive();
+      })
     ]);
     return el('div', { class: 'rte lang-' + lang }, [bar, area]);
   }
