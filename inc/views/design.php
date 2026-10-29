@@ -72,7 +72,7 @@ foreach ($styles as $st) {
 /* Mobile: bis <?= $breakpoint ?> px Breite gelten die Mobile-Grössen, und Blöcke nebeneinander stehen untereinander */
 @media (max-width: <?= $breakpoint ?>px) {
   .block-row { grid-template-columns: minmax(0, 1fr); }
-  .block-row > .block { grid-column: auto; }
+  .block-row > .block { grid-column: 1 / -1 !important; } /* gilt auch bei «Beginnt in» */
   :root {
 <?php foreach ($styles as $key => $st): ?>
     --<?= $key ?>-size: <?= $st['size_m'] ?>;

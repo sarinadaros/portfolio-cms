@@ -13,7 +13,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 - **Papierkorb:** Gelöschtes lässt sich wiederherstellen (als Entwurf) oder endgültig löschen
 - **Vorschau:** zeigt die Seite mit ungespeicherten Änderungen in einem neuen Tab, ohne zu speichern
 - **Baukasten mit Blöcken:** Einleitung (steht bei neuen Seiten und Projekten automatisch zuoberst, Stil «Lead»; dient auch als Beschreibung für Google), Text (mit optionaler Überschrift H2/H3; fett, kursiv, Links, Zwischentitel, Listen), Überschrift, Bild, Bild + Text, Spalten (2–3), Galerie mit Lightbox, Video (Upload, YouTube, Vimeo, MP4-Link, auch als stummer Loop), Buttons (1–3), Links (Liste, z. B. Social Media), Copyright (nur Footer, Jahr automatisch), Testimonial, Trennlinie, Projektliste mit Filter
-- **Gestaltung pro Block** (Knopf oben rechts im Block): Hintergrund (Fläche, Akzent, Dunkel) als Band oder Fläche, Abstand oben und unten, Animation beim Einblenden (keine, einblenden, von unten, von links, Zoom) mit Verzögerung, **Breite in der Zeile** (ganz, Hälfte, Drittel, zwei Drittel): schmale Blöcke stehen nebeneinander, auf dem Handy untereinander
+- **Einstellungen pro Block** (Knopf oben rechts im Block): Hintergrund (Fläche, Akzent, Dunkel) als Band oder Fläche, Abstand oben und unten, Animation beim Einblenden (keine, einblenden, von unten, von links, Zoom) mit Verzögerung, **Raster mit 3 Spalten**: Spalten (3, 2, 1 oder Hälfte) und «Beginnt in» (Spalte 1–3); schmale Blöcke stehen nebeneinander, auf dem Handy untereinander. Bild, Video und Linie wahlweise randlos
 - **Vorlagen (Templates):** fertige Block-Abfolgen für neue Projekte/Seiten, eigene Vorlagen direkt aus dem Editor speichern
 - **Layouts:** Projekte mit Standard (Titel, dann Titelbild), grossem Titelbild oben oder ohne Titelbild; Seiten ohne oder mit grossem Titelbild oben
 - **Mediathek:** Bilder, Videos, Schriften und PDFs hochladen (auch per Ziehen), Ordner, Alt-Text DE/EN, Anzeige wo eine Datei verwendet wird. Bilder werden automatisch in 800/1600/2400 px als WebP gespeichert (schnelles Laden mit `srcset`). SVG (z. B. Logo) möglich, wird beim Hochladen bereinigt. In Galerien Alt-Text direkt beim Bild, mit Warnung, wenn er fehlt
@@ -38,7 +38,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 5. **Code aufgeräumt:** in vier Paketen (Logik, Admin-Seiten, Admin-JavaScript, Website), jeweils mit Vorher-nachher-Vergleich.
 6. **Header und Footer:** als eigene Seiten, im Editor als gesperrte Blöcke sichtbar, mit Vorschau.
 7. **Baukasten angepasst:** neu Einleitung, Text mit Überschrift, Links, Copyright, Testimonial; entfernt Fakten, Hero, Logos.
-8. **Bedienung verbessert:** Titel als Block, Textstil-Etiketten, Gestaltung oben rechts, Zuklappen per Klick, Löschen direkt im CMS, Speichern immer oben rechts, Vorlagen bei «+ Neu».
+8. **Bedienung verbessert:** Titel als Block, Textstil-Etiketten, Block-Einstellungen oben rechts, Zuklappen per Klick, Löschen direkt im CMS, Speichern immer oben rechts, Vorlagen bei «+ Neu».
 9. **SEO:** Google-Vorschau, Teilen-Bild, «Nicht bei Google», strukturierte Daten, Sitemap mit Bildern.
 10. **Profil:** Angaben über mich, E-Mail und Passwort ändern.
 11. **Ladezeit:** WebP automatisch, wichtigstes Bild zuerst, Komprimierung, Schriften vorladen.

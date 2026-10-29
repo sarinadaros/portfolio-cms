@@ -2198,7 +2198,7 @@ dialog::backdrop {
   background: var(--a-bg);
 }
 
-/* «Gestaltung» oben rechts im Block: Knopf mit schwebendem Fenster */
+/* «Einstellungen» oben rechts im Block: Knopf mit schwebendem Fenster */
 .style-pop {
   position: relative;
   margin-right: 0.25rem;
@@ -2403,6 +2403,13 @@ dialog::backdrop {
 .blocks-editor > .block-card.span-half { grid-column: span 3; }
 .blocks-editor > .block-card.span-third { grid-column: span 2; }
 .blocks-editor > .block-card.span-twothirds { grid-column: span 4; }
+.blocks-editor > .block-card.span-third.start-1 { grid-column: 1 / span 2; }
+.blocks-editor > .block-card.span-third.start-2 { grid-column: 3 / span 2; }
+.blocks-editor > .block-card.span-third.start-3 { grid-column: 5 / span 2; }
+.blocks-editor > .block-card.span-twothirds.start-1 { grid-column: 1 / span 4; }
+.blocks-editor > .block-card.span-twothirds.start-2 { grid-column: 3 / span 4; }
+.blocks-editor > .block-card.span-half.start-1 { grid-column: 1 / span 3; }
+.blocks-editor > .block-card.span-half.start-2 { grid-column: 4 / span 3; }
 
 /* Zwei schmale Kästen nebeneinander brauchen etwas Abstand nach unten */
 .blocks-editor > .block-card[class*="span-"]:not(.span-full) {
@@ -2412,6 +2419,31 @@ dialog::backdrop {
 /* Auf kleinen Bildschirmen im Editor immer untereinander */
 @media (max-width: 900px) {
   .blocks-editor > .block-card[class*="span-"] {
-    grid-column: 1 / -1;
+    grid-column: 1 / -1 !important; /* gilt auch bei «Beginnt in» */
   }
+}
+
+/* Textstile im Corporate Design Manual: zuklappbar, zu nur Name, Vorschau und Kontrast */
+.type-style:not(.is-open) .type-style__grid {
+  display: none;
+}
+
+.type-style__toggle {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.type-style__toggle::before {
+  content: "▸ ";
+  color: var(--a-muted);
+}
+
+.type-style.is-open .type-style__toggle::before {
+  content: "▾ ";
 }

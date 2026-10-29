@@ -225,7 +225,8 @@ figcaption,
   margin-top: var(--space-m);
 }
 
-/* Blöcke nebeneinander (Breite unter «Gestaltung»): 6 Spalten, Hälfte = 3, Drittel = 2, Zwei Drittel = 4.
+/* Raster mit 3 Spalten (Einstellungen des Blocks → Spalten). Intern 6 Spalten, damit auch «Hälfte» geht:
+   1 Spalte = 2, 2 Spalten = 4, Hälfte = 3.
    Auf dem Handy untereinander (siehe Mobile-Breite in inc/views/design.php). */
 .block-row {
   display: grid;
@@ -258,6 +259,15 @@ figcaption,
 .block-row > .span-half { grid-column: span 3; }
 .block-row > .span-third { grid-column: span 2; }
 .block-row > .span-twothirds { grid-column: span 4; }
+
+/* «Beginnt in»: Spalte 1, 2 oder 3 (bei Hälfte: links oder rechts) */
+.block-row > .span-third.start-1 { grid-column: 1 / span 2; }
+.block-row > .span-third.start-2 { grid-column: 3 / span 2; }
+.block-row > .span-third.start-3 { grid-column: 5 / span 2; }
+.block-row > .span-twothirds.start-1 { grid-column: 1 / span 4; }
+.block-row > .span-twothirds.start-2 { grid-column: 3 / span 4; }
+.block-row > .span-half.start-1 { grid-column: 1 / span 3; }
+.block-row > .span-half.start-2 { grid-column: 4 / span 3; }
 
 /* Hintergrund in einer Zeile: immer als Fläche in Spaltenbreite (ein Band über die ganze Breite passt nicht) */
 .block-row > .has-bg {

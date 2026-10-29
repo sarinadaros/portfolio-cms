@@ -86,7 +86,7 @@ function normalize_blocks(mixed $raw): array
     return $out;
 }
 
-/** Gestaltung, die jeder Block hat: Hintergrund, Abstand oben/unten, Animation beim Einblenden */
+/** Einstellungen, die jeder Block hat («Einstellungen» oben rechts im Block): Hintergrund, Abstand oben/unten, Animation beim Einblenden */
 function normalize_block_style(array $s): array
 {
     return [
@@ -97,8 +97,11 @@ function normalize_block_style(array $s): array
         // «up» (von unten) ist der Standard, so wie alle Blöcke bisher eingeblendet wurden
         'anim' => pick($s['anim'] ?? '', ['up', 'none', 'fade', 'left', 'zoom'], 'up'),
         'delay' => pick($s['delay'] ?? '', ['0', '150', '300', '500'], '0'),
-        // Breite in der Zeile: schmalere Blöcke nacheinander stehen nebeneinander
+        // Raster mit 3 Spalten: full = 3 Spalten, twothirds = 2 Spalten, third = 1 Spalte, half = Hälfte.
+        // Schmalere Blöcke nacheinander stehen nebeneinander.
         'span' => pick($s['span'] ?? '', ['full', 'half', 'third', 'twothirds'], 'full'),
+        // Beginnt in Spalte 1, 2 oder 3 (bei Hälfte: 1 = links, 2 = rechts); auto = einfach anschliessend
+        'start' => pick($s['start'] ?? '', ['auto', '1', '2', '3'], 'auto'),
     ];
 }
 
@@ -111,7 +114,9 @@ function block_items(array $d, int $max): array
 /** Felder eines Blocks prüfen. Unbekannte Felder fallen weg, ungültige Werte werden zum Standard. */
 function normalize_block(string $type, array $d): array
 {
-    $widths = ['normal', 'wide', 'full'];
+    // Bild, Video, Trennlinie: «full» = randlos bis an den Bildschirmrand, sonst Inhaltsbreite.
+    // Wie breit ein Block im Raster ist, steht in den Einstellungen des Blocks (span, start).
+    $widths = ['wide', 'full'];
 
     switch ($type) {
         case 'intro':
@@ -132,7 +137,6 @@ function normalize_block(string $type, array $d): array
                 'html' => clean_tr($d['html'] ?? '', true),
                 // Textstil für den Text, z. B. «body» (Standard), «lead» oder «h2» – aus dem Corporate Design Manual
                 'text_style' => pick($d['text_style'] ?? '', array_keys(type_styles()), 'body'),
-                'width' => pick($d['width'] ?? '', ['narrow', 'normal', 'wide'], 'normal'),
             ];
 
         case 'columns':
@@ -280,7 +284,7 @@ function heading_tag(): string
     return $tag;
 }
 
-/** CSS-Klassen für die Gestaltung eines Blocks */
+/** CSS-Klassen für die Einstellungen eines Blocks */
 function block_style_classes(array $s): string
 {
     $s = normalize_block_style($s);
@@ -302,6 +306,9 @@ function block_style_classes(array $s): string
     }
     if ($s['span'] !== 'full') {
         $classes .= ' span-' . $s['span'];
+        if ($s['start'] !== 'auto') {
+            $classes .= ' start-' . $s['start'];
+        }
     }
     return $classes;
 }
@@ -349,7 +356,7 @@ function render_block(array $block): string
                 $style = ($d['text_style'] ?? 'body') !== 'body' ? ' t-' . e($d['text_style']) : '';
                 $inner .= '<div class="prose' . $style . '">' . $html . '</div>';
             }
-            $width = $d['width'] ?? 'normal';
+            $width = 'normal'; // gut lesbare Zeilenlänge (Textbreite), in schmalen Spalten die Spaltenbreite
             break;
 
         case 'columns':

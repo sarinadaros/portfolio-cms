@@ -99,6 +99,21 @@
     updateContrast();
   }
 
+  /* Textstile auf- und zuklappen (zu: nur Name, Vorschau und Kontrast) */
+  function setOpen(fieldset, open) {
+    fieldset.classList.toggle('is-open', open);
+    fieldset.querySelector('[data-style-toggle]').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  list.addEventListener('click', function (e) {
+    var toggle = e.target.closest('[data-style-toggle]');
+    if (toggle) setOpen(toggle.closest('[data-style]'), !toggle.closest('[data-style]').classList.contains('is-open'));
+  });
+  // Fehlt beim Speichern ein Wert in einem zugeklappten Stil: aufklappen, damit man ihn sieht
+  form.addEventListener('invalid', function (e) {
+    var fieldset = e.target.closest('[data-style]');
+    if (fieldset) setOpen(fieldset, true);
+  }, true);
+
   /* Neuer Stil: Vorlage kopieren, Platzhalter __i__ durch eine eindeutige Nummer ersetzen */
   var counter = 0;
   addButton.addEventListener('click', function () {
@@ -106,6 +121,7 @@
     var html = template.innerHTML.replace(/__i__/g, 'new' + counter);
     list.insertAdjacentHTML('beforeend', html);
     var added = list.lastElementChild;
+    setOpen(added, true); // neuer Stil gleich offen zum Einstellen
     added.querySelector('[data-style-name]').select();
     updateAll();
   });

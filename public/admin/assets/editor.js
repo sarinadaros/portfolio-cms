@@ -380,7 +380,13 @@
 
   /* ---------- Block-Typen ---------- */
 
-  var widthOptions = [['normal', 'Textbreite'], ['wide', 'Breit'], ['full', 'Ganze Bildschirmbreite']];
+  /* Häkchen «Randlos»: Bild, Video oder Linie bis an den Bildschirmrand (sonst Inhaltsbreite) */
+  function bleedField(d) {
+    var box = el('input', { type: 'checkbox' });
+    box.checked = d.width === 'full';
+    box.addEventListener('change', function () { d.width = box.checked ? 'full' : 'wide'; markDirty(); });
+    return el('label', { class: 'check' }, [box, ' Randlos (bis an den Bildschirmrand)']);
+  }
 
   var defs = {
     intro: {
@@ -408,7 +414,7 @@
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
       create: function () {
-        return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, text_style: 'body', width: 'normal' };
+        return { heading: { de: '', en: '' }, heading_size: 'l', html: { de: '', en: '' }, text_style: 'body' };
       },
       form: function (d) {
         if (!d.heading_size) d.heading_size = 'l';
@@ -423,8 +429,7 @@
           // Text, direkt darunter sein Textstil (z. B. Body, Lead oder H2)
           richField(d, 'html'),
           el('div', { class: 'opts opts--tight' }, [
-            selectField(d, 'text_style', 'Textstil Text', styles, refreshSummary),
-            selectField(d, 'width', 'Breite', [['narrow', 'Schmal'], ['normal', 'Normal'], ['wide', 'Breit']])
+            selectField(d, 'text_style', 'Textstil Text', styles, refreshSummary)
           ])
         ];
       },
@@ -459,7 +464,7 @@
         return [
           mediaField(d, 'media_id', 'image'),
           trField(d, 'caption', 'Bildunterschrift (optional)'),
-          el('div', { class: 'opts' }, [selectField(d, 'width', 'Breite', widthOptions)])
+          bleedField(d)
         ];
       },
       summary: function (d) { var m = CMS.media[d.media_id]; return m ? m.name : ''; }
@@ -488,7 +493,7 @@
             ['upload', 'Eigene Datei (Mediathek)'],
             ['link', 'Link zu MP4-Datei']
           ], rerender),
-          selectField(d, 'width', 'Breite', widthOptions)
+          bleedField(d)
         ])];
         if (d.source === 'upload') {
           parts.push(mediaField(d, 'media_id', 'video'));
@@ -646,7 +651,7 @@
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
       create: function () { return { width: 'wide' }; },
       form: function (d) {
-        return [el('div', { class: 'opts' }, [selectField(d, 'width', 'Breite', widthOptions)])];
+        return [bleedField(d)];
       },
       summary: function () { return ''; }
     }
@@ -750,10 +755,11 @@
     var styleTag = el('span', { class: 'block-card__tag', title: 'Textstil aus dem Corporate Design Manual' });
     summaries.push({ node: summary, styleNode: styleTag, def: def, block: block });
 
-    // Breite in der Zeile (Gestaltung): schmale Kästen stehen auch im Editor nebeneinander
+    // Breite in der Zeile (Einstellungen des Blocks): schmale Kästen stehen auch im Editor nebeneinander
     var span = (block.style && block.style.span) || 'full';
+    var start = span !== 'full' && block.style && block.style.start && block.style.start !== 'auto' ? ' start-' + block.style.start : '';
     var node = el('div', {
-      class: 'block-card span-' + span + (collapsed[block.id] ? ' is-collapsed' : ''),
+      class: 'block-card span-' + span + start + (collapsed[block.id] ? ' is-collapsed' : ''),
       'data-id': block.id
     });
     var handle = el('span', { class: 'handle', title: 'Ziehen zum Verschieben', text: '⋮⋮' });
@@ -828,7 +834,7 @@
       if (e.key === 'Escape') { e.stopPropagation(); confirmBar.hidden = true; }
     });
 
-    // Klick auf die Kopfzeile klappt zu/auf – aber nicht bei Knöpfen, Gestaltung oder dem Griff zum Ziehen
+    // Klick auf die Kopfzeile klappt zu/auf – aber nicht bei Knöpfen, Einstellungen oder dem Griff zum Ziehen
     head.addEventListener('click', function (e) {
       if (e.target.closest('button, a, input, select, details, .handle')) return;
       toggleCollapse();
@@ -847,29 +853,36 @@
   }
 
   /**
-   * «Gestaltung»: Hintergrund und Abstand, gleich für alle Blöcke.
+   * «Einstellungen» des Blocks: Breite, Hintergrund, Abstand, Animation – gleich für alle Blöcke.
    * Knopf oben rechts im Block, öffnet ein kleines schwebendes Fenster (spart Platz im Block).
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', anim: 'up', delay: '0', span: 'full' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', anim: 'up', delay: '0', span: 'full', start: 'auto' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.anim !== 'up' || s.delay !== '0' || s.span !== 'full';
-      toggle.textContent = 'Gestaltung' + (changed ? ' •' : '');
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.anim !== 'up' || s.delay !== '0' || s.span !== 'full' || s.start !== 'auto';
+      toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
     var fill = function () {
       opts.innerHTML = '';
-      opts.appendChild(selectField(s, 'span', 'Breite in der Zeile', [
-        ['full', 'Ganze Zeile'],
-        ['half', 'Hälfte'],
-        ['third', 'Drittel'],
-        ['twothirds', 'Zwei Drittel']
-      ], function () { markDirty(); render(block.id); }));
-      if (s.span !== 'full') {
+      // Raster mit 3 Spalten: wie viele Spalten der Block belegt und wo er beginnt
+      opts.appendChild(selectField(s, 'span', 'Spalten', [
+        ['full', '3 Spalten (ganze Breite)'],
+        ['twothirds', '2 Spalten'],
+        ['third', '1 Spalte'],
+        ['half', 'Hälfte']
+      ], function () { s.start = 'auto'; markDirty(); render(block.id); }));
+      var starts = {
+        third: [['auto', 'Automatisch'], ['1', 'Spalte 1'], ['2', 'Spalte 2'], ['3', 'Spalte 3']],
+        twothirds: [['auto', 'Automatisch'], ['1', 'Spalte 1–2'], ['2', 'Spalte 2–3']],
+        half: [['auto', 'Automatisch'], ['1', 'Links'], ['2', 'Rechts']]
+      }[s.span];
+      if (starts) {
+        opts.appendChild(selectField(s, 'start', 'Beginnt in', starts, function () { markDirty(); render(block.id); }));
         opts.appendChild(el('p', { class: 'hint', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
       }
       opts.appendChild(selectField(s, 'bg', 'Hintergrund', [

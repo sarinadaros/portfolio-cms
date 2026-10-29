@@ -96,10 +96,14 @@ $styleFieldset = function (string $key, array $st, string $i) use ($fonts, $colo
     ob_start(); ?>
     <fieldset class="type-style" data-style>
       <input type="hidden" name="<?= $n ?>[key]" value="<?= e($key) ?>">
+      <?php // Zuklappbar: zu sind nur Name, Vorschau und Kontrast sichtbar (brand.js) ?>
       <?php if ($isBase): ?>
-        <legend><?= e($st['name']) ?> <span class="hint"><?= e($hint) ?></span></legend>
+        <legend class="type-style__head">
+          <button type="button" class="type-style__toggle" data-style-toggle aria-expanded="false"><?= e($st['name']) ?> <span class="hint"><?= e($hint) ?></span></button>
+        </legend>
       <?php else: ?>
         <legend class="type-style__head">
+          <button type="button" class="type-style__toggle" data-style-toggle aria-expanded="false" aria-label="Stil auf- oder zuklappen"></button>
           <input type="text" name="<?= $n ?>[name]" value="<?= e($st['name']) ?>" maxlength="40" required aria-label="Name des Stils" data-style-name>
           <?php if ($key !== ''): ?><code class="hint">.t-<?= e($key) ?></code><?php endif; ?>
           <button type="button" class="btn btn--small btn--ghost" data-style-remove>Löschen</button>
