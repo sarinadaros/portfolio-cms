@@ -542,20 +542,6 @@
       },
       summary: function (d) { return tr(d.text).de; }
     },
-    heading: {
-      label: 'Überschrift', desc: 'Grosser Titel',
-      create: function () { return { text: { de: '', en: '' }, size: 'l', align: 'left' }; },
-      form: function (d) {
-        return [
-          trField(d, 'text', null, { placeholder: 'Überschrift', multiline: true, rows: 1 }),
-          el('div', { class: 'opts' }, [
-            selectField(d, 'size', 'Textstil', [['xl', 'H1 (gross)'], ['l', 'H2 (mittel)'], ['m', 'H3 (klein)']], refreshSummary),
-            selectField(d, 'align', 'Ausrichtung', [['left', 'Links'], ['center', 'Zentriert']])
-          ])
-        ];
-      },
-      summary: function (d) { return tr(d.text).de; }
-    },
     text: {
       label: 'Text', desc: 'Überschrift, Absätze, Links, Listen',
       create: function () {
@@ -580,28 +566,6 @@
         ];
       },
       summary: function (d) { return tr(d.heading).de || stripHtml(tr(d.html).de); }
-    },
-    columns: {
-      label: 'Spalten', desc: '2–3 Texte nebeneinander',
-      create: function () { return { cols: [{ de: '', en: '' }, { de: '', en: '' }] }; },
-      form: function (d, rerender) {
-        var count = { n: d.cols.length };
-        var grid = el('div', { class: 'cols-editor', style: '--n:' + d.cols.length });
-        d.cols.forEach(function (c, i) {
-          d.cols[i] = tr(c);
-          grid.appendChild(richField(d.cols, i, 'Spalte ' + (i + 1)));
-        });
-        return [
-          grid,
-          el('div', { class: 'opts' }, [selectField(count, 'n', 'Anzahl Spalten', [[2, '2 Spalten'], [3, '3 Spalten']], function () {
-            while (d.cols.length < count.n) d.cols.push({ de: '', en: '' });
-            if (d.cols.length > count.n) d.cols = d.cols.slice(0, count.n);
-            rerender();
-          })]),
-          el('p', { class: 'hint', text: 'Auf dem Handy stehen die Spalten untereinander.' })
-        ];
-      },
-      summary: function (d) { return d.cols.map(function (c) { return stripHtml(tr(c).de); }).join(' | '); }
     },
     image: {
       label: 'Bild', desc: 'Ein Bild mit Bildunterschrift',
@@ -670,18 +634,19 @@
     },
     gallery: {
       label: 'Galerie', desc: 'Mehrere Bilder, mit Lightbox oder verlinkt (Bildraster)',
-      create: function () { return { items: [], columns: 3, crop: false }; },
+      create: function () { return { items: [], columns: 3, crop: false, display: 'grid' }; },
       form: function (d) {
         return [
           galleryField(d),
           el('div', { class: 'opts' }, [
-            selectField(d, 'columns', 'Spalten', [[2, '2'], [3, '3'], [4, '4']]),
+            selectField(d, 'display', 'Darstellung', [['grid', 'Raster'], ['slider', 'Slider (ein Bild, unten blättern)']]),
+            selectField(d, 'columns', 'Spalten (beim Raster)', [[2, '2'], [3, '3'], [4, '4']]),
             checkField(d, 'crop', 'Bilder quadratisch zuschneiden')
           ]),
           el('p', { class: 'hint', text: 'Mit Link führt ein Klick aufs Bild zur Adresse, z. B. zu einem Projekt. Die Bildunterschrift erscheint dann beim Darüberfahren. Ohne Link öffnet sich die Lightbox.' })
         ];
       },
-      summary: function (d) { return (d.items || []).length + ' Bilder'; }
+      summary: function (d) { return (d.items || []).length + ' Bilder' + (d.display === 'slider' ? ', Slider' : ''); }
     },
     all_projects: {
       label: 'Alle Projekte', desc: 'Alle veröffentlichten Projekte als Bildraster, automatisch',
@@ -700,40 +665,6 @@
         ];
       },
       summary: function (d) { return (d.limit ? d.limit + ' Projekte, ' : 'alle, ') + d.columns + ' Spalten'; }
-    },
-    buttons: {
-      label: 'Buttons', desc: '1–3 Buttons, z. B. Kontakt',
-      create: function () { return { items: [{ label: { de: '', en: '' }, url: '', style: 'primary', new_tab: false }], align: 'left' }; },
-      form: function (d, rerender) {
-        var list = el('div', { class: 'buttons-edit' });
-        d.items.forEach(function (item, i) {
-          var url = el('input', { type: 'text', placeholder: 'https://… oder /kontakt oder mailto:name@…' });
-          url.value = item.url || '';
-          url.addEventListener('input', function () { item.url = url.value.trim(); });
-          list.appendChild(el('div', { class: 'buttons-edit__item' }, [
-            trField(item, 'label', 'Button ' + (i + 1) + ': Text', { placeholder: 'z. B. Kontakt aufnehmen' }),
-            el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Adresse' }), url]),
-            el('div', { class: 'opts' }, [
-              selectField(item, 'style', 'Art', [['primary', 'Hauptbutton'], ['secondary', 'Nebenbutton']]),
-              checkField(item, 'new_tab', 'In neuem Tab öffnen'),
-              d.items.length > 1 ? el('button', { type: 'button', class: 'btn btn--small', text: 'Entfernen', onclick: function () {
-                d.items.splice(i, 1); markDirty(); rerender();
-              } }) : null
-            ])
-          ]));
-        });
-        return [
-          list,
-          el('div', { class: 'opts' }, [
-            selectField(d, 'align', 'Ausrichtung', [['left', 'Links'], ['center', 'Zentriert'], ['right', 'Rechts']]),
-            d.items.length < 3 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Button', onclick: function () {
-              d.items.push({ label: { de: '', en: '' }, url: '', style: 'secondary', new_tab: false }); markDirty(); rerender();
-            } }) : null
-          ]),
-          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /kontakt), Projekt: /projekt/kuerzel. Externe Seiten mit https://. Ein Button ohne Text oder Adresse wird nicht angezeigt.' })
-        ];
-      },
-      summary: function (d) { return d.items.map(function (b) { return tr(b.label).de; }).filter(Boolean).join(' · '); }
     },
     links: {
       label: 'Links', desc: 'Liste von Links, z. B. Social Media, E-Mail, Impressum',
@@ -808,8 +739,8 @@
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
-    'hero', 'intro', 'text', 'heading', 'image', 'gallery', 'all_projects', 'video', 'image_text', 'columns',
-    'buttons', 'links', 'testimonial', 'divider'
+    'hero', 'intro', 'text', 'image', 'gallery', 'all_projects', 'video', 'image_text',
+    'links', 'testimonial', 'divider'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
   order = Array.isArray(data.types) ? data.types.filter(function (t) { return defs[t]; }) : order;
@@ -823,13 +754,11 @@
   var textStyles = {
     hero: 'H1',
     intro: 'Lead',
-    heading: function (d) { return { xl: 'H1', l: 'H2', m: 'H3' }[d.size] || 'H2'; },
     text: function (d) {
       var found = (data.textStyles || []).filter(function (s) { return s[0] === (d.text_style || 'body'); })[0];
       var body = found ? found[1] : 'Body';
       return tr(d.heading).de ? ({ l: 'H2', m: 'H3' }[d.heading_size] || 'H2') + ' + ' + body : body;
     },
-    columns: 'Body',
     image_text: 'Body',
     links: 'Body',
     testimonial: 'Lead',

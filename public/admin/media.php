@@ -18,6 +18,7 @@ admin_head('Mediathek', 'media');
   </aside>
 
   <section>
+    <nav class="crumbs" aria-label="Pfad" data-crumbs></nav>
     <div class="lib-toolbar">
       <input type="search" placeholder="Suchen …" aria-label="Suchen" data-search>
       <select aria-label="Dateiart" data-kind>
@@ -31,6 +32,10 @@ admin_head('Mediathek', 'media');
       <span data-folder-tools hidden class="row">
         <button type="button" class="btn btn--small btn--ghost" data-folder-rename>Ordner umbenennen</button>
         <button type="button" class="btn btn--small btn--ghost btn--danger" data-folder-delete>Ordner löschen</button>
+      </span>
+      <span class="view-switch" role="group" aria-label="Ansicht">
+        <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
+        <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
       </span>
       <button type="button" class="btn btn--primary btn--small" data-upload>↑ Hochladen</button>
       <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
@@ -50,7 +55,7 @@ admin_head('Mediathek', 'media');
     <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
     <div class="uploads-progress" data-progress></div>
     <div class="grid" data-grid></div>
-    <p class="hint">Oranger Punkt = Alt-Text fehlt. Verschieben: Kästchen links oben anklicken (auch mehrere) und oben einen Ordner wählen, oder Bilder auf einen Ordner links ziehen.</p>
+    <p class="hint">Oranger Punkt = Alt-Text fehlt. Ordner mit Doppelklick öffnen. Verschieben: Kästchen anklicken (mit Shift einen ganzen Bereich) und oben einen Ordner wählen, oder Dateien auf einen Ordner ziehen.</p>
   </section>
 </div>
 <?php admin_foot(['picker.js', 'media.js']);

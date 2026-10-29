@@ -373,14 +373,6 @@ figcaption,
 }
 .has-bg.bg-box.w-full::before { inset: 0; }
 
-/* Block «Buttons» – Grundgerüst, Gestaltung folgt */
-.buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-.buttons.align-center { justify-content: center; }
-.buttons.align-right { justify-content: flex-end; }
 /* Buttons: rund, Grossbuchstaben. Hauptbutton in der Textfarbe mit Schrift in der Hintergrundfarbe */
 .button {
   display: inline-block;
@@ -631,50 +623,22 @@ figcaption,
   margin: 1.5rem 0 0;
 }
 
-/* Projektseite: links eine schmale Spalte mit den Projektinfos (bleibt beim Scrollen stehen),
-   rechts Titelbild und Blöcke. Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
-.project-layout {
-  display: grid;
-  grid-template-columns: minmax(10rem, 1fr) minmax(0, 4fr);
-  /* Nebeneinander Abstand M. Untereinander (Handy) bestimmt der erste Block den Abstand, siehe design.php */
-  gap: 0 var(--space-m);
-  align-items: start;
-  max-width: calc(var(--content-width) + 2 * var(--gutter));
-  margin: var(--space-m) auto 0;
-  padding-inline: var(--gutter);
-}
-
-.project-layout--no-info {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.project-aside {
-  position: sticky;
-  top: var(--space-m);
-}
-
-/* In der rechten Spalte füllen Blöcke die Spalte (statt der ganzen Seitenbreite) */
-.project-content > .block,
-.project-content .blocks > .block,
-.project-content .blocks > .block-row {
-  max-width: none;
-  padding-inline: 0;
-}
-
-.project-content > .block:first-child,
-.project-content .blocks > :first-child {
-  margin-top: 0;
-}
-
-/* Projektinfos: klein, je «Jahr 2025» auf einer Zeile. Schrift aus dem gewählten Textstil (Standard Caption). */
+/* Projektinfos als Band unter dem Titel: Bezeichnung über dem Wert, nebeneinander,
+   feine Linie darüber und darunter. Schrift aus dem gewählten Textstil (Standard Caption).
+   Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
 .entry-meta {
-  margin: 0;
   display: grid;
-  gap: 0.6rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: var(--space-s) var(--space-m);
+  margin: var(--space-m) 0 0;
+  padding: var(--space-s) 0;
+  border-top: 1px solid var(--text);
+  border-bottom: 1px solid var(--text);
 }
 
 .entry-meta > div {
   display: grid;
+  gap: 0.2rem;
 }
 
 .entry-meta dt {
@@ -683,6 +647,11 @@ figcaption,
 
 .entry-meta dd {
   margin: 0;
+}
+
+/* Projektseite: Texte stehen in einer Spalte in der Mitte (linksbündig) */
+.entry--project .w-normal > * {
+  margin-inline: auto;
 }
 
 .hero {
@@ -745,15 +714,6 @@ figcaption,
 .w-normal .prose {
   font-size: 1.05rem;
 }
-
-.columns {
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
-  gap: 2rem clamp(2rem, 5vw, 5rem);
-}
-
-.columns--2 { --cols: 2; }
-.columns--3 { --cols: 3; }
 
 .media {
   margin: 0;
@@ -872,6 +832,97 @@ figcaption,
   opacity: 1;
 }
 
+/* Galerie als Slider: feiner Rahmen in der Textfarbe, unten ‹ 1 / 3 ›. Bilder gleiten seitlich. */
+.slider {
+  border: 1px solid var(--text);
+  background: var(--bg);
+}
+
+.slider__track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.slider__track::-webkit-scrollbar {
+  display: none;
+}
+
+.slider__track:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.slider__slide {
+  flex: 0 0 100%;
+  margin: 0;
+  scroll-snap-align: start;
+  cursor: pointer;
+}
+
+.slider__slide img {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--slide-ratio, 1 / 1);
+  object-fit: cover;
+}
+
+.slider__caption {
+  padding: var(--space-s) var(--space-s) 0;
+  text-align: center;
+}
+
+.slider__nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-m);
+  padding: var(--space-s);
+  border-top: 1px solid var(--text);
+}
+
+.slider__count {
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+  color: var(--text);
+  min-width: 4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Pfeile aus zwei feinen Linien, wie beim Auf- und Zuklappen */
+.slider__btn {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.slider__btn::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+}
+
+.slider__btn--prev::before { transform: translateX(15%) rotate(135deg); }
+.slider__btn--next::before { transform: translateX(-15%) rotate(-45deg); }
+
+.slider__btn:hover {
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider__track { scroll-behavior: auto; }
+}
+
 /* Block «Alle Projekte»: Projekt ohne Bild bekommt eine leere quadratische Fläche */
 .gallery__noimg {
   display: block;
@@ -908,7 +959,6 @@ figcaption,
 
 
 @media (max-width: 760px) {
-  .columns,
   .image-text {
     grid-template-columns: 1fr;
   }

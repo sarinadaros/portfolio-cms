@@ -52,6 +52,31 @@
     }, { passive: true });
   }
 
+  /* Galerie als Slider: Pfeile, Klick aufs Bild, Pfeiltasten; Wischen macht der Browser (scroll-snap) */
+  document.querySelectorAll('[data-slider]').forEach(function (slider) {
+    var track = slider.querySelector('.slider__track');
+    var count = slider.querySelector('[data-slider-count]');
+    var total = track.children.length;
+    if (!count || total < 2) return;
+    var current = function () { return Math.round(track.scrollLeft / track.clientWidth); };
+    var go = function (i) {
+      var next = (i + total) % total; // nach dem letzten wieder das erste
+      track.scrollTo({ left: next * track.clientWidth });
+    };
+    track.addEventListener('scroll', function () {
+      count.textContent = (current() + 1) + ' / ' + total;
+    }, { passive: true });
+    slider.querySelector('[data-slider-prev]').addEventListener('click', function () { go(current() - 1); });
+    slider.querySelector('[data-slider-next]').addEventListener('click', function () { go(current() + 1); });
+    track.addEventListener('click', function (e) {
+      if (!e.target.closest('a')) go(current() + 1); // Bild mit Link führt zum Link
+    });
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+    });
+  });
+
   /* Lightbox mit Blättern ------------------------------------------- */
   var lb = document.querySelector('[data-lightbox-root]');
   if (lb) {

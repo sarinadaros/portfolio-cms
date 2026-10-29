@@ -37,30 +37,26 @@ if ($next && $next['id'] === $entry['id']) {
     <h1 class="entry-title<?= style_class($entry, 'title_style', 'h1') ?>"><?= e(entry_title($entry)) ?></h1>
   </header>
 
-  <?php // Links die Projektinfos (bleiben beim Scrollen stehen), rechts Titelbild und Blöcke. Auf dem Handy untereinander. ?>
-  <div class="project-layout<?= $meta ? '' : ' project-layout--no-info' ?>">
-    <?php if ($meta): ?>
-      <?php $infoStyle = isset(type_styles()[$entry['meta']['info_style'] ?? '']) ? $entry['meta']['info_style'] : 'caption'; ?>
-      <aside class="project-aside" aria-label="<?= e(t('project_info')) ?>">
-        <dl class="entry-meta t-<?= e($infoStyle) ?>">
-          <?php foreach ($meta as $label => $value): ?>
-            <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
-          <?php endforeach; ?>
-        </dl>
-      </aside>
-    <?php endif; ?>
-
-    <div class="project-content">
-      <?php if ($entry['layout'] === 'standard' && $cover): ?>
-        <section class="block w-wide">
-          <figure class="media"><?= img_tag($cover, '(max-width: 1400px) 75vw, 1050px', entry_title($entry), '', false) ?></figure>
-        </section>
-      <?php endif; ?>
-
-      <div class="blocks">
-        <?= render_blocks($entry['blocks']) ?>
-      </div>
+  <?php // Projektinfos als Band unter dem Titel: Jahr, Kunde, Kategorie nebeneinander, feine Linie darüber und darunter ?>
+  <?php if ($meta): ?>
+    <?php $infoStyle = isset(type_styles()[$entry['meta']['info_style'] ?? '']) ? $entry['meta']['info_style'] : 'caption'; ?>
+    <div class="w-wide">
+      <dl class="entry-meta t-<?= e($infoStyle) ?>" aria-label="<?= e(t('project_info')) ?>">
+        <?php foreach ($meta as $label => $value): ?>
+          <div><dt><?= e($label) ?></dt><dd><?= e($value) ?></dd></div>
+        <?php endforeach; ?>
+      </dl>
     </div>
+  <?php endif; ?>
+
+  <?php if ($entry['layout'] === 'standard' && $cover): ?>
+    <section class="block w-wide">
+      <figure class="media"><?= img_tag($cover, '(max-width: 1400px) 100vw, 1400px', entry_title($entry), '', false) ?></figure>
+    </section>
+  <?php endif; ?>
+
+  <div class="blocks">
+    <?= render_blocks($entry['blocks']) ?>
   </div>
 
   <?php if ($next): ?>

@@ -19,15 +19,12 @@ function block_labels(): array
     return [
         'hero' => 'Hero',
         'intro' => 'Einleitung',
-        'heading' => 'Überschrift',
         'text' => 'Text',
-        'columns' => 'Spalten',
         'image' => 'Bild',
         'image_text' => 'Bild + Text',
         'video' => 'Video',
         'gallery' => 'Galerie',
         'all_projects' => 'Alle Projekte',
-        'buttons' => 'Buttons',
         'links' => 'Links',
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
@@ -38,10 +35,10 @@ function block_labels(): array
 /** Blöcke, die im Footer erlaubt sind */
 function footer_block_types(): array
 {
-    return ['text', 'columns', 'image', 'buttons', 'links', 'copyright', 'divider'];
+    return ['text', 'image', 'links', 'copyright', 'divider'];
 }
 
-/** Nur die Kürzel, z. B. ['heading', 'text', …] */
+/** Nur die Kürzel, z. B. ['hero', 'text', …] */
 function block_types(): array
 {
     return array_keys(block_labels());
@@ -135,13 +132,6 @@ function normalize_block(string $type, array $d): array
         case 'intro':
             return ['text' => clean_tr($d['text'] ?? '')];
 
-        case 'heading':
-            return [
-                'text' => clean_tr($d['text'] ?? ''),
-                'size' => pick($d['size'] ?? '', ['m', 'l', 'xl'], 'l'),
-                'align' => pick($d['align'] ?? '', ['left', 'center'], 'left'),
-            ];
-
         case 'text':
             return [
                 // Überschrift über dem Text (optional), Stil H2 («l») oder H3 («m»)
@@ -153,14 +143,6 @@ function normalize_block(string $type, array $d): array
                 // Aufklappbar: auf der Website nur die Überschrift sichtbar, der Text öffnet sich per Klick
                 'collapsible' => !empty($d['collapsible']),
             ];
-
-        case 'columns':
-            // 2 oder 3 Spalten
-            $cols = array_slice(array_values((array) ($d['cols'] ?? [])), 0, 3);
-            while (count($cols) < 2) {
-                $cols[] = ['de' => '', 'en' => ''];
-            }
-            return ['cols' => array_map(fn ($c) => clean_tr($c, true), $cols)];
 
         case 'image':
             return [
@@ -205,6 +187,7 @@ function normalize_block(string $type, array $d): array
                 'items' => $items,
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 3))),
                 'crop' => !empty($d['crop']),
+                'display' => pick($d['display'] ?? '', ['grid', 'slider'], 'grid'), // slider = ein Bild, unten blättern
             ];
 
         case 'all_projects':
@@ -212,21 +195,6 @@ function normalize_block(string $type, array $d): array
                 'columns' => max(2, min(4, (int) ($d['columns'] ?? 2))),
                 'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
-            ];
-
-        case 'buttons':
-            $items = [];
-            foreach (block_items($d, 3) as $item) {
-                $items[] = [
-                    'label' => clean_tr($item['label'] ?? ''),
-                    'url' => clean_url($item['url'] ?? ''),
-                    'style' => pick($item['style'] ?? '', ['primary', 'secondary'], 'primary'),
-                    'new_tab' => !empty($item['new_tab']),
-                ];
-            }
-            return [
-                'items' => $items,
-                'align' => pick($d['align'] ?? '', ['left', 'center', 'right'], 'left'),
             ];
 
         case 'links':
@@ -360,17 +328,6 @@ function render_block(array $block): string
             $inner = '<p class="t-lead">' . nl2br(e($text)) . '</p>';
             break;
 
-        case 'heading':
-            $text = tr($d['text'] ?? []);
-            if ($text === '') {
-                return '';
-            }
-            $tag = heading_tag();
-            $class = 'heading heading--' . e($d['size'] ?? 'l') . ' align-' . e($d['align'] ?? 'left');
-            $inner = '<' . $tag . ' class="' . $class . '">' . nl2br(e($text)) . '</' . $tag . '>';
-            $width = 'wide';
-            break;
-
         case 'text':
             $heading = tr($d['heading'] ?? []);
             $html = tr($d['html'] ?? []);
@@ -392,19 +349,6 @@ function render_block(array $block): string
                     . '</summary><div class="prose' . $style . '">' . $html . '</div></details>';
             }
             $width = 'normal'; // gut lesbare Zeilenlänge (Textbreite), in schmalen Spalten die Spaltenbreite
-            break;
-
-        case 'columns':
-            $filled = array_filter(array_map(fn ($c) => tr($c), $d['cols'] ?? []), fn ($c) => $c !== '');
-            if (!$filled) {
-                return '';
-            }
-            $inner = '<div class="columns columns--' . count($d['cols']) . '">';
-            foreach ($d['cols'] as $col) {
-                $inner .= '<div class="prose">' . tr($col) . '</div>';
-            }
-            $inner .= '</div>';
-            $width = 'wide';
             break;
 
         case 'image':
@@ -450,22 +394,6 @@ function render_block(array $block): string
                 return '';
             }
             $width = 'wide';
-            break;
-
-        case 'buttons':
-            foreach ($d['items'] ?? [] as $item) {
-                $label = tr($item['label'] ?? []);
-                if ($label === '' || ($item['url'] ?? '') === '') {
-                    continue;
-                }
-                $newTab = !empty($item['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
-                $inner .= '<a class="button button--' . e($item['style']) . '" href="' . e($item['url']) . '"' . $newTab . '>'
-                    . e($label) . '</a>';
-            }
-            if ($inner === '') {
-                return '';
-            }
-            $inner = '<div class="buttons align-' . e($d['align'] ?? 'left') . '">' . $inner . '</div>';
             break;
 
         case 'links':
@@ -530,6 +458,9 @@ function render_gallery(array $d, string $blockId): string
     if (!$items) {
         return '';
     }
+    if (($d['display'] ?? 'grid') === 'slider') {
+        return render_slider($items, !empty($d['crop']));
+    }
     $group = 'g' . e($blockId !== '' ? $blockId : bin2hex(random_bytes(3)));
     $cols = (int) ($d['columns'] ?? 3);
     $html = '<div class="gallery gallery--' . $cols . (!empty($d['crop']) ? ' gallery--crop' : '') . '">';
@@ -551,6 +482,47 @@ function render_gallery(array $d, string $blockId): string
             . ' data-caption="' . e($caption) . '" data-alt="' . e(tr($image['alt'])) . '">' . $img . '</a>';
     }
     return $html . '</div>';
+}
+
+/**
+ * Galerie als Slider: immer ein Bild sichtbar, darunter ‹ 1 / 3 › zum Blättern.
+ * Blättern per Pfeil, Klick aufs Bild, Wischen und Pfeiltasten (site.js). Ohne JavaScript lässt es sich seitlich scrollen.
+ * Alle Bilder bekommen das gleiche Format (Quadrat oder das Format des ersten Bildes), damit die Höhe nicht springt.
+ */
+function render_slider(array $items, bool $crop): string
+{
+    $slides = '';
+    $ratio = '';
+    $count = 0;
+    foreach ($items as $item) {
+        $image = media_get((int) $item['media_id'], 'image');
+        if (!$image) {
+            continue;
+        }
+        if ($ratio === '') {
+            $ratio = $crop || !$image['width'] || !$image['height'] ? '1 / 1' : (int) $image['width'] . ' / ' . (int) $image['height'];
+        }
+        $caption = tr($item['caption'] ?? []);
+        $img = img_tag($image, '(max-width: 1400px) 100vw, 1400px');
+        if (($item['url'] ?? '') !== '') {
+            $img = '<a href="' . e($item['url']) . '">' . $img . '</a>';
+        }
+        $count++;
+        $slides .= '<figure class="slider__slide">' . $img
+            . ($caption !== '' ? '<figcaption class="slider__caption t-caption">' . e($caption) . '</figcaption>' : '')
+            . '</figure>';
+    }
+    if ($slides === '') {
+        return '';
+    }
+    return '<div class="slider" data-slider style="--slide-ratio:' . e($ratio) . '">'
+        . '<div class="slider__track" tabindex="0" role="region" aria-roledescription="Slider" aria-label="' . e(t('gallery')) . '">' . $slides . '</div>'
+        . ($count > 1 ? '<div class="slider__nav">'
+            . '<button type="button" class="slider__btn slider__btn--prev" data-slider-prev aria-label="' . e(t('prev')) . '"></button>'
+            . '<span class="slider__count" data-slider-count aria-live="polite">1 / ' . $count . '</span>'
+            . '<button type="button" class="slider__btn slider__btn--next" data-slider-next aria-label="' . e(t('next')) . '"></button>'
+            . '</div>' : '')
+        . '</div>';
 }
 
 /**

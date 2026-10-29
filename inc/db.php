@@ -191,6 +191,79 @@ function migrate(PDO $pdo): void
                 $pdo->exec('DROP TABLE testimonials');
             }
         },
+        // Baukasten schlanker: Blöcke «Überschrift», «Buttons» und «Spalten» gibt es nicht mehr.
+        // Bestehende werden zu Text-Blöcken, damit kein Inhalt verloren geht:
+        // Überschrift → Text mit Überschrift, Buttons → Text mit Buttons, Spalten → ein Text-Block pro Spalte.
+        7 => function (PDO $pdo): void {
+            $empty = ['de' => '', 'en' => ''];
+            $text = fn (array $from, array $data) => [
+                'id' => $from['id'] ?? bin2hex(random_bytes(4)),
+                'type' => 'text',
+                'data' => $data + ['heading' => $empty, 'heading_size' => 'l', 'html' => $empty, 'text_style' => 'body', 'collapsible' => false],
+                'style' => $from['style'] ?? [],
+            ];
+            $convert = function (array $blocks) use ($text, $empty): array {
+                $out = [];
+                foreach ($blocks as $b) {
+                    $d = (array) ($b['data'] ?? []);
+                    switch ($b['type'] ?? '') {
+                        case 'heading':
+                            $out[] = $text($b, [
+                                'heading' => (array) ($d['text'] ?? $empty) + $empty,
+                                'heading_size' => ($d['size'] ?? 'l') === 'm' ? 'm' : 'l',
+                            ]);
+                            break;
+                        case 'buttons':
+                            $html = ['de' => '', 'en' => ''];
+                            foreach ((array) ($d['items'] ?? []) as $item) {
+                                $class = ($item['style'] ?? 'primary') === 'secondary' ? 'button button--secondary' : 'button button--primary';
+                                $url = clean_url((string) ($item['url'] ?? ''));
+                                foreach (['de', 'en'] as $l) {
+                                    $label = (string) ($item['label'][$l] ?? '');
+                                    if ($label !== '' && $url !== '') {
+                                        $html[$l] .= '<a class="' . $class . '" href="' . e($url) . '">' . e($label) . '</a> ';
+                                    }
+                                }
+                            }
+                            foreach ($html as $l => $h) {
+                                $html[$l] = $h !== '' ? '<p>' . trim($h) . '</p>' : '';
+                            }
+                            $out[] = $text($b, ['html' => $html]);
+                            break;
+                        case 'columns':
+                            $cols = array_values((array) ($d['cols'] ?? []));
+                            $span = count($cols) >= 3 ? 'third' : 'half';
+                            foreach ($cols as $i => $col) {
+                                $out[] = $text(['id' => ($b['id'] ?? 'c') . '-' . $i, 'style' => ['span' => $span] + (array) ($b['style'] ?? [])], ['html' => (array) $col + $empty]);
+                            }
+                            break;
+                        default:
+                            $out[] = $b;
+                    }
+                }
+                return $out;
+            };
+
+            foreach (['entries', 'templates'] as $table) {
+                $update = $pdo->prepare("UPDATE $table SET blocks = ? WHERE id = ?");
+                foreach ($pdo->query("SELECT id, blocks FROM $table")->fetchAll() as $row) {
+                    $blocks = json_decode_array($row['blocks']);
+                    $new = $convert($blocks);
+                    if ($new !== $blocks) {
+                        $update->execute([to_json($new), $row['id']]);
+                    }
+                }
+            }
+            // Footer (in den Einstellungen gespeichert)
+            $row = $pdo->query("SELECT value FROM settings WHERE key = 'footer_blocks'")->fetch();
+            if ($row) {
+                $blocks = json_decode_array($row['value']);
+                $new = $convert($blocks);
+                if ($new !== $blocks) {
+                    $pdo->prepare("UPDATE settings SET value = ? WHERE key = 'footer_blocks'")->execute([to_json($new)]);
+                }
+            }
+        },
     ];
 
     foreach ($steps as $number => $step) {

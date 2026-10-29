@@ -6,10 +6,14 @@
   var lib = document.querySelector('[data-library]');
   if (!lib) return;
 
-  var state = { folder: 'all', kind: 'all', q: '', items: [], folders: [], total: 0, unfiled: 0, selected: [] };
+  // folder: 'none' = Hauptebene «Mediathek» (Ordner als Kacheln + Dateien ohne Ordner), 'all' = alle Dateien, sonst Ordner-Nummer
+  var state = { folder: 'none', kind: 'all', q: '', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
+  var view = 'grid';
+  try { view = localStorage.getItem('cms_media_view') === 'list' ? 'list' : 'grid'; } catch (e) { /* ohne Speicher: Bilder */ }
   var $ = function (sel) { return lib.querySelector(sel); };
   var foldersBox = $('[data-folders]');
   var grid = $('[data-grid]');
+  var crumbs = $('[data-crumbs]');
   var fileInput = $('[data-file]');
   var progress = $('[data-progress]');
   var dropzone = $('[data-dropzone]');
@@ -26,46 +30,75 @@
     }).catch(function (err) { CMS.toast(err.message, 'error'); });
   }
 
+  function openFolder(value) {
+    state.folder = value;
+    state.selected = [];
+    state.last = null;
+    load();
+  }
+
+  // Dateien auf einen Ordner ziehen = verschieben (Ordner links, Ordner-Kachel, Ordner-Zeile)
+  function dropTarget(node, value, name) {
+    node.addEventListener('dragover', function (e) {
+      if (Array.prototype.indexOf.call(e.dataTransfer.types, 'application/x-media') === -1) return;
+      e.preventDefault();
+      node.classList.add('is-drop');
+    });
+    node.addEventListener('dragleave', function () { node.classList.remove('is-drop'); });
+    node.addEventListener('drop', function (e) {
+      var ids = e.dataTransfer.getData('application/x-media');
+      node.classList.remove('is-drop');
+      if (!ids) return;
+      e.preventDefault();
+      moveTo(ids.split(','), value === 'none' ? '' : value, name);
+    });
+  }
+
   function folderButton(value, name, count) {
     var b = el('button', { type: 'button', class: state.folder === value ? 'is-active' : '', 'data-folder': value }, [
       el('span', { text: name }), el('span', { class: 'folders__count', text: String(count) })
     ]);
-    b.addEventListener('click', function () {
-      state.folder = value;
-      state.selected = [];
-      load();
-    });
-    // Bild auf Ordner ziehen = verschieben
-    if (value !== 'all') {
-      b.addEventListener('dragover', function (e) {
-        if (Array.prototype.indexOf.call(e.dataTransfer.types, 'application/x-media') === -1) return;
-        e.preventDefault();
-        b.classList.add('is-drop');
-      });
-      b.addEventListener('dragleave', function () { b.classList.remove('is-drop'); });
-      b.addEventListener('drop', function (e) {
-        var ids = e.dataTransfer.getData('application/x-media');
-        b.classList.remove('is-drop');
-        if (!ids) return;
-        e.preventDefault();
-        moveTo(ids.split(','), value === 'none' ? '' : value, name);
-      });
-    }
+    b.addEventListener('click', function () { openFolder(value); });
+    if (value !== 'all') dropTarget(b, value, name);
     return b;
+  }
+
+  function folderName(value) {
+    var f = state.folders.filter(function (x) { return String(x.id) === value; })[0];
+    return f ? f.name : '';
   }
 
   function renderFolders() {
     foldersBox.innerHTML = '';
+    foldersBox.appendChild(folderButton('none', 'Mediathek', state.unfiled));
     foldersBox.appendChild(folderButton('all', 'Alle Dateien', state.total));
-    foldersBox.appendChild(folderButton('none', 'Ohne Ordner', state.unfiled));
     if (state.folders.length) foldersBox.appendChild(el('div', { class: 'folders__head', text: 'Ordner' }));
     state.folders.forEach(function (f) {
       foldersBox.appendChild(folderButton(String(f.id), f.name, f.count));
     });
     $('[data-folder-tools]').hidden = !/^\d+$/.test(state.folder);
+
+    // Pfad wie im Finder: «Mediathek › Ordner»
+    crumbs.innerHTML = '';
+    var home = el('button', { type: 'button', class: 'crumbs__link', text: 'Mediathek', onclick: function () { openFolder('none'); } });
+    dropTarget(home, 'none', 'Mediathek');
+    crumbs.appendChild(home);
+    if (state.folder !== 'none') {
+      crumbs.appendChild(el('span', { class: 'crumbs__sep', text: '›' }));
+      crumbs.appendChild(el('strong', { text: state.folder === 'all' ? 'Alle Dateien' : folderName(state.folder) }));
+    }
   }
 
-  /* Mehrere Dateien auswählen (Kästchen links oben) und zusammen in einen Ordner verschieben */
+  /* Ansicht wechseln: Bilder oder Liste (merkt sich der Browser) */
+  lib.querySelectorAll('[data-view]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      view = b.getAttribute('data-view');
+      try { localStorage.setItem('cms_media_view', view); } catch (e) { /* egal */ }
+      renderGrid();
+    });
+  });
+
+  /* Mehrere Dateien auswählen (Kästchen) und zusammen in einen Ordner verschieben */
   var selectBar = $('[data-select-bar]');
   var moveSelect = $('[data-select-move]');
 
@@ -84,14 +117,14 @@
     $('[data-select-count]').textContent = n + (n === 1 ? ' Datei ausgewählt' : ' Dateien ausgewählt');
     moveSelect.innerHTML = '';
     moveSelect.appendChild(el('option', { value: '', text: 'Verschieben nach …' }));
-    moveSelect.appendChild(el('option', { value: 'none', text: 'Ohne Ordner' }));
+    moveSelect.appendChild(el('option', { value: 'none', text: 'Mediathek (ohne Ordner)' }));
     state.folders.forEach(function (f) { moveSelect.appendChild(el('option', { value: String(f.id), text: f.name })); });
   }
 
   moveSelect.addEventListener('change', function () {
     var value = moveSelect.value;
     if (!value) return;
-    var name = moveSelect.options[moveSelect.selectedIndex].text;
+    var name = value === 'none' ? 'Mediathek' : moveSelect.options[moveSelect.selectedIndex].text;
     moveTo(state.selected.slice(), value === 'none' ? '' : value, name);
   });
   $('[data-select-all]').addEventListener('click', function () {
@@ -103,38 +136,131 @@
     renderGrid();
   });
 
+  // Kästchen für eine Datei. Shift-Klick wählt alles zwischen dem letzten und diesem Kästchen (wie im Finder).
+  function checkbox(item, onChange) {
+    var id = String(item.id);
+    var box = el('input', { type: 'checkbox', 'aria-label': 'Auswählen: ' + item.name });
+    box.checked = state.selected.indexOf(id) !== -1;
+    box.addEventListener('click', function (e) {
+      var ids = state.items.map(function (i) { return String(i.id); });
+      if (e.shiftKey && state.last !== null) {
+        var a = ids.indexOf(state.last), b = ids.indexOf(id);
+        ids.slice(Math.min(a, b), Math.max(a, b) + 1).forEach(function (x) {
+          if (state.selected.indexOf(x) === -1) state.selected.push(x);
+        });
+        state.last = id;
+        renderGrid();
+        return;
+      }
+      if (box.checked) state.selected.push(id);
+      else state.selected = state.selected.filter(function (x) { return x !== id; });
+      state.last = id;
+      onChange(box.checked);
+      renderSelectBar();
+    });
+    return box;
+  }
+
+  function draggable(node, item) {
+    var id = String(item.id);
+    node.draggable = true;
+    node.addEventListener('dragstart', function (e) {
+      // Ist die Datei ausgewählt, werden alle ausgewählten mitgezogen
+      var ids = state.selected.indexOf(id) !== -1 ? state.selected : [id];
+      e.dataTransfer.setData('application/x-media', ids.join(','));
+      e.dataTransfer.effectAllowed = 'move';
+    });
+  }
+
+  // Ordner auf der Hauptebene: Doppelklick öffnet (mit der Tastatur: Enter)
+  function folderOpeners(node, f) {
+    node.addEventListener('dblclick', function () { openFolder(String(f.id)); });
+    node.addEventListener('keydown', function (e) { if (e.key === 'Enter') openFolder(String(f.id)); });
+    dropTarget(node, String(f.id), f.name);
+  }
+  var showFolders = function () { return state.folder === 'none' && !state.q; };
+  var count = function (n) { return n + (n === 1 ? ' Datei' : ' Dateien'); };
+
   function renderGrid() {
     grid.innerHTML = '';
+    lib.querySelectorAll('[data-view]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-view') === view ? 'true' : 'false');
+    });
     // Nur Dateien ausgewählt lassen, die im aktuellen Ordner noch sichtbar sind
     var visible = state.items.map(function (i) { return String(i.id); });
     state.selected = state.selected.filter(function (id) { return visible.indexOf(id) !== -1; });
     renderSelectBar();
-    if (!state.items.length) {
+    var folders = showFolders() ? state.folders : [];
+    if (!state.items.length && !folders.length) {
+      grid.className = 'grid';
       grid.appendChild(el('p', { class: 'empty', text: state.q ? 'Nichts gefunden.' : 'Hier ist noch nichts.' }));
       return;
     }
-    state.items.forEach(function (item) {
-      var id = String(item.id);
-      var t = CMS.tile(item, state.selected.indexOf(id) !== -1);
-      t.draggable = true;
-      t.addEventListener('dragstart', function (e) {
-        // Ist das Bild ausgewählt, werden alle ausgewählten mitgezogen
-        var ids = state.selected.indexOf(id) !== -1 ? state.selected : [id];
-        e.dataTransfer.setData('application/x-media', ids.join(','));
-        e.dataTransfer.effectAllowed = 'move';
-      });
-      t.addEventListener('click', function () { openDetail(item); });
+    if (view === 'list') renderList(folders); else renderTiles(folders);
+  }
 
-      var box = el('input', { type: 'checkbox', 'aria-label': 'Auswählen: ' + item.name });
-      box.checked = state.selected.indexOf(id) !== -1;
-      box.addEventListener('change', function () {
-        if (box.checked) state.selected.push(id);
-        else state.selected = state.selected.filter(function (x) { return x !== id; });
-        t.classList.toggle('is-selected', box.checked);
-        renderSelectBar();
-      });
+  function renderTiles(folders) {
+    grid.className = 'grid';
+    folders.forEach(function (f) {
+      var t = el('button', { type: 'button', class: 'tile tile--folder', title: 'Doppelklick öffnet den Ordner' }, [
+        el('span', { class: 'tile__img' }, [el('span', { class: 'folder-icon' })]),
+        el('span', { class: 'tile__name', text: f.name + ' · ' + count(f.count) })
+      ]);
+      folderOpeners(t, f);
+      grid.appendChild(t);
+    });
+    state.items.forEach(function (item) {
+      var t = CMS.tile(item, state.selected.indexOf(String(item.id)) !== -1);
+      draggable(t, item);
+      t.addEventListener('click', function () { openDetail(item); });
+      var box = checkbox(item, function (on) { t.classList.toggle('is-selected', on); });
       grid.appendChild(el('div', { class: 'tile-wrap' }, [t, el('label', { class: 'tile-pick', title: 'Auswählen' }, [box])]));
     });
+  }
+
+  var kindNames = { image: 'Bild', video: 'Video', font: 'Schrift', file: 'PDF' };
+
+  function renderList(folders) {
+    grid.className = 'media-list';
+    var all = el('input', { type: 'checkbox', 'aria-label': 'Alle auswählen' });
+    all.checked = state.items.length > 0 && state.selected.length === state.items.length;
+    all.addEventListener('change', function () {
+      state.selected = all.checked ? state.items.map(function (i) { return String(i.id); }) : [];
+      renderGrid();
+    });
+    var table = el('table', {}, [
+      el('thead', {}, [el('tr', {}, [
+        el('th', { class: 'media-list__check' }, [all]), el('th', { text: '' }), el('th', { text: 'Name' }),
+        el('th', { text: 'Art' }), el('th', { text: 'Grösse' }), el('th', { text: 'Datum' }), el('th', { text: 'Alt-Text' })
+      ])])
+    ]);
+    var body = el('tbody');
+    folders.forEach(function (f) {
+      var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Doppelklick öffnet den Ordner' }, [
+        el('td'), el('td', {}, [el('span', { class: 'folder-icon folder-icon--small' })]),
+        el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td')
+      ]);
+      folderOpeners(row, f);
+      body.appendChild(row);
+    });
+    state.items.forEach(function (item) {
+      var on = state.selected.indexOf(String(item.id)) !== -1;
+      var row = el('tr', { class: on ? 'is-selected' : '' });
+      var box = checkbox(item, function (checked) { row.classList.toggle('is-selected', checked); });
+      [
+        el('td', { class: 'media-list__check' }, [box]),
+        el('td', {}, [item.thumb ? el('img', { class: 'media-list__thumb', src: item.thumb, alt: '', loading: 'lazy' }) : el('span', { class: 'media-list__kind', text: item.name.split('.').pop() })]),
+        el('td', {}, [el('button', { type: 'button', class: 'linkbtn', text: item.name, title: 'Details öffnen', onclick: function () { openDetail(item); } })]),
+        el('td', { text: kindNames[item.kind] || item.kind }),
+        el('td', { text: item.size }),
+        el('td', { text: item.created }),
+        el('td', { text: item.kind === 'image' ? (item.alt.de ? 'ja' : 'fehlt') : '' })
+      ].forEach(function (td) { row.appendChild(td); });
+      draggable(row, item);
+      body.appendChild(row);
+    });
+    table.appendChild(body);
+    grid.appendChild(table);
   }
 
   /* Detailfenster */
@@ -179,7 +305,7 @@
     }
 
     var folderSelect = el('select');
-    folderSelect.appendChild(el('option', { value: '', text: 'Ohne Ordner' }));
+    folderSelect.appendChild(el('option', { value: '', text: 'Mediathek (ohne Ordner)' }));
     state.folders.forEach(function (f) { folderSelect.appendChild(el('option', { value: String(f.id), text: f.name })); });
     folderSelect.value = item.folder_id ? String(item.folder_id) : '';
     folderSelect.addEventListener('change', function () {
@@ -312,8 +438,8 @@
   $('[data-folder-delete]').addEventListener('click', function (e) {
     var f = state.folders.filter(function (x) { return String(x.id) === state.folder; })[0];
     if (!f) return;
-    CMS.confirmInline(e.currentTarget, 'Ordner «' + f.name + '» löschen? Die Dateien landen in «Ohne Ordner».', function () {
-      CMS.api('folder_delete', { id: f.id }).then(function () { state.folder = 'all'; load(); });
+    CMS.confirmInline(e.currentTarget, 'Ordner «' + f.name + '» löschen? Die Dateien bleiben in der Mediathek (ohne Ordner).', function () {
+      CMS.api('folder_delete', { id: f.id }).then(function () { state.folder = 'none'; load(); });
     });
   });
 
