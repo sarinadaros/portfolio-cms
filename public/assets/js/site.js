@@ -234,6 +234,56 @@
     });
   });
 
+  /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
+    var targets = document.querySelectorAll('.blocks > .block:not(.no-anim), .block-row > .block:not(.no-anim), .entry-meta, .site-footer');
+    var revealIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('is-in');
+        revealIo.unobserve(en.target); // nur einmal einblenden
+      });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    targets.forEach(function (t) {
+      // Was beim Laden schon sichtbar ist (z. B. Hero), nicht ausblenden
+      if (t.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      // Blöcke nebeneinander leicht nacheinander
+      if (t.parentNode.classList.contains('block-row')) {
+        t.style.setProperty('--reveal-delay', (Array.prototype.indexOf.call(t.parentNode.children, t) * 0.12) + 's');
+      }
+      t.classList.add('reveal');
+      revealIo.observe(t);
+    });
+  }
+
+  /*
+   * Linien zeichnen sich beim Scrollen: Die Länge folgt der Position auf dem Bildschirm.
+   * Eine Linie beginnt zu wachsen, wenn sie unten ins Bild kommt, und ist ganz, wenn sie etwa in der Mitte ist.
+   */
+  if (document.body.classList.contains('anim') && !reduceMotion) {
+    var lines = Array.prototype.slice.call(document.querySelectorAll('.text-toggle, .site-footer'));
+    if (lines.length) {
+      document.body.classList.add('lines-scroll');
+      var ticking2 = false;
+      var drawLines = function () {
+        ticking2 = false;
+        var h = window.innerHeight;
+        lines.forEach(function (l) {
+          var r = l.getBoundingClientRect();
+          var y = l.classList.contains('site-footer') ? r.top : r.bottom; // wo die Linie liegt
+          var p = Math.min(1, Math.max(0, (h - y) / (h * 0.5)));
+          l.style.setProperty('--line-p', p.toFixed(3));
+        });
+      };
+      window.addEventListener('scroll', function () {
+        if (!ticking2) { ticking2 = true; requestAnimationFrame(drawLines); }
+      }, { passive: true });
+      window.addEventListener('resize', drawLines);
+      drawLines();
+    }
+  }
+
   /* Kontakt-Knopf unten rechts: sichtbar ab dem ersten Scrollen, versteckt sobald Footer oder Kontaktformular zu sehen ist */
   var floatContact = document.querySelector('[data-float-contact]');
   if (floatContact) {

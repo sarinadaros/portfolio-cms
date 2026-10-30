@@ -1519,14 +1519,17 @@ a.tool:hover .tool__name {
 /* Text aufklappbar: Überschrift mit Pfeil (zu: nach unten, offen: nach oben), nur eine feine Linie darunter (ruhiger).
    Stehen mehrere untereinander, rücken sie ohne Abstand zusammen, auch in Spalten und auf dem Handy. */
 .text-toggle {
-  border-bottom: 1px solid var(--line);
+  /* Linie als Hintergrund gezeichnet: so kann sie beim Scrollen von links nach rechts wachsen (Animationen)
+     und beim Aufklappen zum kurzen Strich werden */
+  --line-w: 100%;
+  padding-bottom: 1px;
+  background: linear-gradient(var(--line), var(--line)) left bottom / var(--line-w) 1px no-repeat;
+  transition: background-size 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Zugeklappt: ganze Linie. Aufgeklappt: statt der ganzen Linie ein kurzer Strich (ein Neuntel lang) unter dem Text.
-   Als Hintergrund gezeichnet, weil ::after bei <details> nicht in jedem Browser erscheint. */
+/* Zugeklappt: ganze Linie. Aufgeklappt: statt der ganzen Linie ein kurzer Strich (ein Neuntel lang) unter dem Text. */
 .text-toggle[open] {
-  border-bottom-color: transparent;
-  background: linear-gradient(var(--line), var(--line)) left bottom / 11.111% 1px no-repeat; /* ein Neuntel (ein Drittel von einem Drittel) */
+  --line-w: 11.111%; /* ein Neuntel (ein Drittel von einem Drittel) */
 }
 
 .block:has(> .text-toggle) + .block:has(> .text-toggle),
@@ -1599,6 +1602,37 @@ a.tool:hover .tool__name {
 
 .text-toggle .prose {
   padding-bottom: var(--space-m);
+}
+
+/* Animationen beim Scrollen (Einstellungen → Animationen). site.js gibt Blöcken die Klasse «reveal»
+   und beim Erscheinen «is-in». Ohne JavaScript bleibt alles normal sichtbar. */
+.anim .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0s);
+}
+
+.anim .reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Linien zeichnen sich beim Scrollen: so lang, wie weit man gescrollt hat (site.js setzt --line-p von 0 bis 1).
+   Aufgeklappte Texte behalten ihren kurzen Strich. */
+.anim.lines-scroll .text-toggle:not([open]) {
+  --line-w: calc(var(--line-p, 1) * 100%);
+  transition: background-size 0.15s linear;
+}
+
+.anim.lines-scroll .site-footer {
+  border-top-color: transparent;
+  background: linear-gradient(var(--accent), var(--accent)) left top / calc(var(--line-p, 1) * 100%) 1px no-repeat;
+}
+
+.anim .site-footer.reveal {
+  opacity: 1;
+  transform: none;
 }
 
 /* 6. Sonstiges ------------------------------------------------------- */
@@ -1719,7 +1753,7 @@ a.tool:hover .tool__name {
 /* 8. Footer ---------------------------------------------------------- */
 
 .site-footer {
-  border-top: 1px solid var(--accent); /* Trennlinie zum Footer in der Akzentfarbe */
+  border-top: 1px solid var(--accent); /* Trennlinie zum Footer in der Akzentfarbe (mit Animationen: zeichnet sich) */
   padding-block: var(--space-m);
 }
 

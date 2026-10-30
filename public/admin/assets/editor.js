@@ -1270,13 +1270,13 @@
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto', valign: 'start', overlap: 'none', align: 'left' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto', valign: 'start', overlap: 'none', align: 'left', anim: 'auto' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none' || s.align !== 'left';
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none' || s.align !== 'left' || s.anim !== 'auto';
       toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
     // Kleine Überschrift einer Gruppe im Fenster (Raster, Hintergrund, Abstand)
@@ -1317,6 +1317,8 @@
       group('Abstand');
       opts.appendChild(selectField(s, 'pt', 'Oben', spaceOptions, mark));
       opts.appendChild(selectField(s, 'pb', 'Unten', spaceOptions, mark));
+      group('Animation');
+      opts.appendChild(selectField(s, 'anim', 'Beim Scrollen', [['auto', 'Einblenden (wie in den Einstellungen)'], ['none', 'Keine Animation']], mark));
       mark();
     };
     fill();

@@ -66,6 +66,8 @@ function setting_defaults(): array
         'header_sticky' => true,
         // Kleiner «Kontakt»-Knopf unten rechts, erscheint beim Scrollen (führt zur Seite mit dem Kontaktformular)
         'float_contact' => true,
+        // Animationen beim Scrollen (Einblenden, Linien zeichnen sich)
+        'animations' => true,
 
         // Frühere Footer-Einstellung: nur noch für die Übernahme in den Block-Footer (footer_default_blocks())
         'socials' => [],

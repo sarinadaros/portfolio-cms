@@ -37,6 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'noindex' => !empty($_POST['noindex']),
         'float_contact' => !empty($_POST['float_contact']),
+        'animations' => !empty($_POST['animations']),
     ]);
     flash('Einstellungen gespeichert.');
     redirect(url('admin/settings.php'));
@@ -98,6 +99,12 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
     <div class="panel__head"><h2>Kontakt-Knopf</h2></div>
     <label class="check"><input type="checkbox" name="float_contact" value="1" <?= $chk('float_contact') ?>> Kleinen Knopf «Kontakt» unten rechts zeigen</label>
     <p class="hint">Erscheint beim ersten Scrollen auf allen Seiten und Projekten und verschwindet wieder beim Footer. Nicht auf der Kontaktseite selbst. Führt zur Seite mit dem Kontaktformular.</p>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Animationen</h2></div>
+    <label class="check"><input type="checkbox" name="animations" value="1" <?= $chk('animations') ?>> Beim Scrollen sanft einblenden, feine Linien zeichnen sich, weiche Übergänge zwischen den Seiten</label>
+    <p class="hint">Gilt für die ganze Website. Einzelne Blöcke kannst du in ihren Einstellungen ausnehmen («Keine Animation»). Wer auf dem Computer «Bewegung reduzieren» eingestellt hat, sieht keine Animationen.</p>
   </section>
 
   <?php /* Englisch ist ausgeblendet (nicht gebraucht). Zum Einschalten: 'english_enabled' in inc/settings.php auf true setzen. */ ?>

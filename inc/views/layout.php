@@ -14,6 +14,9 @@ $favicon = media_get((int) setting('favicon_id'));
 $logo = media_get((int) setting('logo_id'), 'image');
 
 $bodyClass = 'view-' . $view;
+if (setting('animations')) {
+    $bodyClass .= ' anim'; // Animationen beim Scrollen (site.js, site.css «Animationen»)
+}
 if (setting('header_sticky')) {
     $bodyClass .= ' header-sticky';
 }

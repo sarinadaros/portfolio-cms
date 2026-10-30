@@ -104,6 +104,8 @@ function normalize_block_style(array $s): array
         'overlap' => pick($s['overlap'] ?? '', ['none', 'left', 'right'], 'none'),
         // Ausrichtung des Inhalts im Block: linksbündig (Standard), mittig oder rechtsbündig
         'align' => pick($s['align'] ?? '', ['left', 'center', 'right'], 'left'),
+        // Animation beim Scrollen: auto = wie in den Einstellungen, none = dieser Block bleibt ruhig
+        'anim' => pick($s['anim'] ?? '', ['auto', 'none'], 'auto'),
     ];
 }
 
@@ -390,6 +392,9 @@ function block_style_classes(array $s): string
     }
     if ($s['align'] !== 'left') {
         $classes .= ' ta-' . $s['align'];
+    }
+    if ($s['anim'] === 'none') {
+        $classes .= ' no-anim';
     }
     if ($s['span'] !== 'full') {
         $classes .= ' span-' . $s['span'];

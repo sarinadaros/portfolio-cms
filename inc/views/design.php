@@ -102,6 +102,16 @@ foreach ($styles as $st) {
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
 }
 <?= $customClasses ?>
+<?php if (setting('animations')): ?>
+/* Weiche Seitenübergänge: beim Klick auf einen Link blendet die neue Seite sanft über (neuere Browser;
+   ältere wechseln einfach normal). Ein/Aus mit «Animationen» in den Einstellungen. */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.35s; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+<?php endif; ?>
 <?php foreach (extra_colors() as $c): // Schriftfarbe im Text, z. B. .c-x-terracotta ?>
 .c-<?= e($c['key']) ?> { color: var(--<?= e($c['key']) ?>); }
 <?php endforeach; ?>
