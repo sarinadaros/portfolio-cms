@@ -130,6 +130,7 @@
       // Projekt-Karussell (nur Bilder): stufenlos mit dem Rad mitlaufen, an den Enden unsichtbar umhängen (Endlos-Schleife).
       // Video-Karussell: schrittweise, weil verschobene Videos neu laden.
       var wheelTimer = null;
+      var boost = function () {}; // wird beim laufenden Band unten gesetzt
       var keepLoop = function () {
         var w = step();
         if (track.scrollLeft + track.clientWidth >= track.scrollWidth - w / 2) {
@@ -145,6 +146,8 @@
         if (Math.abs(delta) < 1) return; // waagrecht wischen macht der Browser selbst
         e.preventDefault();
         if (!slider.hasAttribute('data-slider-loop')) { slide(delta > 0 ? 1 : -1); return; }
+        // Laufendes Band: Scrollen gibt Schwung (nach unten schneller vorwärts, nach oben zurück)
+        if (slider.classList.contains('is-running')) { boost(delta); return; }
         // Während des Drehens: ohne Einrasten und ohne Animation, damit es direkt der Hand folgt
         track.style.scrollSnapType = 'none';
         track.style.scrollBehavior = 'auto';
@@ -173,18 +176,23 @@
         var factor = 1;
         var pausedUntil = 0;
         var rest = 0;           // Bruchteile eines Pixels sammeln, damit es gleichmässig läuft
+        var extra = 0;          // Schwung vom Scrollen, klingt langsam wieder ab
+        boost = function (delta) {
+          extra = Math.max(-40, Math.min(40, extra + delta * 0.12));
+        };
         var pause = function (ms) { pausedUntil = Date.now() + ms; };
         slider.addEventListener('mouseenter', function () { factor = 0.4; });
         slider.addEventListener('mouseleave', function () { factor = 1; });
         slider.addEventListener('click', function (e) { if (e.target.closest('[data-slider-prev], [data-slider-next]')) pause(1200); });
-        track.addEventListener('wheel', function () { pause(1200); }, { passive: true });
         track.addEventListener('touchstart', function () { pause(3000); }, { passive: true });
         track.addEventListener('focusin', function () { pause(4000); });
         var run = function () {
-          if (Date.now() > pausedUntil && !document.hidden) {
-            rest += speed * factor;
-            var px = Math.floor(rest);
-            if (px > 0) {
+          extra *= 0.94; // Schwung nimmt ab, bis wieder das normale Tempo gilt
+          if (Math.abs(extra) < 0.05) extra = 0;
+          if ((Date.now() > pausedUntil || extra !== 0) && !document.hidden) {
+            rest += speed * factor + extra;
+            var px = rest > 0 ? Math.floor(rest) : Math.ceil(rest);
+            if (px !== 0) {
               rest -= px;
               track.style.scrollSnapType = 'none';
               track.style.scrollBehavior = 'auto';
