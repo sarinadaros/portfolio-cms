@@ -36,6 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'meta_description' => clean_tr($_POST['meta_description'] ?? []),
         'share_image_id' => (int) ($_POST['share_image_id'] ?? 0),
         'noindex' => !empty($_POST['noindex']),
+        'float_contact' => !empty($_POST['float_contact']),
     ]);
     flash('Einstellungen gespeichert.');
     redirect(url('admin/settings.php'));
@@ -91,6 +92,12 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
     <div class="settings-grid">
       <?= admin_media_pick('share_image_id', (int) $s['share_image_id'], 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
     </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel__head"><h2>Kontakt-Knopf</h2></div>
+    <label class="check"><input type="checkbox" name="float_contact" value="1" <?= $chk('float_contact') ?>> Kleinen Knopf «Kontakt» unten rechts zeigen</label>
+    <p class="hint">Erscheint beim ersten Scrollen auf allen Seiten und Projekten und verschwindet wieder beim Footer. Nicht auf der Kontaktseite selbst. Führt zur Seite mit dem Kontaktformular.</p>
   </section>
 
   <?php /* Englisch ist ausgeblendet (nicht gebraucht). Zum Einschalten: 'english_enabled' in inc/settings.php auf true setzen. */ ?>

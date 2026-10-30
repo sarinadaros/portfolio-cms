@@ -1681,6 +1681,51 @@ figcaption,
 }
 
 /* Leiste nur für dich, wenn du eingeloggt bist */
+/* Kontakt-Knopf unten rechts: dunkel wie der Hero-Button, erscheint beim Scrollen (site.js) */
+.float-contact {
+  position: fixed;
+  right: var(--space-s);
+  bottom: var(--space-s);
+  z-index: 40;
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  opacity: 0;
+  transform: translateY(1rem);
+  pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease, background 0.2s, color 0.2s;
+}
+
+.float-contact {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.float-contact__heart {
+  width: 1.05em;
+  height: 1.05em;
+  flex: none;
+}
+
+.float-contact.is-visible {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.float-contact:hover,
+.float-contact:focus-visible {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Angemeldet: über der Admin-Leiste */
+.float-contact--admin {
+  bottom: calc(var(--space-s) + 3.5rem);
+}
+
 .admin-bar {
   position: fixed;
   right: 1rem;

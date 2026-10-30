@@ -234,6 +234,26 @@
     });
   });
 
+  /* Kontakt-Knopf unten rechts: sichtbar ab dem ersten Scrollen, versteckt sobald Footer oder Kontaktformular zu sehen ist */
+  var floatContact = document.querySelector('[data-float-contact]');
+  if (floatContact) {
+    var nearEnd = false;
+    var showFloat = function () {
+      floatContact.classList.toggle('is-visible', window.scrollY > 40 && !nearEnd); // schon beim ersten Scrollen
+    };
+    if ('IntersectionObserver' in window) {
+      var seen = new Set();
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) { if (en.isIntersecting) seen.add(en.target); else seen.delete(en.target); });
+        nearEnd = seen.size > 0;
+        showFloat();
+      });
+      document.querySelectorAll('.site-footer, [data-contact]').forEach(function (el) { io.observe(el); });
+    }
+    window.addEventListener('scroll', showFloat, { passive: true });
+    showFloat();
+  }
+
   /* Kontaktformular (Formspree): senden ohne Seitenwechsel, Meldung direkt im Formular */
   document.querySelectorAll('[data-contact]').forEach(function (form) {
     var status = form.querySelector('.contact__status');

@@ -109,6 +109,17 @@ if (setting('header_sticky')) {
   <?= render_blocks(footer_blocks()) ?>
 </footer>
 
+<?php
+// Kontakt-Knopf unten rechts: nur mit Kontaktseite, nicht auf der Kontaktseite selbst (Ein-/Ausblenden in site.js)
+$contactUrl = setting('float_contact') ? contact_page_url() : '';
+if ($contactUrl !== '' && (!$entry || entry_url($entry) !== $contactUrl)): ?>
+  <a class="float-contact button button--primary<?= $admin ? ' float-contact--admin' : '' ?>" href="<?= e($contactUrl) ?>" data-float-contact>
+    <?php // Herz aus dem Logo, in der Farbe der Schrift ?>
+    <svg class="float-contact__heart" viewBox="0 0 23.39 24.17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22.59,14.65c-2.14,4.52-7,6.88-11.52,8.55-1.5.55-3.01.93-4.59.98-3.890.12-5.19-4.05-5.83-7.47C-.12,12.6-.54,8.14,1.35,4.29c.83-1.68,2.01-3.1,3.67-3.870,1.38-.64,2.85-.58,4.11.31,2.15,1.5,3.24,3.95,4.15,6.36,2.53-.53,5.28-.95,7.63.12,2.91,1.24,2.94,4.77,1.68,7.43Z"/></svg>
+    <span><?= e(t('contact')) ?></span>
+  </a>
+<?php endif; ?>
+
 <?php if ($admin): ?>
   <?php // Leiste unten rechts, nur wenn du angemeldet bist ?>
   <div class="admin-bar">
