@@ -230,6 +230,9 @@ figcaption,
 .block-row {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* Freie Plätze auffüllen: Ein Block mit «Position: Rechts» rückt neben den Block links daneben,
+     auch wenn in der Liste noch ein anderer Block dazwischen steht */
+  grid-auto-flow: row dense;
   gap: var(--space-m);
   align-items: start;
   max-width: calc(var(--content-width) + 2 * var(--gutter));
@@ -267,6 +270,40 @@ figcaption,
 .block-row > .span-twothirds.start-2 { grid-column: 3 / span 4; }
 .block-row > .span-half.start-1 { grid-column: 1 / span 3; }
 .block-row > .span-half.start-2 { grid-column: 4 / span 3; }
+
+/* Ausrichtung des Inhalts (Einstellungen des Blocks → Ausrichtung): mittig oder rechtsbündig.
+   Texte mit Textbreite rücken dabei mit (statt links stehen zu bleiben). */
+.block.ta-center { text-align: center; }
+.block.ta-right { text-align: right; }
+
+.block.ta-center > *,
+.block.ta-center .prose,
+.block.ta-center .slider,
+.block.ta-center .media {
+  margin-inline: auto;
+}
+
+.block.ta-right > *,
+.block.ta-right .prose {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.block.ta-center .buttons,
+.block.ta-center .link-list,
+.block.ta-center .contact__actions { justify-content: center; }
+.block.ta-right .buttons,
+.block.ta-right .link-list,
+.block.ta-right .contact__actions { justify-content: flex-end; }
+
+/* Listen behalten ihre Punkte links, damit sie lesbar bleiben */
+.block.ta-center .prose ul,
+.block.ta-center .prose ol,
+.block.ta-right .prose ul,
+.block.ta-right .prose ol {
+  text-align: left;
+  display: inline-block;
+}
 
 /* Vertikale Ausrichtung in einer Zeile (Einstellungen des Blocks → Vertikal) */
 .block-row > .valign-center { align-self: center; }
@@ -876,7 +913,8 @@ figcaption,
   background: var(--accent);
   color: var(--bg);
   font-family: var(--h3-font);
-  font-size: var(--h3-size);
+  font-size: var(--lead-size); /* etwas kleiner als H3, damit auch lange Titel gut ins Bild passen */
+  line-height: 1.25;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
@@ -921,6 +959,11 @@ figcaption,
   flex: 0 0 min(calc((100% - 2 * var(--gap)) / 3), var(--slide-w, 40vh));
 }
 
+/* Laufendes Projekt-Karussell: kein Einrasten, sonst würde das Band immer wieder zurückspringen */
+.slider.is-running .slider__track {
+  scroll-snap-type: none !important;
+}
+
 /* Wenige Videos: mittig statt links */
 .slider--multi .slider__slide:first-child { margin-left: auto; }
 .slider--multi .slider__slide:last-child { margin-right: auto; }
@@ -946,20 +989,26 @@ figcaption,
   display: none; /* Karussells ohne Nummer, nur Pfeile */
 }
 
+/* Gleicher Pfeil wie bei der Galerie (zwei feine Linien, ohne Kreis), nur seitlich neben den Bildern */
 .slider--projects .slider__btn {
   position: absolute;
   top: 50%;
   z-index: 2;
-  width: 2.75rem;
-  height: 2.75rem;
   transform: translateY(-50%);
-  border-radius: 50%;
-  background: var(--bg);
-  border: 1px solid var(--line);
 }
 
-.slider--projects .slider__btn--prev { left: calc(var(--space-s) * -0.5); }
-.slider--projects .slider__btn--next { right: calc(var(--space-s) * -0.5); }
+.slider--projects .slider__btn--prev { left: calc(-2.5rem - var(--space-s) * 0.25); }
+.slider--projects .slider__btn--next { right: calc(-2.5rem - var(--space-s) * 0.25); }
+
+/* Wenig Platz neben dem Karussell (Tablet, Handy): Pfeile auf den Bildrand, auf heller Fläche */
+@media (max-width: 1100px) {
+  .slider--projects .slider__btn--prev { left: 0; }
+  .slider--projects .slider__btn--next { right: 0; }
+
+  .slider--projects .slider__btn {
+    background: var(--bg);
+  }
+}
 
 .slider--projects.gallery--titles-below .slider__btn {
   top: calc(50% - 1rem); /* Titel unter dem Bild: Pfeile auf Bildhöhe */
@@ -1347,6 +1396,13 @@ figcaption,
   min-height: 8rem;
 }
 
+/* Beispieltext in den Feldern: Textfarbe, aber deutlich heller, damit er nicht wie ausgefüllt wirkt */
+.contact__field input::placeholder,
+.contact__field textarea::placeholder {
+  color: var(--text);
+  opacity: 0.45;
+}
+
 .contact__field input:focus,
 .contact__field textarea:focus {
   outline: 2px solid var(--link);
@@ -1591,8 +1647,9 @@ figcaption,
   padding-block: var(--space-m);
 }
 
-/* Erster Block im Footer ohne Abstand nach oben */
-.site-footer > .block:first-child {
+/* Erster Block (oder erste Zeile mit Blöcken nebeneinander) im Footer ohne Abstand nach oben */
+.site-footer > .block:first-child,
+.site-footer > .block-row:first-child {
   margin-top: 0;
 }
 
@@ -1609,6 +1666,15 @@ figcaption,
 .link-list a {
   text-decoration: none;
 }
+
+/* Links untereinander (Block «Links» → «Untereinander»); Ausrichtung rechts/mittig kommt aus den Einstellungen */
+.link-list--stack {
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.block.ta-right .link-list--stack { align-items: flex-end; }
+.block.ta-center .link-list--stack { align-items: center; }
 
 .copyright {
   margin: 0;

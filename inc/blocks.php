@@ -101,6 +101,8 @@ function normalize_block_style(array $s): array
         // Nur in einer Zeile mit anderen Blöcken: vertikale Ausrichtung und Überlappen des Nachbarn
         'valign' => pick($s['valign'] ?? '', ['start', 'center', 'end'], 'start'),
         'overlap' => pick($s['overlap'] ?? '', ['none', 'left', 'right'], 'none'),
+        // Ausrichtung des Inhalts im Block: linksbündig (Standard), mittig oder rechtsbündig
+        'align' => pick($s['align'] ?? '', ['left', 'center', 'right'], 'left'),
     ];
 }
 
@@ -247,7 +249,8 @@ function normalize_block(string $type, array $d): array
                     'preview' => !empty($item['preview']), // Figma-Link: als Vorschau einbetten
                 ];
             }
-            return ['items' => $items];
+            // Anordnung der Links: nebeneinander (Standard) oder untereinander
+            return ['items' => $items, 'stack' => !empty($d['stack'])];
 
         case 'copyright':
             return ['name' => clean_tr($d['name'] ?? '')];
@@ -359,6 +362,9 @@ function block_style_classes(array $s): string
     }
     if ($s['pb'] !== 'auto') {
         $classes .= ' pb-' . $s['pb'];
+    }
+    if ($s['align'] !== 'left') {
+        $classes .= ' ta-' . $s['align'];
     }
     if ($s['span'] !== 'full') {
         $classes .= ' span-' . $s['span'];
@@ -504,18 +510,26 @@ function render_block(array $block): string
                         . '</figure>';
                     continue;
                 }
-                // Ohne Text: Adresse anzeigen (bei E-Mail ohne «mailto:»)
                 $label = tr($item['label'] ?? []);
-                if ($label === '') {
-                    $label = preg_replace('~^mailto:~i', '', $item['url']);
-                }
+                $url = $item['url'];
                 $newTab = !empty($item['new_tab']) ? ' target="_blank" rel="noopener noreferrer"' : '';
-                $inner .= '<li><a href="' . e($item['url']) . '"' . $newTab . '>' . e($label) . '</a></li>';
+                // E-Mail-Adresse: nicht zeigen (Schutz vor Spam), sondern zur Seite mit dem Kontaktformular verlinken
+                $contact = str_starts_with(strtolower($url), 'mailto:') ? contact_page_url() : '';
+                if ($contact !== '') {
+                    $url = $contact;
+                    $label = $label !== '' && !str_contains($label, '@') ? $label : t('contact');
+                    $newTab = '';
+                }
+                // Ohne Text: Adresse anzeigen (bei E-Mail ohne «mailto:»)
+                if ($label === '') {
+                    $label = preg_replace('~^mailto:~i', '', $url);
+                }
+                $inner .= '<li><a href="' . e($url) . '"' . $newTab . '>' . e($label) . '</a></li>';
             }
             if ($inner === '' && $previews === '') {
                 return '';
             }
-            $inner = ($inner !== '' ? '<ul class="link-list">' . $inner . '</ul>' : '') . $previews;
+            $inner = ($inner !== '' ? '<ul class="link-list' . (!empty($d['stack']) ? ' link-list--stack' : '') . '">' . $inner . '</ul>' : '') . $previews;
             $width = 'wide';
             break;
 
@@ -769,6 +783,24 @@ function render_hero(array $d): string
 }
 
 /** Testimonial: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */
+/** Adresse der ersten veröffentlichten Seite mit einem Kontaktformular (mit Formspree-Adresse), sonst leer */
+function contact_page_url(): string
+{
+    static $url = null;
+    if ($url === null) {
+        $url = '';
+        foreach (entries('page') as $page) {
+            foreach ($page['blocks'] as $b) {
+                if (($b['type'] ?? '') === 'contact' && !empty($b['data']['endpoint'])) {
+                    $url = entry_url($page);
+                    break 2;
+                }
+            }
+        }
+    }
+    return $url;
+}
+
 /**
  * Kontaktformular: schickt Name, E-Mail und Nachricht an Formspree. Mit JavaScript ohne Seitenwechsel
  * (site.js, Meldung «Danke» direkt im Formular), ohne JavaScript normal per Formular.
@@ -793,9 +825,10 @@ function render_contact(array $d): string
     $field = fn (string $name, string $label, string $input) => '<label class="contact__field"><span>' . e($label) . '</span>' . $input . '</label>';
     return $html . '<form class="contact" action="' . e($endpoint) . '" method="POST" data-contact'
         . ' data-sending="' . e(t('contact_sending')) . '" data-thanks="' . e(t('contact_thanks')) . '" data-error="' . e(t('contact_error')) . '">'
-        . $field('name', t('contact_name'), '<input type="text" name="name" required maxlength="100" autocomplete="name">')
-        . $field('email', t('contact_email'), '<input type="email" name="email" required maxlength="200" autocomplete="email">')
-        . $field('message', t('contact_message'), '<textarea name="message" required rows="6" maxlength="5000"></textarea>')
+        // Beispieltexte (placeholder) zeigen, was in die Felder gehört; sie verschwinden beim Tippen
+        . $field('name', t('contact_name'), '<input type="text" name="name" required maxlength="100" autocomplete="name" placeholder="' . e(t('contact_name_ph')) . '">')
+        . $field('email', t('contact_email'), '<input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="' . e(t('contact_email_ph')) . '">')
+        . $field('message', t('contact_message'), '<textarea name="message" required rows="6" maxlength="5000" placeholder="' . e(t('contact_message_ph')) . '"></textarea>')
         . '<input type="text" name="_gotcha" class="contact__trap" tabindex="-1" autocomplete="off" aria-hidden="true">'
         . '<div class="contact__actions"><button type="submit" class="button button--primary">' . e($button) . '</button>'
         . '<p class="contact__status" role="status" aria-live="polite"></p></div>'

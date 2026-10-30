@@ -127,14 +127,78 @@
 
       // Mausrad über den Bildern blättert das Karussell (nach unten = weiter, nach oben = zurück).
       // Waagrechtes Wischen auf dem Trackpad macht der Browser selbst.
+      // Projekt-Karussell (nur Bilder): stufenlos mit dem Rad mitlaufen, an den Enden unsichtbar umhängen (Endlos-Schleife).
+      // Video-Karussell: schrittweise, weil verschobene Videos neu laden.
+      var wheelTimer = null;
+      var keepLoop = function () {
+        var w = step();
+        if (track.scrollLeft + track.clientWidth >= track.scrollWidth - w / 2) {
+          track.appendChild(track.firstElementChild);
+          track.scrollLeft -= w;
+        } else if (track.scrollLeft <= w / 2) {
+          track.insertBefore(track.lastElementChild, track.firstElementChild);
+          track.scrollLeft += w;
+        }
+      };
       track.addEventListener('wheel', function (e) {
-        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || Math.abs(e.deltaY) < 4) return;
+        var delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : 0;
+        if (Math.abs(delta) < 1) return; // waagrecht wischen macht der Browser selbst
         e.preventDefault();
-        slide(e.deltaY > 0 ? 1 : -1);
+        if (!slider.hasAttribute('data-slider-loop')) { slide(delta > 0 ? 1 : -1); return; }
+        // Während des Drehens: ohne Einrasten und ohne Animation, damit es direkt der Hand folgt
+        track.style.scrollSnapType = 'none';
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft += delta;
+        keepLoop();
+        clearTimeout(wheelTimer);
+        wheelTimer = setTimeout(function () {
+          if (slider.classList.contains('is-running')) return; // Endlos-Band läuft einfach weiter
+          // Nach dem Drehen sanft auf das nächste Projekt einrasten
+          track.style.scrollBehavior = '';
+          var w = step();
+          track.scrollTo({ left: Math.round(track.scrollLeft / w) * w, behavior: 'smooth' });
+          setTimeout(function () { track.style.scrollSnapType = ''; }, 400);
+        }, 160);
       }, { passive: false });
 
+      /*
+       * Projekt-Karussell als Endlos-Band: läuft ständig langsam nach links weiter, ohne anzuhalten.
+       * Beim Darüberfahren etwas langsamer (damit man ein Projekt anklicken kann), nach Pfeil, Mausrad
+       * oder Wischen kurz Pause, dann geht es weiter. Wer «Bewegung reduzieren» eingestellt hat: kein Laufen.
+       */
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (slider.hasAttribute('data-slider-loop') && !reduced && !nav.hidden) {
+        slider.classList.add('is-running');
+        var speed = 0.6;        // Pixel pro Bild (bei 60 Bildern pro Sekunde etwa 36 px/s)
+        var factor = 1;
+        var pausedUntil = 0;
+        var rest = 0;           // Bruchteile eines Pixels sammeln, damit es gleichmässig läuft
+        var pause = function (ms) { pausedUntil = Date.now() + ms; };
+        slider.addEventListener('mouseenter', function () { factor = 0.4; });
+        slider.addEventListener('mouseleave', function () { factor = 1; });
+        slider.addEventListener('click', function (e) { if (e.target.closest('[data-slider-prev], [data-slider-next]')) pause(1200); });
+        track.addEventListener('wheel', function () { pause(1200); }, { passive: true });
+        track.addEventListener('touchstart', function () { pause(3000); }, { passive: true });
+        track.addEventListener('focusin', function () { pause(4000); });
+        var run = function () {
+          if (Date.now() > pausedUntil && !document.hidden) {
+            rest += speed * factor;
+            var px = Math.floor(rest);
+            if (px > 0) {
+              rest -= px;
+              track.style.scrollSnapType = 'none';
+              track.style.scrollBehavior = 'auto';
+              track.scrollLeft += px;
+              keepLoop();
+            }
+          }
+          requestAnimationFrame(run);
+        };
+        requestAnimationFrame(run);
+      }
+
       // Projekt-Karussell: Maus über einem Pfeil = läuft von selbst weiter, solange die Maus dort bleibt
-      if (slider.hasAttribute('data-slider-loop')) {
+      if (slider.hasAttribute('data-slider-loop') && !slider.classList.contains('is-running')) {
         var hoverTimer = null;
         var stopHover = function () { clearInterval(hoverTimer); hoverTimer = null; };
         [['[data-slider-prev]', -1], ['[data-slider-next]', 1]].forEach(function (pair) {

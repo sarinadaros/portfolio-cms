@@ -930,7 +930,8 @@
           d.items.length < 20 ? el('button', { type: 'button', class: 'btn btn--small', text: '+ Link', onclick: function () {
             d.items.push({ label: { de: '', en: '' }, url: '', new_tab: false }); markDirty(); rerender();
           } }) : null,
-          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: einfach die Adresse eintragen, z. B. hallo@sarinadaros.ch. Ohne Text wird die Adresse angezeigt. Figma: Link aus «Teilen» kopieren und «Als Vorschau einbetten» wählen; in Figma muss «Jeder mit dem Link» Zugriff haben. Hinweis: Figma kann dabei Cookies setzen (in der Datenschutzerklärung erwähnen).' })
+          checkField(d, 'stack', 'Links untereinander statt nebeneinander'),
+          el('p', { class: 'hint', text: 'Eigene Seite: /kuerzel (z. B. /impressum). E-Mail: einfach die Adresse eintragen, z. B. hallo@sarinadaros.ch – gibt es eine veröffentlichte Seite mit Kontaktformular, führt der Link dorthin und die Adresse bleibt verborgen (Schutz vor Spam). Ohne Text wird die Adresse angezeigt. Figma: Link aus «Teilen» kopieren und «Als Vorschau einbetten» wählen; in Figma muss «Jeder mit dem Link» Zugriff haben. Hinweis: Figma kann dabei Cookies setzen (in der Datenschutzerklärung erwähnen).' })
         ];
       },
       summary: function (d) { return d.items.map(function (l) { return tr(l.label).de || l.url; }).filter(Boolean).join(' · '); }
@@ -1225,13 +1226,13 @@
    */
   var spaceOptions = [['auto', 'Automatisch'], ['0', 'Kein'], ['s', 'Klein'], ['m', 'Mittel'], ['l', 'Gross']];
   function styleBox(block) {
-    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto', valign: 'start', overlap: 'none' }, block.style || {});
+    block.style = Object.assign({ bg: 'none', bg_mode: 'band', pt: 'auto', pb: 'auto', span: 'full', start: 'auto', valign: 'start', overlap: 'none', align: 'left' }, block.style || {});
     var s = block.style;
     var opts = el('div', { class: 'style-pop__panel' });
     var toggle = el('summary', { class: 'style-pop__toggle', title: 'Hintergrund und Abstände' });
     // «•» zeigt, dass etwas vom Standard abweicht
     var mark = function () {
-      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none';
+      var changed = s.bg !== 'none' || s.pt !== 'auto' || s.pb !== 'auto' || s.span !== 'full' || s.start !== 'auto' || s.valign !== 'start' || s.overlap !== 'none' || s.align !== 'left';
       toggle.textContent = 'Einstellungen' + (changed ? ' •' : '');
     };
     // Kleine Überschrift einer Gruppe im Fenster (Raster, Hintergrund, Abstand)
@@ -1251,12 +1252,14 @@
         half: [['auto', 'Automatisch'], ['1', 'Links'], ['2', 'Rechts']]
       }[s.span];
       if (starts) {
-        opts.appendChild(selectField(s, 'start', 'Beginnt in', starts, function () { markDirty(); render(block.id); }));
+        opts.appendChild(selectField(s, 'start', 'Position', starts, function () { markDirty(); render(block.id); }));
         // Nur neben anderen Blöcken sinnvoll: Ausrichtung in der Höhe und Überlappen des Nachbarn
         opts.appendChild(selectField(s, 'valign', 'Vertikal', [['start', 'Oben'], ['center', 'Mitte'], ['end', 'Unten']], mark));
         opts.appendChild(selectField(s, 'overlap', 'Überlappen', [['none', 'Kein'], ['left', 'Ragt nach links'], ['right', 'Ragt nach rechts']], mark));
         opts.appendChild(el('p', { class: 'hint style-pop__wide', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
       }
+      // Ausrichtung des Inhalts: gilt bei jeder Breite (bei Hälfte/Drittel innerhalb der Spalte)
+      opts.appendChild(selectField(s, 'align', 'Ausrichtung', [['left', 'Linksbündig'], ['center', 'Mittig'], ['right', 'Rechtsbündig']], mark));
       group('Hintergrund');
       opts.appendChild(selectField(s, 'bg', 'Farbe', [
         ['none', 'Keiner'],
