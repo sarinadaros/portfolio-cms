@@ -269,11 +269,17 @@
       var drawLines = function () {
         ticking2 = false;
         var h = window.innerHeight;
+        var atEnd = window.scrollY + h >= document.documentElement.scrollHeight - 2;
         lines.forEach(function (l) {
           var r = l.getBoundingClientRect();
-          var y = l.classList.contains('site-footer') ? r.top : r.bottom; // wo die Linie liegt
-          var p = Math.min(1, Math.max(0, (h - y) / (h * 0.5)));
-          l.style.setProperty('--line-p', p.toFixed(3));
+          var p;
+          if (l.classList.contains('site-footer')) {
+            // Footer liegt ganz unten: ganz gezeichnet, sobald der Footer fast ganz sichtbar ist (oder am Seitenende)
+            p = atEnd ? 1 : (h - r.top) / Math.max(1, Math.min(r.height * 0.9, h * 0.5));
+          } else {
+            p = (h - r.bottom) / (h * 0.5); // aufklappbare Texte: ganz, wenn die Linie etwa in der Mitte ist
+          }
+          l.style.setProperty('--line-p', Math.min(1, Math.max(0, p)).toFixed(3));
         });
       };
       window.addEventListener('scroll', function () {
