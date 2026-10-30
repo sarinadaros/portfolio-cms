@@ -25,6 +25,7 @@ function block_labels(): array
         'video' => 'Video',
         'gallery' => 'Galerie',
         'all_projects' => 'Alle Projekte',
+        'tools' => 'Tools',
         'links' => 'Links',
         'copyright' => 'Copyright',
         'divider' => 'Trennlinie',
@@ -178,6 +179,8 @@ function normalize_block(string $type, array $d): array
                 'width' => pick($d['width'] ?? '', $widths, 'wide'),
                 // «screen» = bildschirmhoch, das Bild wird dafür zugeschnitten
                 'height' => pick($d['height'] ?? '', ['auto', 'screen'], 'auto'),
+                // Rahmen: feine Linie (Farbe «Linie») oder ohne; bildschirmhohe Bilder hatten bisher immer eine Linie
+                'frame' => pick($d['frame'] ?? (($d['height'] ?? '') === 'screen' ? 'line' : 'none'), ['none', 'line'], 'none'),
                 'caption' => clean_tr($d['caption'] ?? '', true),
                 'caption_style' => $style('caption_style'),
             ];
@@ -186,6 +189,7 @@ function normalize_block(string $type, array $d): array
             return [
                 'media_id' => (int) ($d['media_id'] ?? 0),
                 'side' => pick($d['side'] ?? '', ['left', 'right'], 'left'),
+                'frame' => pick($d['frame'] ?? '', ['none', 'line'], 'none'), // Rahmen ums Bild
                 'html' => clean_tr($d['html'] ?? '', true),
                 'text_style' => $style('text_style'),
             ];
@@ -257,6 +261,27 @@ function normalize_block(string $type, array $d): array
 
         case 'divider':
             return ['width' => pick($d['width'] ?? '', $widths, 'wide')];
+
+        case 'tools':
+            // Tools mit Logo und Name (wie Galerie-Bilder: media_id, caption = Name, url = optionaler Link)
+            $items = [];
+            foreach (block_items($d, 60) as $item) {
+                $mediaId = (int) ($item['media_id'] ?? 0);
+                if ($mediaId > 0) {
+                    $items[] = [
+                        'media_id' => $mediaId,
+                        'caption' => clean_tr($item['caption'] ?? '', true),
+                        'url' => clean_url($item['url'] ?? ''),
+                    ];
+                }
+            }
+            return [
+                'heading' => clean_tr($d['heading'] ?? '', true),
+                'heading_size' => $headingSize(),
+                'items' => $items,
+                'per_row' => max(3, min(10, (int) ($d['per_row'] ?? 6))),
+                'display' => pick($d['display'] ?? '', ['carousel', 'grid'], 'carousel'),
+            ];
 
         case 'contact':
             // Kontaktformular über Formspree: nur echte Formspree-Adressen (https://formspree.io/f/…)
@@ -447,7 +472,8 @@ function render_block(array $block): string
             $width = $d['width'] ?? 'wide';
             $sizes = $width === 'full' ? '100vw' : '(max-width: 1400px) 100vw, 1400px';
             $tall = ($d['height'] ?? 'auto') === 'screen' ? ' media--screen' : '';
-            $inner = '<figure class="media' . $tall . '">' . img_tag($image, $sizes) . figcaption($d) . '</figure>';
+            $frame = ($d['frame'] ?? ($tall !== '' ? 'line' : 'none')) === 'line' ? ' media--frame' : '';
+            $inner = '<figure class="media' . $tall . $frame . '">' . img_tag($image, $sizes) . figcaption($d) . '</figure>';
             break;
 
         case 'image_text':
@@ -457,7 +483,7 @@ function render_block(array $block): string
                 return '';
             }
             $inner = '<div class="image-text image-text--' . e($d['side'] ?? 'left') . '">'
-                . '<figure class="media">' . img_tag($image, '(max-width: 800px) 100vw, 50vw') . '</figure>'
+                . '<figure class="media' . (($d['frame'] ?? 'none') === 'line' ? ' media--frame' : '') . '">' . img_tag($image, '(max-width: 800px) 100vw, 50vw') . '</figure>'
                 . '<div class="prose' . field_style($d, 'text_style') . '">' . $html . '</div>'
                 . '</div>';
             $width = 'wide';
@@ -543,6 +569,14 @@ function render_block(array $block): string
         case 'divider':
             $width = $d['width'] ?? 'wide';
             $inner = '<hr class="divider">';
+            break;
+
+        case 'tools':
+            $inner = render_tools($d);
+            if ($inner === '') {
+                return '';
+            }
+            $width = 'wide';
             break;
 
         case 'contact':
@@ -783,6 +817,41 @@ function render_hero(array $d): string
 }
 
 /** Testimonial: Zitat, Name, «Rolle, Firma», Bild und Link zum Projekt (nur wenn es online ist) */
+/**
+ * Tools: Logo (einfarbig in der Textfarbe, per CSS-Maske) und Name darunter.
+ * Als laufendes Band (wie das Projekt-Karussell) oder als Raster. Logos werden nie zugeschnitten.
+ */
+function render_tools(array $d): string
+{
+    $tiles = [];
+    foreach ($d['items'] ?? [] as $item) {
+        $image = media_get((int) ($item['media_id'] ?? 0), 'image');
+        if (!$image) {
+            continue;
+        }
+        $name = plain_text(tr($item['caption'] ?? []));
+        $logo = '<span class="tool__logo" style="--logo:url(\'' . e(media_src($image, 800)) . '\')" role="img" aria-label="' . e($name !== '' ? $name : tr($image['alt'])) . '"></span>';
+        $label = $name !== '' ? '<span class="tool__name">' . e($name) . '</span>' : '';
+        $tiles[] = ($item['url'] ?? '') !== ''
+            ? '<a class="tool" href="' . e($item['url']) . '" target="_blank" rel="noopener noreferrer">' . $logo . $label . '</a>'
+            : '<div class="tool">' . $logo . $label . '</div>';
+    }
+    if (!$tiles) {
+        return '';
+    }
+    $html = '';
+    $heading = inline_html(tr($d['heading'] ?? []));
+    if ($heading !== '') {
+        $html .= heading_html($heading, (string) ($d['heading_size'] ?? 'l'));
+    }
+    $perRow = max(3, min(10, (int) ($d['per_row'] ?? 6)));
+    if (($d['display'] ?? 'carousel') === 'carousel' && count($tiles) > 1) {
+        $slides = implode('', array_map(fn ($t) => '<div class="slider__slide">' . $t . '</div>', $tiles));
+        return $html . slider_markup($slides, count($tiles), t('tools'), ' slider--multi slider--projects slider--tools', ' data-slider-loop style="--per-row:' . $perRow . '"');
+    }
+    return $html . '<div class="tools-grid" style="--per-row:' . $perRow . '">' . implode('', $tiles) . '</div>';
+}
+
 /** Adresse der ersten veröffentlichten Seite mit einem Kontaktformular (mit Formspree-Adresse), sonst leer */
 function contact_page_url(): string
 {

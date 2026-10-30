@@ -31,6 +31,13 @@
   // Neu hinzugefügte oder duplizierte Blöcke sind offen, damit man sie gleich ausfüllen kann.
   var collapsed = {};
   blocks.forEach(function (b) { if (b && b.id) collapsed[b.id] = true; });
+  // Nach dem Speichern: die Blöcke, die vorher offen waren, wieder offen lassen und an dieselbe Stelle scrollen
+  var keepKey = 'cms_keep_open:' + location.pathname + location.search;
+  var keep = null;
+  try { keep = JSON.parse(sessionStorage.getItem(keepKey) || 'null'); sessionStorage.removeItem(keepKey); } catch (err) { keep = null; }
+  if (keep && Array.isArray(keep.open)) {
+    keep.open.forEach(function (id) { collapsed[id] = false; });
+  }
 
   function markDirty() {
     dirty = true;
@@ -175,38 +182,43 @@
     select.appendChild(el('option', { value: '', text: 'Farbe' }));
     select.appendChild(el('option', { value: 'none', text: 'Standard (keine Farbe)' }));
     colors.forEach(function (c) { select.appendChild(el('option', { value: c[0], text: c[1] })); });
+    // Markierung laufend merken: Beim Öffnen des Dropdowns verliert das Textfeld sonst die Markierung
     var saved = null;
-    var remember = function () {
+    document.addEventListener('selectionchange', function () {
       var sel = window.getSelection();
-      if (sel.rangeCount && area.contains(sel.anchorNode)) saved = sel.getRangeAt(0).cloneRange();
+      if (sel.rangeCount && !sel.isCollapsed && area.contains(sel.anchorNode) && area.contains(sel.focusNode)) {
+        saved = sel.getRangeAt(0).cloneRange();
+      }
+    });
+    // Farb-Spans in einem Stück Text auflösen (Inhalt bleibt)
+    var unwrap = function (root) {
+      Array.prototype.slice.call(root.querySelectorAll('span[class^="c-"]')).forEach(function (sp) {
+        while (sp.firstChild) sp.parentNode.insertBefore(sp.firstChild, sp);
+        sp.remove();
+      });
     };
-    select.addEventListener('mousedown', remember);
-    select.addEventListener('focus', remember);
     select.addEventListener('change', function () {
       var key = select.value;
       select.value = '';
-      if (!saved || saved.collapsed) return;
-      area.focus();
-      var sel = window.getSelection();
-      sel.removeAllRanges();
-      sel.addRange(saved);
+      if (!key || !saved || saved.collapsed || !area.contains(saved.commonAncestorContainer)) return;
+      // Markierten Inhalt herausnehmen, alte Farben darin entfernen und (neu eingefärbt) wieder einsetzen
+      var part = saved.extractContents();
+      var holder = document.createElement('div');
+      holder.appendChild(part);
+      unwrap(holder);
+      var piece = document.createDocumentFragment();
       if (key === 'none') {
-        // Farbe entfernen: Farb-Spans in der Markierung auflösen
-        area.querySelectorAll('span[class^="c-"]').forEach(function (sp) {
-          if (saved.intersectsNode(sp)) sp.replaceWith.apply(sp, Array.prototype.slice.call(sp.childNodes));
-        });
+        while (holder.firstChild) piece.appendChild(holder.firstChild);
       } else {
-        // Browser setzt <font color>, das wird gleich zu <span class="c-…">
-        document.execCommand('styleWithCSS', false, false);
-        document.execCommand('foreColor', false, '#010203');
-        area.querySelectorAll('font[color]').forEach(function (f) {
-          var sp = el('span', { class: 'c-' + key });
-          while (f.firstChild) sp.appendChild(f.firstChild);
-          f.replaceWith(sp);
-        });
+        var sp = el('span', { class: 'c-' + key });
+        while (holder.firstChild) sp.appendChild(holder.firstChild);
+        piece.appendChild(sp);
       }
+      saved.insertNode(piece);
+      area.normalize();
       saved = null;
       sync();
+      markDirty();
     });
     return el('label', { class: 'format-style' }, [select]);
   }
@@ -619,7 +631,9 @@
   }
 
   /** Galerie: mehrere Bilder, sortierbar, mit Bildunterschrift und Alt-Text */
-  function galleryField(d) {
+  // opts.caption: Platzhalter für den Text unter dem Bild (z. B. «Name des Tools»)
+  function galleryField(d, opts) {
+    opts = opts || {};
     d.items = Array.isArray(d.items) ? d.items : [];
     var wrap = el('div', { class: 'field' });
     var grid = el('div', { class: 'gallery-edit' });
@@ -638,7 +652,7 @@
         var m = CMS.media[item.media_id];
         item.caption = tr(item.caption);
         var cap = ['de', 'en'].map(function (lang) {
-          return inlineRte(item.caption, lang, 'Bildunterschrift' + (lang === 'en' ? ' (EN)' : ''), false);
+          return inlineRte(item.caption, lang, (opts.caption || 'Bildunterschrift') + (lang === 'en' ? ' (EN)' : ''), false);
         });
         // Link pro Bild (optional): dann führt ein Klick dorthin statt in die Lightbox
         var linkInput = el('input', { type: 'text', placeholder: 'Link (optional), z. B. /projekt/…', 'aria-label': 'Link des Bildes' });
@@ -756,12 +770,14 @@
       create: function () { return { media_id: 0, width: 'wide', height: 'auto', caption: { de: '', en: '' } }; },
       form: function (d) {
         if (!d.height) d.height = 'auto';
+        if (!d.frame) d.frame = d.height === 'screen' ? 'line' : 'none';
         return [
           mediaField(d, 'media_id', 'image'),
           inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false,
             function () { return styleSelect(d, 'caption_style', 'Textstil Bildunterschrift', allStyles('Standard (Caption)')); }),
           el('div', { class: 'opts opts--tight' }, [
             selectField(d, 'height', 'Höhe', [['auto', 'Automatisch (ganzes Bild)'], ['screen', 'Bildschirmhoch (zugeschnitten)']]),
+            selectField(d, 'frame', 'Rahmen', [['none', 'Ohne'], ['line', 'Feine Linie']]),
             bleedField(d)
           ])
         ];
@@ -770,12 +786,16 @@
     },
     image_text: {
       label: 'Bild + Text', desc: 'Bild und Text nebeneinander',
-      create: function () { return { media_id: 0, side: 'left', html: { de: '', en: '' } }; },
+      create: function () { return { media_id: 0, side: 'left', frame: 'none', html: { de: '', en: '' } }; },
       form: function (d) {
+        if (!d.frame) d.frame = 'none';
         return [
           el('div', { class: 'image-text-edit' }, [mediaField(d, 'media_id', 'image'),
             richField(d, 'html', null, null, function () { return styleSelect(d, 'text_style', 'Textstil Text', allStyles('Standard (Body)')); })]),
-          el('div', { class: 'opts' }, [selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']])])
+          el('div', { class: 'opts' }, [
+            selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']]),
+            selectField(d, 'frame', 'Rahmen', [['none', 'Ohne'], ['line', 'Feine Linie']])
+          ])
         ];
       },
       summary: function (d) { return stripHtml(tr(d.html).de); }
@@ -947,6 +967,26 @@
       },
       summary: function (d) { return '© ' + (tr(d.name).de || 'Name der Website'); }
     },
+    tools: {
+      label: 'Tools', desc: 'Logos und Namen deiner Tools, als laufendes Band',
+      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', items: [], per_row: 6, display: 'carousel' }; },
+      form: function (d) {
+        if (!d.per_row) d.per_row = 6;
+        if (!d.display) d.display = 'carousel';
+        if (!d.heading_size) d.heading_size = 'l';
+        return [
+          inlineField(d, 'heading', 'Überschrift (optional)', 'z. B. Meine Tools', false,
+            function () { return styleSelect(d, 'heading_size', 'Textstil Überschrift', headingStyles()); }),
+          galleryField(d, { caption: 'Name des Tools' }),
+          el('div', { class: 'opts' }, [
+            selectField(d, 'display', 'Darstellung', [['carousel', 'Laufendes Band'], ['grid', 'Raster (alle sichtbar)']]),
+            selectField(d, 'per_row', 'Tools gleichzeitig sichtbar', [[4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [10, '10']])
+          ]),
+          el('p', { class: 'hint', text: 'Logos am besten als SVG oder PNG mit durchsichtigem Hintergrund: Sie werden einfarbig in deiner Textfarbe angezeigt. Unter jedem Logo den Namen eintragen; Link optional (z. B. zur Website des Tools).' })
+        ];
+      },
+      summary: function (d) { return (d.items || []).length + ' Tools'; }
+    },
     contact: {
       label: 'Kontaktformular', desc: 'Name, E-Mail, Nachricht – über Formspree',
       create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', text: { de: '', en: '' }, endpoint: '', button_label: { de: '', en: '' } }; },
@@ -1013,7 +1053,7 @@
   };
   // Reihenfolge im Menü «+ Block hinzufügen»
   var order = [
-    'hero', 'intro', 'text', 'image', 'gallery', 'all_projects', 'video', 'image_text',
+    'hero', 'intro', 'text', 'image', 'gallery', 'all_projects', 'tools', 'video', 'image_text',
     'links', 'testimonial', 'contact', 'divider'
   ];
   // Im Footer nur die erlaubten Blöcke (Liste kommt aus PHP). Copyright gibt es nur dort.
@@ -1037,10 +1077,14 @@
       var body = found ? found[1] : 'Body';
       return tr(d.heading).de ? headingLabel(d.heading_size) + ' + ' + body : body;
     },
-    image_text: 'Body',
+    image_text: function (d) {
+      var found = (data.textStyles || []).filter(function (st) { return st[0] === d.text_style; })[0];
+      return found ? found[1] : 'Body';
+    },
     links: 'Body',
     testimonial: 'Lead',
     contact: 'Body',
+    tools: 'Caption',
     image: 'Caption',
     video: 'Caption',
     gallery: 'Caption',
@@ -1338,6 +1382,10 @@
   });
 
   render();
+  // Nach dem Speichern wieder an die Stelle scrollen, an der man war
+  if (keep && typeof keep.y === 'number') {
+    requestAnimationFrame(function () { window.scrollTo(0, keep.y); });
+  }
 
   // Enter in einem Feld eines Blocks soll nicht sofort speichern.
   // In den übrigen Feldern (z. B. Titel) speichert Enter – und öffnet nicht die Vorschau.
@@ -1499,6 +1547,13 @@
       return;
     }
     dirty = false;
+    // Offene Blöcke und Scroll-Position merken (nur in diesem Tab, bis zum Neuladen nach dem Speichern)
+    try {
+      sessionStorage.setItem(keepKey, JSON.stringify({
+        open: blocks.filter(function (b) { return b && b.id && !collapsed[b.id]; }).map(function (b) { return b.id; }),
+        y: window.scrollY
+      }));
+    } catch (err) { /* ohne Speicher: Blöcke starten zugeklappt */ }
   });
 
   document.addEventListener('keydown', function (e) {

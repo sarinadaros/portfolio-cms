@@ -191,6 +191,7 @@ function t(string $key): string
         'gallery' => ['de' => 'Bildergalerie', 'en' => 'Image gallery'],
         'videos' => ['de' => 'Videos', 'en' => 'Videos'],
         'projects' => ['de' => 'Projekte', 'en' => 'Projects'],
+        'tools' => ['de' => 'Tools', 'en' => 'Tools'],
         'testimonials' => ['de' => 'Stimmen von Kundinnen und Kunden', 'en' => 'Testimonials'],
         'close' => ['de' => 'Schliessen', 'en' => 'Close'],
         'prev' => ['de' => 'Zurück', 'en' => 'Previous'],

@@ -318,14 +318,18 @@ figcaption,
 .block-row > .overlap-left { margin-left: calc(-1 * var(--overlap, 25%)); }
 .block-row > .overlap-right { margin-right: calc(-1 * var(--overlap, 25%)); }
 
-/* Bild «bildschirmhoch»: füllt die Höhe des Fensters, wird dafür zugeschnitten, mit feiner Linie */
+/* Bild «bildschirmhoch»: füllt die Höhe des Fensters, wird dafür zugeschnitten */
 .media--screen img {
   width: 100%;
   height: calc(100vh - 6rem);
   min-height: 22rem;
   object-fit: cover;
-  border: 1px solid var(--line);
   border-radius: 0;
+}
+
+/* Bild mit Rahmen (Einstellung im Block «Bild» und «Bild + Text»): feine Linie in der Farbe «Linie» */
+.media--frame img {
+  border: 1px solid var(--line);
 }
 
 /* Farbige Box, die über einen Nachbarn ragt (z. B. Hero): feine Linie, Inhalt mittig, viel Luft */
@@ -1340,7 +1344,26 @@ figcaption,
 
 .testimonial__quote {
   margin: 0;
+  /* Grosse Anführungszeichen links und rechts vom Zitat, auf halber Höhe */
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.5rem, 2vw, var(--space-s));
 }
+
+.testimonial__quote::before,
+.testimonial__quote::after {
+  font-family: var(--h1-font);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.6;
+  color: var(--accent);
+  align-self: center;
+  transform: translateY(0.12em);
+}
+
+.testimonial__quote::before { content: "\201C"; } /* “ */
+.testimonial__quote::after { content: "\201D"; }  /* ” */
 
 .testimonial__quote p {
   margin: 0;
@@ -1358,6 +1381,59 @@ figcaption,
 
 .testimonial__project {
   margin-top: 0.3rem;
+}
+
+/* Block «Tools»: Logo einfarbig in der Textfarbe (Logo-Form als Maske), Name darunter, alle Logos gleich hoch */
+.tool {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-s);
+  padding: var(--space-s) 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.tool__logo {
+  display: block;
+  width: 100%;
+  height: clamp(2.5rem, 5vw, 3.5rem);
+  background-color: var(--text);
+  -webkit-mask: var(--logo) center / contain no-repeat;
+  mask: var(--logo) center / contain no-repeat;
+  transition: background-color 0.2s;
+}
+
+.tool__name {
+  font-family: var(--caption-font);
+  font-size: var(--caption-size);
+  text-align: center;
+}
+
+a.tool:hover .tool__logo,
+a.tool:hover .tool__name {
+  background-color: var(--link);
+  color: var(--link);
+}
+
+a.tool:hover .tool__name {
+  background-color: transparent;
+}
+
+/* Tools als Raster: so viele pro Zeile wie gewählt (Tablet höchstens 4, Handy 3) */
+.tools-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--per-row, 6), minmax(0, 1fr));
+  gap: var(--space-s);
+}
+
+@media (max-width: 1100px) {
+  .tools-grid { grid-template-columns: repeat(min(var(--per-row, 6), 4), minmax(0, 1fr)); }
+  .slider--multi.slider--tools .slider__slide { flex-basis: calc((100% - 3 * var(--gap)) / 4); }
+}
+
+@media (max-width: 760px) {
+  .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .slider--multi.slider--tools .slider__slide { flex-basis: calc((100% - 2 * var(--gap)) / 3); }
 }
 
 /* Kontaktformular: Felder mit feiner Linie in der Farbe «Linie», Schrift wie Fliesstext */
