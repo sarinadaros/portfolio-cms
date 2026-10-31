@@ -217,11 +217,11 @@ figcaption,
 }
 
 .block {
-  margin-top: var(--space-l);
+  margin-top: calc(var(--space-l) * 1.25); /* etwas mehr Luft zwischen Titel und erstem Inhalt */
 }
 
 .block + .block {
-  margin-top: var(--space-m);
+  margin-top: calc(var(--space-m) * 1.25); /* und zwischen den Abschnitten */
 }
 
 /* Raster mit 3 Spalten (Einstellungen des Blocks → Spalten). Intern 6 Spalten, damit auch «Hälfte» geht:
@@ -698,7 +698,7 @@ figcaption,
 /* 4. Seiten- und Projektkopf ----------------------------------------- */
 
 .entry-head {
-  padding-top: clamp(2rem, 8vw, 6rem);
+  padding-top: clamp(1.5rem, 4vw, 3rem); /* näher an der Kopfzeile: schneller beim Inhalt */
 }
 
 .entry-title {
@@ -753,7 +753,7 @@ figcaption,
 }
 
 .layout-hero .entry-head {
-  padding-top: clamp(2rem, 5vw, 4rem);
+  padding-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 
@@ -1531,10 +1531,14 @@ figcaption,
   position: absolute;
   top: calc(100% + 0.5rem);
   right: 0;
-  display: grid;
-  min-width: 14rem;
-  gap: 0.75rem;
-  padding: var(--space-s);
+  /* quer: Dropdowns nebeneinander, darunter die Knöpfe; × oben rechts */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 2rem;
+  width: max-content;
+  max-width: min(90vw, 48rem);
+  padding: var(--space-s) calc(var(--space-s) + 1.5rem) var(--space-s) var(--space-s);
   background: var(--bg);
   border: 1px solid var(--line);
   text-align: left;
@@ -1574,9 +1578,85 @@ figcaption,
   display: none;
 }
 
-.project-filter__field {
+.project-filter__group {
   display: grid;
-  gap: 0.25rem;
+  align-content: start;
+  gap: 0.4rem;
+  min-width: 9rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.project-filter__group legend {
+  padding: 0;
+  margin-bottom: 0.4rem;
+  opacity: 0.6;
+}
+
+/* Ankreuzen im Stil der Website: feines Quadrat in der Textfarbe, angekreuzt gefüllt in der Akzentfarbe */
+.project-filter__check {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.project-filter__check input {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin: 0;
+  border: 1px solid var(--text);
+  border-radius: var(--radius);
+  background: var(--bg);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-filter__check input:checked {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--bg); /* schmaler heller Rand innen */
+}
+
+.project-filter__check input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.project-filter__check:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.project-filter__actions {
+  display: flex;
+  gap: 1.2rem;
+  flex-basis: 100%; /* eigene Zeile unter den Dropdowns */
+}
+
+.project-filter__close {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.project-filter__close svg {
+  width: 100%;
+  height: 100%;
 }
 
 .project-filter__field span {
@@ -1594,8 +1674,6 @@ figcaption,
 }
 
 .project-filter__reset {
-  justify-self: start;
-  margin-top: 0.25rem;
   padding: 0;
   border: 0;
   background: none;
@@ -1773,6 +1851,24 @@ figcaption,
   font-size: var(--lead-size);
   font-weight: var(--h3-weight);
   line-height: 1.2;
+}
+
+/* Unter dem Titel klein: Kategorie · Jahr */
+.collage__meta {
+  font-family: var(--body-font);
+  font-size: var(--caption-size, 0.85rem);
+  opacity: 0.85;
+}
+
+/* Ruhigere Bildwirkung: alle Bilder leicht entsättigt, damit die bunte Mischung zusammenpasst */
+.collage__media img {
+  filter: saturate(0.45);
+  transition: filter 0.4s ease;
+}
+
+.collage__item:hover .collage__media img,
+.collage__item:focus-visible .collage__media img {
+  filter: none;
 }
 
 .collage__item:hover .collage__media::after,

@@ -366,13 +366,14 @@
     var seqAll = seq.slice();
 
     /* Filter nach Kategorie: klein über die Trennlinie davor setzen (falls vorhanden). «Dein Projekt?» bleibt immer. */
-    // f = Auswahl { cat, client, year } (leer = alle). Ein Projekt passt, wenn es alle gewählten Angaben erfüllt.
-    // «Dein Projekt?» hat keine Angaben und bleibt immer.
+    // f = Auswahl { cat: [...], client: [...], year: [...] } (leer = alle). Innerhalb einer Gruppe genügt eines
+    // der Angekreuzten, über die Gruppen hinweg muss jede Gruppe passen. «Dein Projekt?» bleibt immer.
     var matches = function (tile, f) {
       if (!tile.hasAttribute('data-cats')) return true;
-      if (f.cat && tile.getAttribute('data-cats').split(' ').indexOf(f.cat) < 0) return false;
-      if (f.client && tile.getAttribute('data-client') !== f.client) return false;
-      if (f.year && tile.getAttribute('data-year') !== f.year) return false;
+      var cats = tile.getAttribute('data-cats').split(' ');
+      if (f.cat && f.cat.length && !f.cat.some(function (c) { return cats.indexOf(c) >= 0; })) return false;
+      if (f.client && f.client.length && f.client.indexOf(tile.getAttribute('data-client')) < 0) return false;
+      if (f.year && f.year.length && f.year.indexOf(tile.getAttribute('data-year')) < 0) return false;
       return true;
     };
     var onFilter = function (f) { // ruhige Collage: nicht passende Kacheln ausblenden
@@ -424,26 +425,30 @@
       document.addEventListener('click', function (e) { if (!bar.contains(e.target)) open(false); });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); toggle.focus(); } });
       var apply = function () {
-        var f = {};
+        var f = { cat: [], client: [], year: [] };
         var active = 0;
-        panel.querySelectorAll('[data-filter-key]').forEach(function (sel) {
-          f[sel.getAttribute('data-filter-key')] = sel.value;
-          if (sel.value) active++;
+        panel.querySelectorAll('[data-filter-key]:checked').forEach(function (box) {
+          f[box.getAttribute('data-filter-key')].push(box.value);
+          active++;
         });
         label.textContent = baseLabel + (active ? ' (' + active + ')' : ''); // z. B. «Filter (2)»
         updateCount(f);
         onFilter(f);
       };
       panel.addEventListener('change', apply);
-      panel.querySelector('[data-filter-reset]').addEventListener('click', function () {
-        panel.querySelectorAll('[data-filter-key]').forEach(function (sel) { sel.value = ''; });
+      var clear = function () {
+        panel.querySelectorAll('[data-filter-key]').forEach(function (box) { box.checked = false; });
         apply();
-        open(false);
-      });
+      };
+      // Zurücksetzen: Auswahl leeren, Filter bleibt offen. Alle anzeigen: leeren und schliessen. ×: nur schliessen.
+      panel.querySelector('[data-filter-clear]').addEventListener('click', clear);
+      panel.querySelector('[data-filter-reset]').addEventListener('click', function () { clear(); open(false); toggle.focus(); });
+      panel.querySelector('[data-filter-close]').addEventListener('click', function () { open(false); toggle.focus(); });
     }
 
     var mobile = window.matchMedia('(max-width: 760px)');
-    if (!document.body.classList.contains('anim') || reduceMotion || !seq.length) {
+    // Handy: ruhiges Raster mit 2 Spalten ohne Bewegung (die Spur lohnt sich nur auf grossen Bildschirmen)
+    if (!document.body.classList.contains('anim') || reduceMotion || !seq.length || mobile.matches) {
       if (mobile.matches && cols.length > 2) { // ohne Animation auf dem Handy: einfach auf 2 Spalten verteilen
         cols.slice(2).forEach(function (c) { c.remove(); });
         cols.slice(0, 2).forEach(function (c, ci) {
@@ -543,7 +548,7 @@
     };
 
     var build = function () {
-      var n = Math.min(mobile.matches ? 2 : cols.length, seq.length);
+      var n = Math.min(cols.length, seq.length);
       collage.replaceChildren();
       collage.classList.add('collage--slalom');
       collage.style.setProperty('--cols', n);
@@ -641,7 +646,7 @@
     build();
     requestAnimationFrame(frame);
     window.addEventListener('resize', function () { if (lanes.length) layout(); });
-    mobile.addEventListener('change', build); // Handy <-> Desktop: Spalten neu aufbauen
+    mobile.addEventListener('change', function () { location.reload(); }); // Fenster auf Handy-Grösse: ruhiges Raster laden
   });
 
   /* Kontakt-Knopf unten rechts: erscheint beim ersten Scrollen (auch auf kurzen Seiten, die gar nicht scrollen)
