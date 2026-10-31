@@ -1813,18 +1813,42 @@ a.tool:hover .tool__name {
   background: linear-gradient(var(--accent), var(--accent)) left top / calc(var(--line-p, 1) * 100%) 1px no-repeat;
 }
 
-/* Kontaktformular: Der Rahmen jedes Feldes zeichnet sich beim Scrollen wie mit einem Stift ringsum
-   (oben nach rechts, rechts nach unten, unten nach links, links nach oben). */
-.anim.lines-scroll .contact__field input,
-.anim.lines-scroll .contact__field textarea {
+/* Kontaktformular: Der Rahmen jedes Feldes zeichnet sich von selbst, sobald das Formular zu sehen ist.
+   Zwei Striche starten oben links: einer oben entlang und dann rechts hinunter, der andere links hinunter und dann
+   unten entlang. Sie treffen sich unten rechts, weich abgebremst. Die Felder starten leicht versetzt.
+   site.js setzt «contact--draw», beim Erscheinen «is-drawn», pro Feld --draw-delay und --split
+   (Anteil der Breite am halben Umfang, damit beide Striche gleichmässig schnell laufen). --draw läuft von 0 bis 1. */
+@property --draw {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes contact-draw {
+  from { --draw: 0; }
+  to { --draw: 1; }
+}
+
+.anim .contact--draw .contact__field input,
+.anim .contact--draw .contact__field textarea {
   border-color: transparent;
   background:
-    linear-gradient(var(--line), var(--line)) left top / calc(var(--line-p, 1) * 100%) 1px no-repeat,
-    linear-gradient(var(--line), var(--line)) right top / 1px calc(var(--line-p, 1) * 100%) no-repeat,
-    linear-gradient(var(--line), var(--line)) right bottom / calc(var(--line-p, 1) * 100%) 1px no-repeat,
-    linear-gradient(var(--line), var(--line)) left bottom / 1px calc(var(--line-p, 1) * 100%) no-repeat;
+    linear-gradient(var(--line), var(--line)) left top no-repeat,     /* oben: von links nach rechts */
+    linear-gradient(var(--line), var(--line)) right top no-repeat,    /* rechts: von oben nach unten */
+    linear-gradient(var(--line), var(--line)) left top no-repeat,     /* links: von oben nach unten */
+    linear-gradient(var(--line), var(--line)) left bottom no-repeat;  /* unten: von links nach rechts */
   background-origin: border-box;
-  transition: background-size 0.15s linear;
+  background-size:
+    calc(clamp(0, var(--draw) / var(--split, 0.9), 1) * 100%) 1px,
+    1px calc(clamp(0, (var(--draw) - var(--split, 0.9)) / (1 - var(--split, 0.9)), 1) * 100%),
+    1px calc(clamp(0, var(--draw) / (1 - var(--split, 0.9)), 1) * 100%),
+    calc(clamp(0, (var(--draw) - (1 - var(--split, 0.9))) / var(--split, 0.9), 1) * 100%) 1px;
+}
+
+.anim .contact--draw.is-drawn .contact__field input,
+.anim .contact--draw.is-drawn .contact__field textarea {
+  animation: contact-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation-delay: var(--draw-delay, 0s);
 }
 
 .anim .site-footer.reveal {

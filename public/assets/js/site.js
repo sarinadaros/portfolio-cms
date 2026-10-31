@@ -263,7 +263,7 @@
    * Eine Linie beginnt zu wachsen, wenn sie unten ins Bild kommt, und ist ganz, wenn sie etwa in der Mitte ist.
    */
   if (document.body.classList.contains('anim') && !reduceMotion) {
-    var lines = Array.prototype.slice.call(document.querySelectorAll('.text-toggle, .site-footer, .contact__field input, .contact__field textarea'));
+    var lines = Array.prototype.slice.call(document.querySelectorAll('.text-toggle, .site-footer'));
     if (lines.length) {
       document.body.classList.add('lines-scroll');
       var ticking2 = false;
@@ -278,8 +278,7 @@
             // Footer liegt ganz unten: ganz gezeichnet, sobald der Footer fast ganz sichtbar ist (oder am Seitenende)
             p = atEnd ? 1 : (h - r.top) / Math.max(1, Math.min(r.height * 0.9, h * 0.5));
           } else {
-            // aufklappbare Texte und Felder im Kontaktformular: ganz, wenn die Linie etwa in der Mitte ist (oder am Seitenende)
-            p = atEnd ? 1 : (h - r.bottom) / (h * 0.5);
+            p = (h - r.bottom) / (h * 0.5); // aufklappbare Texte: ganz, wenn die Linie etwa in der Mitte ist
           }
           l.style.setProperty('--line-p', Math.min(1, Math.max(0, p)).toFixed(3));
         });
@@ -334,6 +333,24 @@
     }
     window.addEventListener('scroll', showFloat, { passive: true });
     showFloat();
+  }
+
+  /* Kontaktformular: Die Rahmen der Felder zeichnen sich von selbst, kurz nachdem das Formular zu sehen ist
+     (beim Laden oder, wenn es weiter unten steht, sobald man dorthin kommt). Die Felder starten versetzt. */
+  if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
+    document.querySelectorAll('[data-contact]').forEach(function (form) {
+      form.querySelectorAll('.contact__field input, .contact__field textarea').forEach(function (f, i) {
+        f.style.setProperty('--draw-delay', (0.6 + i * 0.45) + 's'); // kurz warten, dann Name, E-Mail, Nachricht
+        f.style.setProperty('--split', (f.offsetWidth / Math.max(1, f.offsetWidth + f.offsetHeight)).toFixed(3));
+      });
+      form.classList.add('contact--draw');
+      var drawIo = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        form.classList.add('is-drawn');
+        drawIo.disconnect();
+      }, { rootMargin: '0px 0px -10% 0px' });
+      drawIo.observe(form);
+    });
   }
 
   /* Kontaktformular (Formspree): senden ohne Seitenwechsel, Meldung direkt im Formular */
