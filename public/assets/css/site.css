@@ -182,7 +182,7 @@ figcaption,
 
 .site-main {
   flex: 1;
-  padding-bottom: var(--space-l);
+  padding-bottom: clamp(4rem, 9vw, 8rem); /* grosser Abstand vor dem Footer, damit er nicht halb ins Bild ragt */
 }
 
 .w-narrow,
@@ -698,7 +698,7 @@ figcaption,
 /* 4. Seiten- und Projektkopf ----------------------------------------- */
 
 .entry-head {
-  padding-top: clamp(1.5rem, 4vw, 3rem); /* näher an der Kopfzeile: schneller beim Inhalt */
+  padding-top: clamp(1.25rem, 3vw, 2.25rem); /* näher an der Kopfzeile: schneller beim Inhalt */
 }
 
 .entry-title {
@@ -1358,7 +1358,7 @@ figcaption,
    (gilt nicht, wenn im Block «Abstand oben» gewählt ist) */
 .block + .block--testimonial:not([class*="pt-"]),
 .block-row + .block--testimonial:not([class*="pt-"]) {
-  margin-top: var(--space-l);
+  margin-top: calc(var(--space-m) * 1.25 + var(--space-m)); /* deutlich Luft, damit das runde Bild nicht an die Linie davor stösst */
 }
 
 /* Platz oben für die halbe Fotohöhe */
@@ -1461,6 +1461,20 @@ figcaption,
 
 .anim .collage__col:nth-child(even) {
   --dir: -1;
+}
+
+/* Desktop mit Spaltenwechsel: die ruhige Grundform aus blocks.php nicht kurz zeigen und einfliegen lassen,
+   bevor site.js die Spur aufbaut (sonst startet das Einfliegen zweimal und ruckelt).
+   Sicherheitsnetz: läuft kein Skript, erscheint die Grundform nach 2 Sekunden trotzdem. */
+@keyframes collage-safety {
+  to { visibility: visible; }
+}
+
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .anim .collage:not(.collage--slalom) {
+    visibility: hidden;
+    animation: collage-safety 0s 2s forwards;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1969,8 +1983,8 @@ a.tool:hover .tool__name {
 /* Kontaktformular: Felder mit feiner Linie in der Farbe «Linie», Schrift wie Fliesstext */
 .contact {
   display: grid;
-  gap: var(--space-s);
-  margin-top: var(--space-s);
+  gap: calc(var(--space-s) * 0.75); /* kompakt, damit das ganze Formular auf den Desktop-Bildschirm passt */
+  margin-top: calc(var(--space-s) * 0.75);
 }
 
 .contact__intro {
@@ -1994,12 +2008,12 @@ a.tool:hover .tool__name {
   background: transparent;
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 0.7em 0.8em;
+  padding: 0.55em 0.8em;
 }
 
 .contact__field textarea {
   resize: vertical;
-  min-height: 8rem;
+  min-height: 6rem;
 }
 
 /* Beispieltext in den Feldern: Textfarbe, aber deutlich heller, damit er nicht wie ausgefüllt wirkt */

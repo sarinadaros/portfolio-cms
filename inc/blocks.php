@@ -1031,7 +1031,7 @@ function render_contact(array $d): string
         // Beispieltexte (placeholder) zeigen, was in die Felder gehört; sie verschwinden beim Tippen
         . $field('name', t('contact_name'), '<input type="text" name="name" required maxlength="100" autocomplete="name" placeholder="' . e(t('contact_name_ph')) . '">')
         . $field('email', t('contact_email'), '<input type="email" name="email" required maxlength="200" autocomplete="email" placeholder="' . e(t('contact_email_ph')) . '">')
-        . $field('message', t('contact_message'), '<textarea name="message" required rows="6" maxlength="5000" placeholder="' . e(t('contact_message_ph')) . '"></textarea>')
+        . $field('message', t('contact_message'), '<textarea name="message" required rows="4" maxlength="5000" placeholder="' . e(t('contact_message_ph')) . '"></textarea>')
         . '<input type="text" name="_gotcha" class="contact__trap" tabindex="-1" autocomplete="off" aria-hidden="true">'
         . '<div class="contact__actions"><button type="submit" class="button button--primary">' . e($button) . '</button>'
         . '<p class="contact__status" role="status" aria-live="polite"></p></div>'
