@@ -832,30 +832,33 @@ function render_hero(array $d): string
  */
 function render_project_collage(array $projects, int $cols): string
 {
-    $columns = array_fill(0, $cols, '');
-    $copies = array_fill(0, $cols, ''); // zweites Exemplar jeder Spalte für den Endlos-Loop
-    // Letzte Zeile auffüllen: mit den ersten Projekten wiederholen, damit jede Spalte gleich viele Kacheln hat
-    $projects = array_values($projects);
-    $total = (int) ceil(count($projects) / $cols) * $cols;
-    $fill = $total - count($projects);
-    $extra = $fill > 0 ? array_slice(array_merge(...array_fill(0, $fill, $projects)), 0, $fill) : [];
-    foreach (array_merge($projects, $extra) as $i => $p) {
-        $copy = $i >= count($projects); // Wiederholung: für Screenreader und Tastatur ausgeblendet
+    // Feste Reihenfolge: alle Projekte, zum Schluss «Dein Projekt? Schreib mir».
+    $seq = [];
+    foreach (array_values($projects) as $p) {
         $cover = entry_cover($p);
         $title = entry_title($p);
-        $inner = '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : '') . '</span>' // sofort laden: die Bänder fliegen beim Laden ein
+        $seq[] = '<a class="collage__item" href="' . e(entry_url($p)) . '">'
+            . '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : '') . '</span>' // sofort laden: die Bänder fliegen beim Laden ein
             . '<span class="collage__label"><strong>' . e($title) . '</strong></span></a>';
-        $columns[$i % $cols] .= '<a class="collage__item" href="' . e(entry_url($p)) . '"' . ($copy ? ' aria-hidden="true" tabindex="-1"' : '') . '>' . $inner;
-        $copies[$i % $cols] .= '<a class="collage__item" href="' . e(entry_url($p)) . '" aria-hidden="true" tabindex="-1">' . $inner;
+    }
+    $contact = contact_page_url();
+    if ($contact !== '') {
+        $seq[] = '<a class="collage__item collage__item--cta" href="' . e($contact) . '">'
+            . '<span class="collage__cta">' . e(t('collage_cta')) . '<span>' . e(t('collage_cta_link')) . ' →</span></span></a>';
+    }
+    // Jede Kachel kommt genau einmal vor: Kachel k steht in Spalte k % Spalten. Alle Spalten sind gleich hoch;
+    // hat eine Spalte eine Kachel weniger, werden ihre Kacheln etwas höher. So steht die Collage ohne Animation.
+    // Mit Animation baut site.js daraus eine Spur im Slalom (data-collage).
+    $len = count($seq);
+    $rows = max(1, (int) ceil($len / $cols));
+    $columns = array_fill(0, $cols, '');
+    foreach ($seq as $i => $tile) {
+        $columns[$i % $cols] .= $tile;
     }
     $html = '<div class="collage" data-collage style="--cols:' . $cols . '">';
     foreach ($columns as $i => $col) {
-        // --n = Anzahl Kacheln: Die Spalte ist im Schnitt so hoch wie n Kacheln im Querformat 4:3 (alle Spalten gleich hoch).
-        // Im «Band» liegt die Spalte zweimal untereinander, damit der Loop nahtlos weiterläuft.
-        $html .= '<div class="collage__col" style="--i:' . $i . ';--n:' . substr_count($col, 'class="collage__item"') . '"><div class="collage__belt">'
-            . '<div class="collage__track">' . $col . '</div>'
-            . '<div class="collage__track" aria-hidden="true">' . $copies[$i] . '</div>'
-            . '</div></div>';
+        // --n = Höhe der Spalte in Kacheln (Querformat 4:3)
+        $html .= '<div class="collage__col" style="--i:' . $i . ';--n:' . $rows . '"><div class="collage__track">' . $col . '</div></div>';
     }
     return $html . '</div>';
 }

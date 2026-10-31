@@ -186,6 +186,8 @@ function t(string $key): string
 {
     static $strings = [
         'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
+        'collage_cta' => ['de' => 'Dein Projekt?', 'en' => 'Your project?'],
+        'collage_cta_link' => ['de' => 'Schreib mir', 'en' => 'Get in touch'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],
         'gallery' => ['de' => 'Bildergalerie', 'en' => 'Image gallery'],

@@ -237,7 +237,7 @@
   /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
-    var targets = document.querySelectorAll('.blocks > .block:not(.no-anim), .block-row > .block:not(.no-anim), .entry-meta, .site-footer');
+    var targets = document.querySelectorAll('.entry-head, .blocks > .block:not(.no-anim), .block-row > .block:not(.no-anim), .entry-meta, .site-footer');
     var revealIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
@@ -245,12 +245,14 @@
         revealIo.unobserve(en.target); // nur einmal einblenden
       });
     }, { rootMargin: '0px 0px -8% 0px' });
+    var firstView = 0; // Blöcke, die beim Laden schon sichtbar sind, blenden kurz nacheinander ein
     targets.forEach(function (t) {
-      // Was beim Laden schon sichtbar ist (z. B. Hero), nicht ausblenden
-      if (t.getBoundingClientRect().top < window.innerHeight * 0.9) return;
       if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
-      // Blöcke nebeneinander leicht nacheinander
-      if (t.parentNode.classList.contains('block-row')) {
+      if (t.getBoundingClientRect().top < window.innerHeight) {
+        t.style.setProperty('--reveal-delay', (firstView * 0.12) + 's');
+        firstView++;
+      } else if (t.parentNode.classList.contains('block-row')) {
+        // Blöcke nebeneinander leicht nacheinander
         t.style.setProperty('--reveal-delay', (Array.prototype.indexOf.call(t.parentNode.children, t) * 0.12) + 's');
       }
       t.classList.add('reveal');
@@ -291,22 +293,126 @@
     }
   }
 
-  /* Collage: ruhig, ohne Bewegung. Auf dem Handy (2 Spalten) werden die Spalten 3 und 4 auf 1 und 2 verteilt. */
+  /*
+   * Collage als Spur im Slalom: Alle Kacheln (Projekte, zum Schluss «Dein Projekt?») liegen hintereinander auf einer Spur.
+   * Die Spur läuft durch die Spalten: in Spalte 1 nach unten, in Spalte 2 nach oben, in Spalte 3 nach unten usw.,
+   * am Ende wieder zum Anfang. Jede Kachel kommt nur einmal vor; beim Wechsel in die nächste Spalte ist sie kurz geteilt.
+   * Jede Spalte enthält dafür eine unsichtbare Kopie aller Kacheln, gezeigt wird nur, was gerade in der Spalte liegt.
+   * Beim Darüberfahren hält die Spur an und das Bild wird höher (die Box wird dafür etwas länger, nicht breiter).
+   * Ohne Animation («Bewegung reduzieren» oder Einstellung aus) bleibt die ruhige Collage aus blocks.php.
+   */
   document.querySelectorAll('[data-collage]').forEach(function (collage) {
     var cols = Array.prototype.slice.call(collage.querySelectorAll('.collage__col'));
-    if (window.matchMedia('(max-width: 760px)').matches && cols.length > 2) {
-      cols.slice(2).forEach(function (c, i) {
-        // Beide Exemplare (Original und Kopie für den Loop) in die entsprechende Spalte 1 oder 2 verschieben
-        var targets = cols[i % 2].querySelectorAll('.collage__track');
-        c.querySelectorAll('.collage__track').forEach(function (t, k) {
-          Array.prototype.slice.call(t.children).forEach(function (it) { targets[k].appendChild(it); });
-        });
-        c.remove();
+    // Reihenfolge lesen: Kachel k steht in Spalte k % Spalten, Zeile k / Spalten
+    var seq = [];
+    for (var row = 0, found = true; found; row++) {
+      found = false;
+      cols.forEach(function (c) {
+        var tile = c.querySelector('.collage__track').children[row];
+        if (tile) { seq.push(tile); found = true; }
       });
-      collage.style.setProperty('--cols', 2);
-      // Höhe der Spalten an die neue Anzahl Kacheln anpassen
-      collage.querySelectorAll('.collage__col').forEach(function (c) { c.style.setProperty('--n', c.querySelector('.collage__track').children.length); });
     }
+    var mobile = window.matchMedia('(max-width: 760px)');
+    if (!document.body.classList.contains('anim') || reduceMotion || !seq.length) {
+      if (mobile.matches && cols.length > 2) { // ohne Animation auf dem Handy: einfach auf 2 Spalten verteilen
+        cols.slice(2).forEach(function (c) { c.remove(); });
+        cols.slice(0, 2).forEach(function (c, ci) {
+          c.querySelector('.collage__track').replaceChildren.apply(c.querySelector('.collage__track'), seq.filter(function (t, k) { return k % 2 === ci; }));
+          c.style.setProperty('--n', Math.ceil(seq.length / 2));
+        });
+        collage.style.setProperty('--cols', 2);
+      }
+      return;
+    }
+
+    // Versetzte Höhen wie bisher (Gewicht pro Kachel), Grösse beim Darüberfahren
+    var weights = [0.8, 1.25, 0.95, 1.1, 1.3, 0.8, 1.15, 0.85, 0.9, 0.95, 0.8, 1.15];
+    var HOVER = 1.25;
+    var SECONDS_PER_TILE = 35; // Tempo: so viele Sekunden, bis die Spur um eine Kachel weitergerückt ist
+
+    // Liste der Links für Screenreader und Tastatur
+    var list = document.createElement('ul');
+    list.className = 'sr-only collage__a11y';
+    seq.forEach(function (tile) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = tile.getAttribute('href');
+      a.textContent = tile.textContent.trim();
+      li.appendChild(a);
+      list.appendChild(li);
+    });
+
+    var lanes = [];
+    var grow = seq.map(function () { return 1; }); // aktuelle Vergrösserung je Kachel (weich nachgeführt)
+    var hovered = -1;
+    var shift = 0;
+    var build = function () {
+      var n = mobile.matches ? 2 : cols.length;
+      collage.replaceChildren();
+      collage.classList.add('collage--slalom');
+      collage.style.setProperty('--cols', n);
+      lanes = [];
+      for (var c = 0; c < n; c++) {
+        var lane = document.createElement('div');
+        lane.className = 'collage__col';
+        lane.style.setProperty('--i', c);
+        var copies = seq.map(function (tile, k) {
+          var copy = tile.cloneNode(true);
+          copy.setAttribute('aria-hidden', 'true');
+          copy.setAttribute('tabindex', '-1');
+          copy.addEventListener('mouseenter', function () { hovered = k; });
+          copy.addEventListener('mouseleave', function () { if (hovered === k) hovered = -1; });
+          lane.appendChild(copy);
+          return copy;
+        });
+        collage.appendChild(lane);
+        lanes.push({ el: lane, tiles: copies });
+      }
+      collage.appendChild(list);
+    };
+
+    var last = 0;
+    var frame = function (now) {
+      var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+      last = now;
+      var n = lanes.length;
+      var width = lanes[0].el.clientWidth;
+      var gap = parseFloat(getComputedStyle(collage).columnGap) || 0;
+      var base = width * 0.75; // Querformat 4:3
+      // Höhen und Länge der Spur
+      var heights = seq.map(function (t, k) {
+        grow[k] += ((hovered === k ? HOVER : 1) - grow[k]) * Math.min(1, dt * 6);
+        return base * weights[k % weights.length] * grow[k];
+      });
+      var total = heights.reduce(function (sum, h) { return sum + h + gap; }, 0);
+      var laneLen = total / n;
+      if (hovered < 0) shift = (shift + dt * (base + gap) / SECONDS_PER_TILE) % total; // beim Darüberfahren anhalten
+      lanes.forEach(function (lane) { lane.el.style.height = laneLen + 'px'; });
+      var pos = 0;
+      seq.forEach(function (t, k) {
+        var h = heights[k];
+        var s = (pos + shift) % total; // Stelle der Kachel auf der Spur
+        pos += h + gap;
+        lanes.forEach(function (lane, c) {
+          var tile = lane.tiles[k];
+          var y = null;
+          [s, s - total].forEach(function (p) {
+            var o = p - c * laneLen; // Abstand vom Anfang dieser Spalte
+            if (o + h > 0 && o < laneLen) y = c % 2 === 0 ? o : laneLen - o - h; // gerade Spalten nach unten, ungerade nach oben
+          });
+          tile.style.visibility = y === null ? 'hidden' : '';
+          if (y !== null) {
+            tile.style.height = h + 'px';
+            tile.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+          }
+        });
+      });
+      requestAnimationFrame(frame);
+    };
+
+    build();
+    requestAnimationFrame(frame);
+    mobile.addEventListener('change', build); // Handy <-> Desktop: Spalten neu aufbauen
   });
 
   /* Kontakt-Knopf unten rechts: erscheint beim ersten Scrollen (auch auf kurzen Seiten, die gar nicht scrollen)

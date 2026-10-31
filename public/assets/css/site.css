@@ -1422,41 +1422,41 @@ figcaption,
   --dir: -1;
 }
 
-/* Danach als langsamer Endlos-Loop: Jedes Band läuft ruhig weiter, Spalten abwechselnd nach oben und nach unten.
-   Das Band enthält die Spalte zweimal; nach genau einem Exemplar beginnt es nahtlos von vorne.
-   Beim Darüberfahren hält das Band an, damit man in Ruhe klicken kann. */
-@keyframes collage-loop {
-  from { transform: none; }
-  to { transform: translateY(calc(-50% - var(--gap) / 2)); }
-}
-
-.anim .collage__belt {
-  animation: collage-loop calc(var(--n, 3) * 20s) linear infinite; /* sehr langsam: 20 Sekunden pro Kachel */
-}
-
-.anim .collage__col:nth-child(even) .collage__belt {
-  animation-direction: reverse;
-}
-
-.anim .collage__col:hover .collage__belt {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .anim .collage__col,
-  .anim .collage__belt { animation: none; }
+  .anim .collage__col { animation: none; }
 }
 
 .collage__col {
   min-width: 0;
-  overflow: hidden; /* zeigt nur ein Exemplar des Bandes */
+  overflow: hidden;
   aspect-ratio: 4 / calc(3 * var(--n, 1));
 }
 
-.collage__belt {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
+/* Spur im Slalom (site.js): eine Spur mit allen Kacheln läuft durch die Spalten, abwechselnd nach unten und nach oben.
+   site.js setzt Höhe der Spalten und Position jeder Kachel; die Box wird länger, wenn ein Bild beim Darüberfahren wächst. */
+.collage--slalom .collage__col {
+  position: relative;
+  aspect-ratio: auto;
+}
+
+.collage--slalom .collage__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  transition: none;
+  will-change: transform;
+}
+
+/* Liste der Projektlinks für Screenreader und Tastatur (die Bilder wandern); sichtbar, sobald man mit Tab hineinkommt */
+.collage__a11y:focus-within {
+  position: static;
+  width: auto;
+  height: auto;
+  clip: auto;
+  white-space: normal;
+  grid-column: 1 / -1;
+  margin: var(--space-s) 0 0;
 }
 
 .collage__track {
@@ -1513,6 +1513,38 @@ figcaption,
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* Kachel «Dein Projekt? Schreib mir» in der Akzentfarbe (danach geht es mit den ersten Projekten weiter) */
+.collage__item--cta {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.collage__cta {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 0.3rem;
+  padding: var(--space-s);
+  text-align: center;
+  font-family: var(--h3-font);
+  font-size: var(--lead-size);
+  font-weight: var(--h3-weight);
+  line-height: 1.2;
+}
+
+.collage__cta span {
+  font-family: var(--body-font);
+  font-size: var(--caption-size, 0.9rem);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.collage__item--cta:hover,
+.collage__item--cta:focus-visible {
+  color: var(--bg);
 }
 
 /* Beim Darüberfahren: ganze Fläche in der Akzentfarbe (deckend), darauf der Projektname */
