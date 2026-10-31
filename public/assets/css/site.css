@@ -177,7 +177,7 @@ figcaption,
 /* 2. Breiten und Abstände -------------------------------------------- */
 
 :root {
-  --gutter: clamp(1rem, 4vw, 3rem);
+  --gutter: clamp(1.5rem, 5vw, 3rem); /* Seitenrand: auf dem Handy mind. 24 px, damit nichts am Rand klebt */
 }
 
 .site-main {
@@ -1579,19 +1579,52 @@ figcaption,
 }
 
 .project-filter__group {
-  display: grid;
-  align-content: start;
-  gap: 0.4rem;
+  position: relative;
   min-width: 9rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 
-.project-filter__group legend {
-  padding: 0;
-  margin-bottom: 0.4rem;
-  opacity: 0.6;
+/* Offenes Dropdown liegt zuoberst (über «Zurücksetzen» und «Alle anzeigen») */
+.project-filter__group[open] {
+  z-index: 3;
+}
+
+/* Gruppe als Dropdown: Name mit Pfeil, feine Linie darunter */
+.project-filter__group summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  list-style: none;
+}
+
+.project-filter__group summary::-webkit-details-marker {
+  display: none;
+}
+
+.project-filter__chevron {
+  width: 0.7em;
+  height: 0.5em;
+  transition: transform 0.3s ease;
+}
+
+.project-filter__group[open] .project-filter__chevron {
+  transform: rotate(180deg);
+}
+
+.project-filter__options {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.5rem;
+  min-width: 100%;
+  padding: 0.8rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
 }
 
 /* Ankreuzen im Stil der Website: feines Quadrat in der Textfarbe, angekreuzt gefüllt in der Akzentfarbe */
@@ -1860,16 +1893,6 @@ figcaption,
   opacity: 0.85;
 }
 
-/* Ruhigere Bildwirkung: alle Bilder leicht entsättigt, damit die bunte Mischung zusammenpasst */
-.collage__media img {
-  filter: saturate(0.45);
-  transition: filter 0.4s ease;
-}
-
-.collage__item:hover .collage__media img,
-.collage__item:focus-visible .collage__media img {
-  filter: none;
-}
 
 .collage__item:hover .collage__media::after,
 .collage__item:focus-visible .collage__media::after {

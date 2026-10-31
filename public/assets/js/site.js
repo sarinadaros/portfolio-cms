@@ -349,7 +349,7 @@
    * Reihenfolge wie in der Übersicht im Admin: Projekt 1 zieht vorne, die anderen folgen, zum Schluss «Dein Projekt?». Jede Kachel kommt nur einmal vor; beim Wechsel in die nächste Spalte ist sie kurz geteilt.
    * Jede Spalte enthält dafür eine unsichtbare Kopie aller Kacheln, gezeigt wird nur, was gerade in der Spalte liegt.
    * Die Spur rückt in ruhigen Schritten weiter (ein Platz, dann Pause); im Stand sind alle Kacheln ganz zu sehen.
-   * Bewegt man die Maus darüber, wartet sie mit dem nächsten Schritt; Scrollen schiebt sie schrittweise weiter.
+   * Bewegt man die Maus darüber, wartet sie mit dem nächsten Schritt. Scrollen bewegt ganz normal die Seite.
    * Ohne Animation («Bewegung reduzieren» oder Einstellung aus) bleibt die ruhige Collage aus blocks.php.
    */
   document.querySelectorAll('[data-collage]').forEach(function (collage) {
@@ -432,10 +432,23 @@
           active++;
         });
         label.textContent = baseLabel + (active ? ' (' + active + ')' : ''); // z. B. «Filter (2)»
+        // Anzahl auch bei jeder Gruppe, z. B. «Kategorie (2)»
+        panel.querySelectorAll('.project-filter__group').forEach(function (g) {
+          var name = g.querySelector('[data-group-label]');
+          var n = g.querySelectorAll('input:checked').length;
+          name.textContent = name.getAttribute('data-group-label') + (n ? ' (' + n + ')' : '');
+        });
         updateCount(f);
         onFilter(f);
       };
       panel.addEventListener('change', apply);
+      // Immer nur ein Dropdown offen
+      panel.querySelectorAll('.project-filter__group').forEach(function (g) {
+        g.addEventListener('toggle', function () {
+          if (!g.open) return;
+          panel.querySelectorAll('.project-filter__group[open]').forEach(function (o) { if (o !== g) o.open = false; });
+        });
+      });
       var clear = function () {
         panel.querySelectorAll('[data-filter-key]').forEach(function (box) { box.checked = false; });
         apply();
@@ -465,7 +478,6 @@
     var weights = [0.8, 1.25, 0.95, 1.1, 1.3, 0.8, 1.15, 0.85, 0.9, 0.95, 0.8, 1.15];
     var PAUSE = 2; // Sekunden Stillstand zwischen zwei Schritten
     var STEP = 3; // Sekunden für einen Schritt von selbst: sanft los, sanft abbremsen (wie ruhiges Atmen)
-    var STEP_WHEEL = 0.9; // Sekunden für einen Schritt beim Scrollen
     var tween = null; // laufender Schritt: von, nach, Start, Dauer
     var goTo = function (to, seconds) {
       tween = { from: offset, to: to, start: performance.now(), dur: seconds * 1000 };
@@ -483,22 +495,8 @@
     var offset = 0; // aktuelle Stellung der Spur (in Plätzen)
     var target = 0; // Ziel-Stellung (ganze Zahl = alle Kacheln ganz sichtbar)
     var rest = 0; // Sekunden seit dem letzten Stillstand
-    var wheelSum = 0;
 
-    // Scrollen über der Collage bewegt nur die Spur, nicht die Seite: nach unten einen Schritt vorwärts, nach oben zurück
-    collage.addEventListener('wheel', function (e) {
-      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // waagrecht wischen: nichts tun
-      e.preventDefault();
-      if (gliding) return; // während die Seite gleitet (Klick aufs Herz), nichts tun
-      wheelSum += e.deltaY;
-      if (Math.abs(wheelSum) >= 160) { // nach einem kleinen Scroll-Stück ein Schritt
-        var dir = wheelSum > 0 ? 1 : -1;
-        wheelSum = 0;
-        // Nächster Schritt geht, sobald der laufende etwa zur Hälfte geschafft ist (sonst bleibt es ruhig)
-        if (Math.abs(target + dir - offset) < 1.5) goTo(target + dir, STEP_WHEEL);
-        rest = 0;
-      }
-    }, { passive: false });
+    // Scrollen über der Collage scrollt ganz normal die Seite; die Spur läuft von selbst weiter
     // Bewegt man die Maus über der Collage, wartet die Spur mit dem nächsten Schritt (damit man in Ruhe klicken kann);
     // ruht die Maus, läuft sie nach der Pause weiter
     collage.addEventListener('mousemove', function () { rest = 0; });
@@ -618,16 +616,17 @@
         var A = slots[a];
         var B = slots[(a + 1) % len];
         var show = {}; // Spalte -> [y, h, Deckkraft]
-        var h = A.h + (B.h - A.h) * f; // Grösse wächst oder schrumpft weich, auch beim Spaltenwechsel
         if (A.lane === B.lane && a + 1 < len) {
           // innerhalb einer Spalte: Lage und Grösse weich zwischen den beiden Plätzen
-          show[A.lane] = [A.y + (B.y - A.y) * f, h, 1];
+          // (die Nachbarn tun dasselbe, darum bleibt der Abstand immer gleich und nichts überlappt)
+          show[A.lane] = [A.y + (B.y - A.y) * f, A.h + (B.h - A.h) * f, 1];
         } else {
           // Wechsel in die nächste Spalte (Kurve): aus der einen hinaus, in die andere hinein.
+          // In jeder Spalte mit der Grösse des dortigen Platzes, damit es nicht mit den Nachbarn überlappt.
           // Vom Ende der Spur zurück an den Anfang (liegt nicht daneben): sanft aus- und einblenden statt springen.
           var wrap = a + 1 >= len;
-          show[A.lane] = [A.y + laneDir(A.lane) * f * (h + gap), h, wrap ? 1 - f : 1];
-          if (f > 0) show[B.lane] = [B.y - laneDir(B.lane) * (1 - f) * (h + gap), h, wrap ? f : 1];
+          show[A.lane] = [A.y + laneDir(A.lane) * f * (A.h + gap), A.h, wrap ? 1 - f : 1];
+          if (f > 0) show[B.lane] = [B.y - laneDir(B.lane) * (1 - f) * (B.h + gap), B.h, wrap ? f : 1];
         }
         lanes.forEach(function (lane, c) {
           var tile = lane.tiles[i];

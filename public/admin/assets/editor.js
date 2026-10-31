@@ -915,7 +915,7 @@
         return [
           el('div', { class: 'opts' }, [
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
-            selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)'], ['collage', 'Collage (Spalten, beim Darüberfahren grösser)']], rerender),
+            selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)'], ['collage', 'Spaltenwechsel (Projekte wandern im Slalom durch die Spalten)']], rerender),
             selectField(d, 'per_row', 'Projekte pro Zeile / Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),

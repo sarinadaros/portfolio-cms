@@ -915,13 +915,15 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
             if (count($values) < 2) {
                 continue;
             }
-            // Gruppe zum Ankreuzen (mehrere möglich)
-            $options .= '<fieldset class="project-filter__group"><legend>' . e($label) . '</legend>';
+            // Gruppe als Dropdown, darin zum Ankreuzen (mehrere möglich)
+            $options .= '<details class="project-filter__group"><summary><span data-group-label="' . e($label) . '">' . e($label) . '</span>'
+                . '<svg class="project-filter__chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></summary>'
+                . '<div class="project-filter__options">';
             foreach ($values as $value => $text) {
                 $options .= '<label class="project-filter__check"><input type="checkbox" data-filter-key="' . $key . '" value="' . e((string) $value) . '">'
                     . '<span>' . e($text) . '</span></label>';
             }
-            $options .= '</fieldset>';
+            $options .= '</div></details>';
         }
         if ($options !== '') {
             $panel = 'project-filter-' . (++$filterNr);
