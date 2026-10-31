@@ -906,7 +906,7 @@
     all_projects: {
       label: 'Alle Projekte', desc: 'Alle veröffentlichten Projekte als Bildraster, automatisch',
       create: function () { return { per_row: 4, limit: 0, titles: 'hover', display: 'grid' }; },
-      form: function (d) {
+      form: function (d, rerender) {
         if (!d.per_row) d.per_row = 4;
         if (!d.display) d.display = 'grid';
         var limit = el('input', { type: 'number', min: '0', max: '100', step: '1', style: 'width:7rem' });
@@ -915,10 +915,11 @@
         return [
           el('div', { class: 'opts' }, [
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
-            selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)']]),
-            selectField(d, 'per_row', 'Projekte pro Zeile', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
+            selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)'], ['collage', 'Collage (Spalten, beim Darüberfahren grösser)']], rerender),
+            selectField(d, 'per_row', 'Projekte pro Zeile / Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
+          bleedField(d),
           el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
         ];
       },

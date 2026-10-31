@@ -248,6 +248,7 @@
     targets.forEach(function (t) {
       // Was beim Laden schon sichtbar ist (z. B. Hero), nicht ausblenden
       if (t.getBoundingClientRect().top < window.innerHeight * 0.9) return;
+      if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten nacheinander)
       // Blöcke nebeneinander leicht nacheinander
       if (t.parentNode.classList.contains('block-row')) {
         t.style.setProperty('--reveal-delay', (Array.prototype.indexOf.call(t.parentNode.children, t) * 0.12) + 's');
@@ -290,13 +291,49 @@
     }
   }
 
-  /* Kontakt-Knopf unten rechts: sichtbar ab dem ersten Scrollen, versteckt sobald Footer oder Kontaktformular zu sehen ist */
+  /* Collage: ruhig, ohne Bewegung. Auf dem Handy (2 Spalten) werden die Spalten 3 und 4 auf 1 und 2 verteilt. */
+  document.querySelectorAll('[data-collage]').forEach(function (collage) {
+    var cols = Array.prototype.slice.call(collage.querySelectorAll('.collage__col'));
+    if (window.matchMedia('(max-width: 760px)').matches && cols.length > 2) {
+      cols.slice(2).forEach(function (c, i) {
+        var target = cols[i % 2].querySelector('.collage__track');
+        Array.prototype.slice.call(c.querySelector('.collage__track').children).forEach(function (it) { target.appendChild(it); });
+        c.remove();
+      });
+      collage.style.setProperty('--cols', 2);
+      // Höhe der Spalten an die neue Anzahl Kacheln anpassen
+      collage.querySelectorAll('.collage__track').forEach(function (t) { t.style.setProperty('--n', t.children.length); });
+    }
+    // Bilder weiter unten blenden beim Scrollen einzeln ein (nur mit Einstellung «Animationen»)
+    if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
+      var itemIo = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          en.target.classList.add('is-in');
+          itemIo.unobserve(en.target); // nur einmal einblenden
+        });
+      }, { rootMargin: '0px 0px -5% 0px' });
+      collage.querySelectorAll('.collage__item').forEach(function (it) {
+        if (it.getBoundingClientRect().top < window.innerHeight) return; // schon sichtbar: blendet mit der Spalte ein
+        it.classList.add('collage__item--later');
+        itemIo.observe(it);
+      });
+    }
+  });
+
+  /* Kontakt-Knopf unten rechts: erscheint beim ersten Scrollen (auch auf kurzen Seiten, die gar nicht scrollen)
+     und bleibt da. Versteckt nur, solange das Kontaktformular selbst zu sehen ist. */
   var floatContact = document.querySelector('[data-float-contact]');
   if (floatContact) {
     var nearEnd = false;
+    var scrolled = window.scrollY > 0;
     var showFloat = function () {
-      floatContact.classList.toggle('is-visible', window.scrollY > 40 && !nearEnd); // schon beim ersten Scrollen
+      if (window.scrollY > 0) scrolled = true;
+      floatContact.classList.toggle('is-visible', scrolled && !nearEnd);
     };
+    var firstScroll = function () { scrolled = true; showFloat(); };
+    window.addEventListener('wheel', firstScroll, { passive: true, once: true });
+    window.addEventListener('touchmove', firstScroll, { passive: true, once: true });
     if ('IntersectionObserver' in window) {
       var seen = new Set();
       var io = new IntersectionObserver(function (entries) {
@@ -304,7 +341,7 @@
         nearEnd = seen.size > 0;
         showFloat();
       });
-      document.querySelectorAll('.site-footer, [data-contact]').forEach(function (el) { io.observe(el); });
+      document.querySelectorAll('[data-contact]').forEach(function (el) { io.observe(el); });
     }
     window.addEventListener('scroll', showFloat, { passive: true });
     showFloat();
