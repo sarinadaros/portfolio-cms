@@ -186,8 +186,14 @@ function t(string $key): string
 {
     static $strings = [
         'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
-        'filter_all' => ['de' => 'Alle', 'en' => 'All'],
-        'filter_label' => ['de' => 'Projekte filtern', 'en' => 'Filter projects'],
+        'project_one' => ['de' => '%d Projekt', 'en' => '%d project'],
+        'project_many' => ['de' => '%d Projekte', 'en' => '%d projects'],
+        'filter_all' => ['de' => 'Alle zeigen', 'en' => 'Show all'],
+        'filter_label' => ['de' => 'Filter', 'en' => 'Filter'],
+        'filter_cat' => ['de' => 'Kategorie', 'en' => 'Category'],
+        'filter_client' => ['de' => 'Kunde', 'en' => 'Client'],
+        'filter_year' => ['de' => 'Jahr', 'en' => 'Year'],
+        'filter_any' => ['de' => 'Alle', 'en' => 'All'],
         'divider_next' => ['de' => 'Weiter zum nächsten Abschnitt', 'en' => 'Continue to next section'],
         'collage_cta' => ['de' => 'Dein Projekt?', 'en' => 'Your project?'],
         'collage_cta_link' => ['de' => 'Schreib mir', 'en' => 'Get in touch'],

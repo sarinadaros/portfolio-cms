@@ -298,11 +298,19 @@
    * weil weitere Scroll-Bewegungen das sonst sofort abbrechen). Gibt false zurück, wenn es schon mittig ist.
    */
   var gliding = false;
-  var centerOnScreen = function (el) {
+  // Ziel-Position, damit der Bereich von «topEl» (z. B. die Trennlinie) bis zum Ende von «el» mittig steht
+  var centerTarget = function (el, topEl) {
     var box = el.getBoundingClientRect();
-    var from = window.scrollY;
+    var top = topEl ? Math.min(topEl.getBoundingClientRect().top, box.top) : box.top;
     var max = document.documentElement.scrollHeight - window.innerHeight;
-    var to = Math.max(0, Math.min(max, from + box.top + box.height / 2 - window.innerHeight / 2));
+    // Passt alles auf den Bildschirm: mittig. Sonst die Linie oben ins Bild, damit sie sichtbar bleibt.
+    var y = box.bottom - top <= window.innerHeight - 32
+      ? (top + box.bottom) / 2 - window.innerHeight / 2
+      : top - 16;
+    return Math.max(0, Math.min(max, window.scrollY + y));
+  };
+  var glideTo = function (to) {
+    var from = window.scrollY;
     if (Math.abs(to - from) <= 20) return false;
     gliding = true;
     var start = performance.now();
@@ -315,16 +323,23 @@
     requestAnimationFrame(step);
     return true;
   };
+  // Element mittig holen; steht direkt davor eine Trennlinie, bleibt sie mit im Bild
+  var centerOnScreen = function (el) {
+    var block = el.closest('.block');
+    var prev = block && block.previousElementSibling;
+    var line = prev && prev.classList.contains('block--divider') ? prev : null;
+    return glideTo(centerTarget(el, line));
+  };
 
-  /* Herz auf der Trennlinie: Klick holt den nächsten Block (z. B. die Projekte) in die Bildschirmmitte */
+  /* Herz auf der Trennlinie: erster Klick holt den nächsten Block (z. B. die Projekte) samt Linie in die Bildschirmmitte,
+     steht er schon dort, fährt ein weiterer Klick wieder ganz nach oben */
   document.querySelectorAll('[data-divider-next]').forEach(function (button) {
     button.addEventListener('click', function () {
       var section = button.closest('.block');
       var next = section && section.nextElementSibling;
       if (!next) return;
       var collage = next.querySelector('[data-collage]');
-      if (collage) collage.dataset.centered = '1'; // Collage nicht beim ersten Scrollen nochmals zentrieren
-      centerOnScreen(collage || next);
+      if (!centerOnScreen(collage || next)) glideTo(0); // schon mittig: wieder nach oben
     });
   });
 
@@ -333,7 +348,8 @@
    * Die Spur läuft durch die Spalten: in Spalte 1 nach oben, in Spalte 2 nach unten, in Spalte 3 nach oben usw.
    * Reihenfolge wie in der Übersicht im Admin: Projekt 1 zieht vorne, die anderen folgen, zum Schluss «Dein Projekt?». Jede Kachel kommt nur einmal vor; beim Wechsel in die nächste Spalte ist sie kurz geteilt.
    * Jede Spalte enthält dafür eine unsichtbare Kopie aller Kacheln, gezeigt wird nur, was gerade in der Spalte liegt.
-   * Beim Darüberfahren hält die Spur an und das Bild wird höher (die Box wird dafür etwas länger, nicht breiter).
+   * Die Spur rückt in ruhigen Schritten weiter (ein Platz, dann Pause); im Stand sind alle Kacheln ganz zu sehen.
+   * Bewegt man die Maus darüber, wartet sie mit dem nächsten Schritt; Scrollen schiebt sie schrittweise weiter.
    * Ohne Animation («Bewegung reduzieren» oder Einstellung aus) bleibt die ruhige Collage aus blocks.php.
    */
   document.querySelectorAll('[data-collage]').forEach(function (collage) {
@@ -350,34 +366,79 @@
     var seqAll = seq.slice();
 
     /* Filter nach Kategorie: klein über die Trennlinie davor setzen (falls vorhanden). «Dein Projekt?» bleibt immer. */
-    var matches = function (tile, id) {
-      if (id === 'all' || !tile.hasAttribute('data-cats')) return true;
-      return tile.getAttribute('data-cats').split(' ').indexOf(id) >= 0;
+    // f = Auswahl { cat, client, year } (leer = alle). Ein Projekt passt, wenn es alle gewählten Angaben erfüllt.
+    // «Dein Projekt?» hat keine Angaben und bleibt immer.
+    var matches = function (tile, f) {
+      if (!tile.hasAttribute('data-cats')) return true;
+      if (f.cat && tile.getAttribute('data-cats').split(' ').indexOf(f.cat) < 0) return false;
+      if (f.client && tile.getAttribute('data-client') !== f.client) return false;
+      if (f.year && tile.getAttribute('data-year') !== f.year) return false;
+      return true;
     };
-    var onFilter = function (id) { // ruhige Collage: nicht passende Kacheln ausblenden
-      seqAll.forEach(function (tile) { tile.style.display = matches(tile, id) ? '' : 'none'; });
+    var onFilter = function (f) { // ruhige Collage: nicht passende Kacheln ausblenden
+      seqAll.forEach(function (tile) { tile.style.display = matches(tile, f) ? '' : 'none'; });
     };
-    var bar = collage.previousElementSibling;
-    if (bar && bar.hasAttribute('data-project-filter')) {
-      var section = collage.closest('.block');
-      var prev = section && section.previousElementSibling;
-      if (prev && prev.classList.contains('block--divider')) {
-        var holder = prev.querySelector('.divider-icon');
-        if (!holder) { // Trennlinie ohne Herz: Linie einpacken, damit der Filter darüber stehen kann
-          var hr = prev.querySelector('.divider');
-          holder = document.createElement('div');
-          holder.className = 'divider-icon divider-icon--plain';
-          hr.parentNode.insertBefore(holder, hr);
-          holder.appendChild(hr);
-        }
-        holder.appendChild(bar);
-        holder.classList.add('has-filter');
+    // Anzahl Projekte und Filter als Infozeile auf die Trennlinie davor setzen: links Anzahl, Mitte Herz, rechts Filter
+    var section = collage.closest('.block');
+    var countEl = section && section.querySelector('[data-project-count]');
+    var bar = section && section.querySelector('[data-project-filter]');
+    var prev = section && section.previousElementSibling;
+    if (prev && prev.classList.contains('block--divider')) {
+      var holder = prev.querySelector('.divider-icon');
+      if (!holder) { // Trennlinie ohne Herz: Linie einpacken, damit die Infozeile darüber stehen kann
+        var hr = prev.querySelector('.divider');
+        holder = document.createElement('div');
+        holder.className = 'divider-icon divider-icon--plain';
+        hr.parentNode.insertBefore(holder, hr);
+        holder.appendChild(hr);
       }
-      bar.addEventListener('click', function (e) {
-        var button = e.target.closest('[data-filter]');
-        if (!button) return;
-        bar.querySelectorAll('[data-filter]').forEach(function (b) { b.setAttribute('aria-pressed', b === button ? 'true' : 'false'); });
-        onFilter(button.getAttribute('data-filter'));
+      if (countEl) holder.appendChild(countEl);
+      if (bar) holder.appendChild(bar);
+      holder.classList.add('has-filter');
+    }
+    // Anzahl beim Filtern mitzählen («Dein Projekt?» zählt nicht)
+    var updateCount = function (f) {
+      if (!countEl) return;
+      var n = seqAll.filter(function (t) { return t.hasAttribute('data-cats') && matches(t, f); }).length;
+      countEl.textContent = (n === 1 ? countEl.dataset.one : countEl.dataset.many).replace('%d', n);
+    };
+    if (bar) {
+      // Burger-Knopf öffnet und schliesst die Auswahl; Klick daneben oder Esc schliesst sie
+      var toggle = bar.querySelector('.project-filter__toggle');
+      var panel = bar.querySelector('.project-filter__panel');
+      var label = bar.querySelector('[data-filter-label]');
+      var baseLabel = label.textContent;
+      Array.prototype.forEach.call(panel.children, function (el, i) { el.style.setProperty('--n', i); });
+      var open = function (yes) {
+        panel.hidden = !yes;
+        toggle.setAttribute('aria-expanded', yes ? 'true' : 'false');
+        panel.classList.remove('is-drawing');
+        if (yes) {
+          // Rahmen neu zeichnen (wie im Kontaktformular): Anteil der Breite, damit beide Striche gleich schnell laufen
+          panel.style.setProperty('--split', (panel.offsetWidth / Math.max(1, panel.offsetWidth + panel.offsetHeight)).toFixed(3));
+          void panel.offsetWidth; // Animation neu starten
+          panel.classList.add('is-drawing');
+        }
+      };
+      toggle.addEventListener('click', function () { open(panel.hidden); });
+      document.addEventListener('click', function (e) { if (!bar.contains(e.target)) open(false); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); toggle.focus(); } });
+      var apply = function () {
+        var f = {};
+        var active = 0;
+        panel.querySelectorAll('[data-filter-key]').forEach(function (sel) {
+          f[sel.getAttribute('data-filter-key')] = sel.value;
+          if (sel.value) active++;
+        });
+        label.textContent = baseLabel + (active ? ' (' + active + ')' : ''); // z. B. «Filter (2)»
+        updateCount(f);
+        onFilter(f);
+      };
+      panel.addEventListener('change', apply);
+      panel.querySelector('[data-filter-reset]').addEventListener('click', function () {
+        panel.querySelectorAll('[data-filter-key]').forEach(function (sel) { sel.value = ''; });
+        apply();
+        open(false);
       });
     }
 
@@ -394,34 +455,95 @@
       return;
     }
 
-    // Versetzte Höhen wie bisher (Gewicht pro Kachel), Grösse beim Darüberfahren
+    // Plätze in den Spalten: versetzte Höhen (Gewicht pro Platz). Die Kacheln wandern von Platz zu Platz
+    // und nehmen dabei die Grösse des Platzes an. Im Stand liegt jede Kachel ganz auf einem Platz.
     var weights = [0.8, 1.25, 0.95, 1.1, 1.3, 0.8, 1.15, 0.85, 0.9, 0.95, 0.8, 1.15];
-    var HOVER = 1.25;
-    var SECONDS_PER_TILE = 35; // Tempo: so viele Sekunden, bis die Spur um eine Kachel weitergerückt ist
+    var PAUSE = 2; // Sekunden Stillstand zwischen zwei Schritten
+    var STEP = 3; // Sekunden für einen Schritt von selbst: sanft los, sanft abbremsen (wie ruhiges Atmen)
+    var STEP_WHEEL = 0.9; // Sekunden für einen Schritt beim Scrollen
+    var tween = null; // laufender Schritt: von, nach, Start, Dauer
+    var goTo = function (to, seconds) {
+      tween = { from: offset, to: to, start: performance.now(), dur: seconds * 1000 };
+      target = to;
+    };
 
     // Liste der Links für Screenreader und Tastatur (wird bei jedem Aufbau neu gefüllt)
     var list = document.createElement('ul');
     list.className = 'sr-only collage__a11y';
 
     var lanes = [];
-    var grow = seq.map(function () { return 1; }); // aktuelle Vergrösserung je Kachel (weich nachgeführt)
-    var hovered = -1;
-    var shift = 0;
-    var push = 0; // Schwung vom Scrollen (Pixel pro Sekunde)
-    // Scrollen über der Collage bewegt nur die Spur, nicht die Seite: nach unten vorwärts, nach oben zurück
+    var slots = []; // je Platz: Spalte, Lage (y) und Höhe
+    var laneH = 0;
+    var gap = 0;
+    var offset = 0; // aktuelle Stellung der Spur (in Plätzen)
+    var target = 0; // Ziel-Stellung (ganze Zahl = alle Kacheln ganz sichtbar)
+    var rest = 0; // Sekunden seit dem letzten Stillstand
+    var wheelSum = 0;
+
+    // Scrollen über der Collage bewegt nur die Spur, nicht die Seite: nach unten einen Schritt vorwärts, nach oben zurück
     collage.addEventListener('wheel', function (e) {
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // waagrecht wischen: nichts tun
       e.preventDefault();
-      // Beim ersten Scrollen über der Collage: zuerst die ganze Box sanft in die Mitte des Bildschirms holen
-      if (gliding) return;
-      if (!collage.dataset.centered) {
-        collage.dataset.centered = '1';
-        if (centerOnScreen(collage)) return;
+      if (gliding) return; // während die Seite gleitet (Klick aufs Herz), nichts tun
+      wheelSum += e.deltaY;
+      if (Math.abs(wheelSum) >= 160) { // nach einem kleinen Scroll-Stück ein Schritt
+        var dir = wheelSum > 0 ? 1 : -1;
+        wheelSum = 0;
+        // Nächster Schritt geht, sobald der laufende etwa zur Hälfte geschafft ist (sonst bleibt es ruhig)
+        if (Math.abs(target + dir - offset) < 1.5) goTo(target + dir, STEP_WHEEL);
+        rest = 0;
       }
-      push = Math.max(-1500, Math.min(1500, push + e.deltaY * 4));
     }, { passive: false });
+    // Bewegt man die Maus über der Collage, wartet die Spur mit dem nächsten Schritt (damit man in Ruhe klicken kann);
+    // ruht die Maus, läuft sie nach der Pause weiter
+    collage.addEventListener('mousemove', function () { rest = 0; });
+
+    // Plätze berechnen: Spalten gleich hoch, Kacheln verteilt (die ersten Spalten bekommen bei Rest eine mehr)
+    var layout = function () {
+      var n = lanes.length;
+      var len = seq.length;
+      var width = lanes[0].el.clientWidth;
+      gap = parseFloat(getComputedStyle(collage).columnGap) || 0;
+      var rows = Math.ceil(len / n);
+      laneH = rows * width * 0.75 + (rows - 1) * gap; // im Schnitt Querformat 4:3
+      // Gewichte je Spalte; keine Kachel höher als 4:5 (sonst die ganze Collage etwas niedriger machen)
+      var laneWeights = [];
+      for (var c0 = 0; c0 < n; c0++) {
+        var cnt = Math.floor(len / n) + (c0 < len % n ? 1 : 0);
+        var w0 = [];
+        for (var k0 = 0; k0 < cnt; k0++) w0.push(weights[(c0 * 3 + k0) % weights.length]);
+        laneWeights.push(w0);
+        var s0 = w0.reduce(function (a, b) { return a + b; }, 0);
+        laneH = Math.min(laneH, width * 1.25 * s0 / Math.max.apply(null, w0) + (cnt - 1) * gap);
+      }
+      // Desktop: die ganze Collage samt Trennlinie passt auf den Bildschirm, damit alle Projekte auf einen Blick
+      // zu sehen sind (die Kacheln werden dafür flacher). Auf dem Handy scrollt man ohnehin.
+      if (!mobile.matches) {
+        var block = collage.closest('.block');
+        var line = block && block.previousElementSibling;
+        var lineH = line && line.classList.contains('block--divider') ? line.offsetHeight : 0;
+        laneH = Math.min(laneH, Math.max(320, window.innerHeight - lineH - 96));
+      }
+      slots = [];
+      for (var c = 0; c < n; c++) {
+        var count = laneWeights[c].length;
+        var ws = laneWeights[c];
+        var sum = ws.reduce(function (a, b) { return a + b; }, 0);
+        var free = laneH - (count - 1) * gap;
+        var heights = ws.map(function (w) { return free * w / sum; });
+        // Reihenfolge auf der Spur: gerade Spalten von oben nach unten, ungerade von unten nach oben (Slalom)
+        var tops = [];
+        var y = 0;
+        heights.forEach(function (h) { tops.push(y); y += h + gap; });
+        var order = heights.map(function (h, k) { return { lane: c, y: tops[k], h: h }; });
+        if (c % 2 === 1) order.reverse();
+        slots = slots.concat(order);
+        lanes[c].el.style.height = laneH + 'px';
+      }
+    };
+
     var build = function () {
-      var n = mobile.matches ? 2 : cols.length;
+      var n = Math.min(mobile.matches ? 2 : cols.length, seq.length);
       collage.replaceChildren();
       collage.classList.add('collage--slalom');
       collage.style.setProperty('--cols', n);
@@ -430,12 +552,10 @@
         var lane = document.createElement('div');
         lane.className = 'collage__col';
         lane.style.setProperty('--i', c);
-        var copies = seq.map(function (tile, k) {
+        var copies = seq.map(function (tile) {
           var copy = tile.cloneNode(true);
           copy.setAttribute('aria-hidden', 'true');
           copy.setAttribute('tabindex', '-1');
-          copy.addEventListener('mouseenter', function () { hovered = k; });
-          copy.addEventListener('mouseleave', function () { if (hovered === k) hovered = -1; });
           lane.appendChild(copy);
           return copy;
         });
@@ -452,59 +572,66 @@
         list.appendChild(li);
       });
       collage.appendChild(list);
+      layout();
     };
 
     // Filter in der Spur: kurz ausblenden, mit den passenden Kacheln neu aufbauen (die Spalten fliegen wieder ein)
-    onFilter = function (id) {
+    onFilter = function (f) {
       collage.classList.add('is-switching');
       setTimeout(function () {
-        seq = seqAll.filter(function (tile) { return matches(tile, id); });
-        grow = seq.map(function () { return 1; });
-        hovered = -1;
-        shift = 0;
+        seq = seqAll.filter(function (tile) { return matches(tile, f); });
+        offset = target = rest = 0;
+        tween = null;
         build();
         collage.classList.remove('is-switching');
       }, 300);
     };
 
+    // Richtung der Spur in einer Spalte: gerade Spalten laufen auf der Spur nach unten, ungerade nach oben
+    var laneDir = function (lane) { return lane % 2 === 0 ? 1 : -1; };
+
     var last = 0;
     var frame = function (now) {
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      var n = lanes.length;
-      var width = lanes[0].el.clientWidth;
-      var gap = parseFloat(getComputedStyle(collage).columnGap) || 0;
-      var base = width * 0.75; // Querformat 4:3
-      // Höhen und Länge der Spur
-      var heights = seq.map(function (t, k) {
-        grow[k] += ((hovered === k ? HOVER : 1) - grow[k]) * Math.min(1, dt * 6);
-        return base * weights[k % weights.length] * grow[k];
-      });
-      var total = heights.reduce(function (sum, h) { return sum + h + gap; }, 0);
-      var laneLen = total / n;
-      // Die Spur läuft so, dass die Projekte in der Reihenfolge der Übersicht vorbeiziehen: Projekt 1 vorne, dann 2, 3 …
-      // (Spalte 1 nach oben, Spalte 2 nach unten usw.). Beim Darüberfahren anhalten.
-      // Scrollen über der Collage gibt Schwung (klingt sanft ab), auch wenn die Spur gerade wegen der Maus steht.
-      var speed = (hovered < 0 ? (base + gap) / SECONDS_PER_TILE : 0) + push;
-      push *= Math.exp(-dt * 2.5);
-      shift = ((shift - dt * speed) % total + total) % total;
-      lanes.forEach(function (lane) { lane.el.style.height = laneLen + 'px'; });
-      var pos = 0;
-      seq.forEach(function (t, k) {
-        var h = heights[k];
-        var s = (pos + shift) % total; // Stelle der Kachel auf der Spur
-        pos += h + gap;
+      var len = seq.length;
+      if (tween) {
+        // Schritt: sanft beschleunigen und sanft abbremsen
+        var k = Math.min(1, (now - tween.start) / tween.dur);
+        offset = tween.from + (tween.to - tween.from) * (0.5 - Math.cos(Math.PI * k) / 2);
+        if (k >= 1) { offset = tween.to; tween = null; rest = 0; }
+      } else {
+        // Von selbst: nach der Pause einen Schritt weiter (wartet, solange man die Maus über der Collage bewegt)
+        rest += dt;
+        if (rest > PAUSE) goTo(target + 1, STEP);
+      }
+      seq.forEach(function (t, i) {
+        // Projekt 1 zieht vorne: Stellung auf der Spur sinkt, wenn die Spur weiterrückt
+        var p = (((i - offset) % len) + len) % len;
+        var a = Math.floor(p);
+        var f = p - a;
+        var A = slots[a];
+        var B = slots[(a + 1) % len];
+        var show = {}; // Spalte -> [y, h, Deckkraft]
+        var h = A.h + (B.h - A.h) * f; // Grösse wächst oder schrumpft weich, auch beim Spaltenwechsel
+        if (A.lane === B.lane && a + 1 < len) {
+          // innerhalb einer Spalte: Lage und Grösse weich zwischen den beiden Plätzen
+          show[A.lane] = [A.y + (B.y - A.y) * f, h, 1];
+        } else {
+          // Wechsel in die nächste Spalte (Kurve): aus der einen hinaus, in die andere hinein.
+          // Vom Ende der Spur zurück an den Anfang (liegt nicht daneben): sanft aus- und einblenden statt springen.
+          var wrap = a + 1 >= len;
+          show[A.lane] = [A.y + laneDir(A.lane) * f * (h + gap), h, wrap ? 1 - f : 1];
+          if (f > 0) show[B.lane] = [B.y - laneDir(B.lane) * (1 - f) * (h + gap), h, wrap ? f : 1];
+        }
         lanes.forEach(function (lane, c) {
-          var tile = lane.tiles[k];
-          var y = null;
-          [s, s - total].forEach(function (p) {
-            var o = p - c * laneLen; // Abstand vom Anfang dieser Spalte
-            if (o + h > 0 && o < laneLen) y = c % 2 === 0 ? o : laneLen - o - h; // gerade Spalten nach unten, ungerade nach oben
-          });
-          tile.style.visibility = y === null ? 'hidden' : '';
-          if (y !== null) {
-            tile.style.height = h + 'px';
-            tile.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
+          var tile = lane.tiles[i];
+          var g = show[c];
+          tile.style.visibility = g ? '' : 'hidden';
+          if (g) {
+            tile.style.height = g[1].toFixed(2) + 'px';
+            tile.style.transform = 'translateY(' + g[0].toFixed(2) + 'px)';
+            tile.style.opacity = g[2] < 1 ? g[2].toFixed(3) : '';
           }
         });
       });
@@ -513,6 +640,7 @@
 
     build();
     requestAnimationFrame(frame);
+    window.addEventListener('resize', function () { if (lanes.length) layout(); });
     mobile.addEventListener('change', build); // Handy <-> Desktop: Spalten neu aufbauen
   });
 

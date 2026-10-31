@@ -844,6 +844,8 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
     // Feste Reihenfolge: alle Projekte, zum Schluss «Dein Projekt? Schreib mir».
     $seq = [];
     $used = []; // Kategorien, die bei diesen Projekten vorkommen (für den Filter)
+    $clients = []; // Kunden / Auftraggeber aus den Projektinfos
+    $years = []; // Jahre aus den Projektinfos
     foreach (array_values($projects) as $p) {
         $cover = entry_cover($p);
         $title = entry_title($p);
@@ -851,7 +853,12 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
         foreach ($cats as $c) {
             $used[$c] = true;
         }
-        $seq[] = '<a class="collage__item" href="' . e(entry_url($p)) . '" data-cats="' . e(implode(' ', $cats)) . '">'
+        $client = trim(html_entity_decode(strip_tags(tr($p['meta']['client'] ?? [])), ENT_QUOTES, 'UTF-8'));
+        $year = trim((string) ($p['meta']['year'] ?? ''));
+        if ($client !== '') $clients[$client] = true;
+        if ($year !== '') $years[$year] = true;
+        $seq[] = '<a class="collage__item" href="' . e(entry_url($p)) . '" data-cats="' . e(implode(' ', $cats)) . '"'
+            . ' data-client="' . e($client) . '" data-year="' . e($year) . '">'
             . '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : '') . '</span>' // sofort laden: die Bänder fliegen beim Laden ein
             . '<span class="collage__label"><strong>' . e($title) . '</strong></span></a>';
     }
@@ -870,17 +877,51 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
         $columns[$i % $cols] .= $tile;
     }
     // Filter nach Kategorie (nur wenn mindestens zwei Kategorien vorkommen). site.js setzt ihn klein über die Trennlinie.
-    $html = '';
+    // Anzahl Projekte (site.js setzt sie links auf die Trennlinie und zählt beim Filtern mit)
+    $total = count($projects);
+    $html = '<p class="project-count" data-project-count data-one="' . e(t('project_one')) . '" data-many="' . e(t('project_many')) . '">'
+        . e(sprintf($total === 1 ? t('project_one') : t('project_many'), $total)) . '</p>';
+    // Knopf «Filter» mit Burger-Symbol; ein Klick öffnet die Auswahl mit Dropdowns für Kategorie, Kunde und Jahr
+    // (aus den Projektinfos). Ein Dropdown erscheint nur, wenn es mindestens zwei Möglichkeiten gibt.
     if ($filter) {
-        $buttons = [];
+        static $filterNr = 0;
+        $catOptions = [];
         foreach (categories_all() as $id => $cat) {
             if (isset($used[$id])) {
-                $buttons[] = '<button type="button" data-filter="' . $id . '" aria-pressed="false">' . e(tr($cat['name'])) . '</button>';
+                $catOptions[(string) $id] = tr($cat['name']);
             }
         }
-        if (count($buttons) >= 2) {
-            array_unshift($buttons, '<button type="button" data-filter="all" aria-pressed="true">' . e(t('filter_all')) . '</button>');
-            $html .= '<div class="project-filter" data-project-filter role="group" aria-label="' . e(t('filter_label')) . '">' . implode('', $buttons) . '</div>';
+        $clients = array_keys($clients);
+        natcasesort($clients);
+        $years = array_keys($years);
+        rsort($years); // neuestes Jahr zuerst
+        $groups = [
+            'cat' => [t('filter_cat'), $catOptions],
+            'client' => [t('filter_client'), array_combine($clients, $clients)],
+            'year' => [t('filter_year'), array_combine(array_map('strval', $years), array_map('strval', $years))],
+        ];
+        $options = '';
+        foreach ($groups as $key => [$label, $values]) {
+            if (count($values) < 2) {
+                continue;
+            }
+            $options .= '<label class="project-filter__field"><span>' . e($label) . '</span><select data-filter-key="' . $key . '">'
+                . '<option value="">' . e(t('filter_any')) . '</option>';
+            foreach ($values as $value => $text) {
+                $options .= '<option value="' . e((string) $value) . '">' . e($text) . '</option>';
+            }
+            $options .= '</select></label>';
+        }
+        if ($options !== '') {
+            $panel = 'project-filter-' . (++$filterNr);
+            $html .= '<div class="project-filter" data-project-filter>'
+                . '<button type="button" class="project-filter__toggle" aria-expanded="false" aria-controls="' . $panel . '">'
+                . '<span data-filter-label>' . e(t('filter_label')) . '</span>'
+                . '<svg class="project-filter__icon" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" stroke-width="1.2"/></svg>'
+                . '</button>'
+                . '<div class="project-filter__panel" id="' . $panel . '" hidden>' . $options
+                . '<button type="button" class="project-filter__reset" data-filter-reset>' . e(t('filter_all')) . '</button></div>'
+                . '</div>';
         }
     }
     $html .= '<div class="collage" data-collage style="--cols:' . $cols . '">';
