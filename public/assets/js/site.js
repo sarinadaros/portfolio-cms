@@ -295,8 +295,8 @@
 
   /*
    * Collage als Spur im Slalom: Alle Kacheln (Projekte, zum Schluss «Dein Projekt?») liegen hintereinander auf einer Spur.
-   * Die Spur läuft durch die Spalten: in Spalte 1 nach unten, in Spalte 2 nach oben, in Spalte 3 nach unten usw.,
-   * am Ende wieder zum Anfang. Jede Kachel kommt nur einmal vor; beim Wechsel in die nächste Spalte ist sie kurz geteilt.
+   * Die Spur läuft durch die Spalten: in Spalte 1 nach oben, in Spalte 2 nach unten, in Spalte 3 nach oben usw.
+   * Reihenfolge wie in der Übersicht im Admin: Projekt 1 zieht vorne, die anderen folgen, zum Schluss «Dein Projekt?». Jede Kachel kommt nur einmal vor; beim Wechsel in die nächste Spalte ist sie kurz geteilt.
    * Jede Spalte enthält dafür eine unsichtbare Kopie aller Kacheln, gezeigt wird nur, was gerade in der Spalte liegt.
    * Beim Darüberfahren hält die Spur an und das Bild wird höher (die Box wird dafür etwas länger, nicht breiter).
    * Ohne Animation («Bewegung reduzieren» oder Einstellung aus) bleibt die ruhige Collage aus blocks.php.
@@ -346,6 +346,24 @@
     var grow = seq.map(function () { return 1; }); // aktuelle Vergrösserung je Kachel (weich nachgeführt)
     var hovered = -1;
     var shift = 0;
+    var push = 0; // Schwung vom Scrollen (Pixel pro Sekunde)
+    var centered = false; // schon einmal in die Bildschirmmitte geholt?
+    // Scrollen über der Collage bewegt nur die Spur, nicht die Seite: nach unten vorwärts, nach oben zurück
+    collage.addEventListener('wheel', function (e) {
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // waagrecht wischen: nichts tun
+      e.preventDefault();
+      // Beim ersten Scrollen über der Collage: zuerst die ganze Box sanft in die Mitte des Bildschirms holen
+      if (!centered) {
+        centered = true;
+        var box = collage.getBoundingClientRect();
+        var off = box.top + box.height / 2 - window.innerHeight / 2;
+        if (Math.abs(off) > 20) {
+          window.scrollBy({ top: off, behavior: 'smooth' });
+          return;
+        }
+      }
+      push = Math.max(-1500, Math.min(1500, push + e.deltaY * 4));
+    }, { passive: false });
     var build = function () {
       var n = mobile.matches ? 2 : cols.length;
       collage.replaceChildren();
@@ -386,7 +404,12 @@
       });
       var total = heights.reduce(function (sum, h) { return sum + h + gap; }, 0);
       var laneLen = total / n;
-      if (hovered < 0) shift = (shift + dt * (base + gap) / SECONDS_PER_TILE) % total; // beim Darüberfahren anhalten
+      // Die Spur läuft so, dass die Projekte in der Reihenfolge der Übersicht vorbeiziehen: Projekt 1 vorne, dann 2, 3 …
+      // (Spalte 1 nach oben, Spalte 2 nach unten usw.). Beim Darüberfahren anhalten.
+      // Scrollen über der Collage gibt Schwung (klingt sanft ab), auch wenn die Spur gerade wegen der Maus steht.
+      var speed = (hovered < 0 ? (base + gap) / SECONDS_PER_TILE : 0) + push;
+      push *= Math.exp(-dt * 2.5);
+      shift = ((shift - dt * speed) % total + total) % total;
       lanes.forEach(function (lane) { lane.el.style.height = laneLen + 'px'; });
       var pos = 0;
       seq.forEach(function (t, k) {
