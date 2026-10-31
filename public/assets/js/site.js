@@ -263,7 +263,7 @@
    * Eine Linie beginnt zu wachsen, wenn sie unten ins Bild kommt, und ist ganz, wenn sie etwa in der Mitte ist.
    */
   if (document.body.classList.contains('anim') && !reduceMotion) {
-    var lines = Array.prototype.slice.call(document.querySelectorAll('.text-toggle, .site-footer'));
+    var lines = Array.prototype.slice.call(document.querySelectorAll('.text-toggle, .site-footer, .contact__field input, .contact__field textarea'));
     if (lines.length) {
       document.body.classList.add('lines-scroll');
       var ticking2 = false;
@@ -278,7 +278,8 @@
             // Footer liegt ganz unten: ganz gezeichnet, sobald der Footer fast ganz sichtbar ist (oder am Seitenende)
             p = atEnd ? 1 : (h - r.top) / Math.max(1, Math.min(r.height * 0.9, h * 0.5));
           } else {
-            p = (h - r.bottom) / (h * 0.5); // aufklappbare Texte: ganz, wenn die Linie etwa in der Mitte ist
+            // aufklappbare Texte und Felder im Kontaktformular: ganz, wenn die Linie etwa in der Mitte ist (oder am Seitenende)
+            p = atEnd ? 1 : (h - r.bottom) / (h * 0.5);
           }
           l.style.setProperty('--line-p', Math.min(1, Math.max(0, p)).toFixed(3));
         });
@@ -296,13 +297,16 @@
     var cols = Array.prototype.slice.call(collage.querySelectorAll('.collage__col'));
     if (window.matchMedia('(max-width: 760px)').matches && cols.length > 2) {
       cols.slice(2).forEach(function (c, i) {
-        var target = cols[i % 2].querySelector('.collage__track');
-        Array.prototype.slice.call(c.querySelector('.collage__track').children).forEach(function (it) { target.appendChild(it); });
+        // Beide Exemplare (Original und Kopie für den Loop) in die entsprechende Spalte 1 oder 2 verschieben
+        var targets = cols[i % 2].querySelectorAll('.collage__track');
+        c.querySelectorAll('.collage__track').forEach(function (t, k) {
+          Array.prototype.slice.call(t.children).forEach(function (it) { targets[k].appendChild(it); });
+        });
         c.remove();
       });
       collage.style.setProperty('--cols', 2);
       // Höhe der Spalten an die neue Anzahl Kacheln anpassen
-      collage.querySelectorAll('.collage__track').forEach(function (t) { t.style.setProperty('--n', t.children.length); });
+      collage.querySelectorAll('.collage__col').forEach(function (c) { c.style.setProperty('--n', c.querySelector('.collage__track').children.length); });
     }
   });
 

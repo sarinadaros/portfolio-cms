@@ -1422,12 +1422,41 @@ figcaption,
   --dir: -1;
 }
 
+/* Danach als langsamer Endlos-Loop: Jedes Band läuft ruhig weiter, Spalten abwechselnd nach oben und nach unten.
+   Das Band enthält die Spalte zweimal; nach genau einem Exemplar beginnt es nahtlos von vorne.
+   Beim Darüberfahren hält das Band an, damit man in Ruhe klicken kann. */
+@keyframes collage-loop {
+  from { transform: none; }
+  to { transform: translateY(calc(-50% - var(--gap) / 2)); }
+}
+
+.anim .collage__belt {
+  animation: collage-loop calc(var(--n, 3) * 20s) linear infinite; /* sehr langsam: 20 Sekunden pro Kachel */
+}
+
+.anim .collage__col:nth-child(even) .collage__belt {
+  animation-direction: reverse;
+}
+
+.anim .collage__col:hover .collage__belt {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .anim .collage__col { animation: none; }
+  .anim .collage__col,
+  .anim .collage__belt { animation: none; }
 }
 
 .collage__col {
   min-width: 0;
+  overflow: hidden; /* zeigt nur ein Exemplar des Bandes */
+  aspect-ratio: 4 / calc(3 * var(--n, 1));
+}
+
+.collage__belt {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 
 .collage__track {
@@ -1782,6 +1811,20 @@ a.tool:hover .tool__name {
 .anim.lines-scroll .site-footer {
   border-top-color: transparent;
   background: linear-gradient(var(--accent), var(--accent)) left top / calc(var(--line-p, 1) * 100%) 1px no-repeat;
+}
+
+/* Kontaktformular: Der Rahmen jedes Feldes zeichnet sich beim Scrollen wie mit einem Stift ringsum
+   (oben nach rechts, rechts nach unten, unten nach links, links nach oben). */
+.anim.lines-scroll .contact__field input,
+.anim.lines-scroll .contact__field textarea {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--line), var(--line)) left top / calc(var(--line-p, 1) * 100%) 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right top / 1px calc(var(--line-p, 1) * 100%) no-repeat,
+    linear-gradient(var(--line), var(--line)) right bottom / calc(var(--line-p, 1) * 100%) 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) left bottom / 1px calc(var(--line-p, 1) * 100%) no-repeat;
+  background-origin: border-box;
+  transition: background-size 0.15s linear;
 }
 
 .anim .site-footer.reveal {
