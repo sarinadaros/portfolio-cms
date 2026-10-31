@@ -502,6 +502,14 @@ figcaption,
   background: var(--bg); /* deckt die Linie hinter dem Herz ab */
   position: relative;
   z-index: 1; /* über der Linie (die Linie ist halb durchsichtig und läge sonst obendrauf) */
+  border: 0;
+  cursor: pointer; /* Klick: nächster Block in die Bildschirmmitte */
+  transition: transform 0.3s ease;
+}
+
+.divider-icon__img:hover,
+.divider-icon__img:focus-visible {
+  transform: scale(1.12);
 }
 
 .divider-icon__img img {
@@ -1478,6 +1486,74 @@ figcaption,
   right: 0;
   transition: none;
   will-change: transform;
+}
+
+/* Filter wechseln: Spur kurz ausblenden */
+.collage--slalom {
+  transition: opacity 0.3s ease;
+}
+
+.collage.is-switching {
+  opacity: 0;
+}
+
+/* Filter nach Kategorie: kleine Textzeile, rechtsbündig. site.js setzt ihn über die Trennlinie davor («has-filter»). */
+.project-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.3rem 1.2rem;
+  margin-bottom: var(--space-s);
+  font-family: var(--body-font);
+  font-size: var(--caption-size, 0.85rem);
+}
+
+.project-filter button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--text);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+.project-filter button:hover,
+.project-filter button:focus-visible,
+.project-filter button[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.project-filter button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.divider-icon.has-filter .project-filter {
+  position: absolute;
+  right: 0;
+  bottom: calc(50% + 0.6rem); /* knapp über der Linie */
+  margin: 0;
+}
+
+.divider-icon--plain {
+  display: block;
+  min-height: 0;
+}
+
+.divider-icon--plain.has-filter .project-filter {
+  bottom: 0.6rem;
+}
+
+/* Handy: Filter unter der Linie, mittig, damit er nicht mit dem Herz zusammenstösst */
+@media (max-width: 760px) {
+  .divider-icon.has-filter .project-filter {
+    position: static;
+    grid-area: auto;
+    justify-content: center;
+    margin-top: var(--space-s);
+  }
 }
 
 /* Liste der Projektlinks für Screenreader und Tastatur (die Bilder wandern); sichtbar, sobald man mit Tab hineinkommt */

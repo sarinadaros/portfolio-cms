@@ -243,6 +243,7 @@ function normalize_block(string $type, array $d): array
                 'width' => pick($d['width'] ?? '', ['wide', 'full'], 'wide'), // full = randlos bis an den Bildschirmrand
                 'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
+                'filter' => !empty($d['filter']), // Collage: Filter nach Kategorie
             ];
 
         case 'links':
@@ -581,7 +582,7 @@ function render_block(array $block): string
             // Mit Favicon: rundes Symbol in der Mitte der Linie (wie das Bild im Testimonial)
             $icon = !empty($d['icon']) ? media_get((int) setting('favicon_id'), 'image') : null;
             if ($icon) {
-                $inner = '<div class="divider-icon">' . $inner . '<span class="divider-icon__img">' . img_tag($icon, '64px', '') . '</span></div>';
+                $inner = '<div class="divider-icon">' . $inner . '<button type="button" class="divider-icon__img" data-divider-next aria-label="' . e(t('divider_next')) . '">' . img_tag($icon, '64px', '') . '</button></div>';
             }
             break;
 
@@ -788,7 +789,7 @@ function render_all_projects(array $d): string
             . '<span class="gallery__label">' . e($title) . '</span></a>';
     }
     if (($d['display'] ?? 'grid') === 'collage') {
-        return render_project_collage($projects, $cols); // 2 bis 6 Spalten (Projekte pro Zeile / Spalten)
+        return render_project_collage($projects, $cols, !empty($d['filter'])); // 2 bis 6 Spalten (Projekte pro Zeile / Spalten)
     }
     $look = ' gallery--crop' . ($below ? ' gallery--titles-below' : '');
     if ($carousel && count($projects) > 1) {
@@ -838,14 +839,19 @@ function render_hero(array $d): string
  * Collage: Projekte in Spalten (höchstens 4, Handy 2), ruhig ohne Bewegung.
  * Bilder 4:5 (hoch); beim Darüberfahren 2:3, ganze Fläche in der Akzentfarbe mit dem Projektnamen, die anderen Bilder der Spalte rutschen nach.
  */
-function render_project_collage(array $projects, int $cols): string
+function render_project_collage(array $projects, int $cols, bool $filter = false): string
 {
     // Feste Reihenfolge: alle Projekte, zum Schluss «Dein Projekt? Schreib mir».
     $seq = [];
+    $used = []; // Kategorien, die bei diesen Projekten vorkommen (für den Filter)
     foreach (array_values($projects) as $p) {
         $cover = entry_cover($p);
         $title = entry_title($p);
-        $seq[] = '<a class="collage__item" href="' . e(entry_url($p)) . '">'
+        $cats = entry_category_map()[(int) $p['id']] ?? [];
+        foreach ($cats as $c) {
+            $used[$c] = true;
+        }
+        $seq[] = '<a class="collage__item" href="' . e(entry_url($p)) . '" data-cats="' . e(implode(' ', $cats)) . '">'
             . '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : '') . '</span>' // sofort laden: die Bänder fliegen beim Laden ein
             . '<span class="collage__label"><strong>' . e($title) . '</strong></span></a>';
     }
@@ -863,7 +869,21 @@ function render_project_collage(array $projects, int $cols): string
     foreach ($seq as $i => $tile) {
         $columns[$i % $cols] .= $tile;
     }
-    $html = '<div class="collage" data-collage style="--cols:' . $cols . '">';
+    // Filter nach Kategorie (nur wenn mindestens zwei Kategorien vorkommen). site.js setzt ihn klein über die Trennlinie.
+    $html = '';
+    if ($filter) {
+        $buttons = [];
+        foreach (categories_all() as $id => $cat) {
+            if (isset($used[$id])) {
+                $buttons[] = '<button type="button" data-filter="' . $id . '" aria-pressed="false">' . e(tr($cat['name'])) . '</button>';
+            }
+        }
+        if (count($buttons) >= 2) {
+            array_unshift($buttons, '<button type="button" data-filter="all" aria-pressed="true">' . e(t('filter_all')) . '</button>');
+            $html .= '<div class="project-filter" data-project-filter role="group" aria-label="' . e(t('filter_label')) . '">' . implode('', $buttons) . '</div>';
+        }
+    }
+    $html .= '<div class="collage" data-collage style="--cols:' . $cols . '">';
     foreach ($columns as $i => $col) {
         // --n = Höhe der Spalte in Kacheln (Querformat 4:3)
         $html .= '<div class="collage__col" style="--i:' . $i . ';--n:' . $rows . '"><div class="collage__track">' . $col . '</div></div>';

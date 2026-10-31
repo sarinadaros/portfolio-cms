@@ -919,6 +919,7 @@
             selectField(d, 'per_row', 'Projekte pro Zeile / Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
+          d.display === 'collage' ? checkField(d, 'filter', ' Filter nach Kategorie zeigen (klein über der Trennlinie)') : null,
           bleedField(d),
           el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
         ];

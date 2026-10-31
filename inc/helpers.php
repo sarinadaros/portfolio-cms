@@ -186,6 +186,9 @@ function t(string $key): string
 {
     static $strings = [
         'no_projects' => ['de' => 'Noch keine Projekte.', 'en' => 'No projects yet.'],
+        'filter_all' => ['de' => 'Alle', 'en' => 'All'],
+        'filter_label' => ['de' => 'Projekte filtern', 'en' => 'Filter projects'],
+        'divider_next' => ['de' => 'Weiter zum nächsten Abschnitt', 'en' => 'Continue to next section'],
         'collage_cta' => ['de' => 'Dein Projekt?', 'en' => 'Your project?'],
         'collage_cta_link' => ['de' => 'Schreib mir', 'en' => 'Get in touch'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
