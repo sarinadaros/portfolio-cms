@@ -1,5 +1,5 @@
 /*
- * Header: Menüpunkte hinzufügen, sortieren (↑ ↓), entfernen,
+ * Header: Menüpunkte hinzufügen, sortieren (am Griff ziehen), entfernen,
  * Adressfeld nur bei «Externer Link» zeigen, Warnung bei ungespeicherten Änderungen.
  */
 (function () {
@@ -35,23 +35,41 @@
     updateList();
   });
 
-  /* ↑ ↓ ✕ */
+  /* ✕ Entfernen */
   list.addEventListener('click', function (e) {
-    var button = e.target.closest('button');
+    var button = e.target.closest('[data-menu-remove]');
     if (!button) return;
-    var row = button.closest('[data-menu-item]');
-    if (button.hasAttribute('data-menu-up') && row.previousElementSibling) {
-      list.insertBefore(row, row.previousElementSibling);
-    } else if (button.hasAttribute('data-menu-down') && row.nextElementSibling) {
-      list.insertBefore(row.nextElementSibling, row);
-    } else if (button.hasAttribute('data-menu-remove')) {
-      row.remove();
-    } else {
-      return;
-    }
-    button.focus();
+    button.closest('[data-menu-item]').remove();
     markDirty();
     updateList();
+  });
+
+  /* Reihenfolge: am Griff ziehen (gespeichert wird die Reihenfolge im Formular) */
+  var dragged = null;
+  list.addEventListener('mousedown', function (e) {
+    var row = e.target.closest('[data-menu-item]');
+    if (row) row.draggable = !!e.target.closest('.handle');
+  });
+  list.addEventListener('dragstart', function (e) {
+    dragged = e.target.closest('[data-menu-item]');
+    if (!dragged) return;
+    dragged.classList.add('is-dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', '');
+  });
+  list.addEventListener('dragover', function (e) {
+    var over = e.target.closest('[data-menu-item]');
+    if (!dragged || !over || over === dragged) return;
+    e.preventDefault();
+    var box = over.getBoundingClientRect();
+    list.insertBefore(dragged, e.clientY < box.top + box.height / 2 ? over : over.nextSibling);
+  });
+  list.addEventListener('dragend', function () {
+    if (!dragged) return;
+    dragged.classList.remove('is-dragging');
+    dragged.draggable = false;
+    dragged = null;
+    markDirty();
   });
 
   form.addEventListener('change', updateList);

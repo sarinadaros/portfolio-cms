@@ -2334,6 +2334,14 @@ dialog::backdrop {
   margin-bottom: 1rem;
 }
 
+.menu-item__handle {
+  padding-top: 1.6rem; /* auf der Höhe der Eingabefelder */
+}
+
+.menu-item.is-dragging {
+  opacity: 0.4;
+}
+
 .menu-item__actions {
   display: flex;
   gap: 0.25rem;

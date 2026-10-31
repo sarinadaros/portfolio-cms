@@ -28,6 +28,7 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
     $n = 'menu[' . $i . ']';
     ob_start(); ?>
     <li class="menu-item" data-menu-item>
+      <span class="handle menu-item__handle" title="Ziehen zum Verschieben" aria-hidden="true">⋮⋮</span>
       <div class="menu-item__fields">
         <label class="field">
           <span class="field__label">Ziel</span>
@@ -61,8 +62,6 @@ $row = function (string $i, array $item) use ($pages, $projects, $draft) {
         </label>
       </div>
       <div class="menu-item__actions">
-        <button type="button" class="btn btn--small btn--ghost" data-menu-up aria-label="Nach oben">↑</button>
-        <button type="button" class="btn btn--small btn--ghost" data-menu-down aria-label="Nach unten">↓</button>
         <button type="button" class="btn btn--small btn--ghost btn--danger" data-menu-remove aria-label="Entfernen">✕</button>
       </div>
     </li>
