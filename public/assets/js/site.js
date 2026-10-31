@@ -248,7 +248,7 @@
     targets.forEach(function (t) {
       // Was beim Laden schon sichtbar ist (z. B. Hero), nicht ausblenden
       if (t.getBoundingClientRect().top < window.innerHeight * 0.9) return;
-      if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten nacheinander)
+      if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
       // Blöcke nebeneinander leicht nacheinander
       if (t.parentNode.classList.contains('block-row')) {
         t.style.setProperty('--reveal-delay', (Array.prototype.indexOf.call(t.parentNode.children, t) * 0.12) + 's');
@@ -303,21 +303,6 @@
       collage.style.setProperty('--cols', 2);
       // Höhe der Spalten an die neue Anzahl Kacheln anpassen
       collage.querySelectorAll('.collage__track').forEach(function (t) { t.style.setProperty('--n', t.children.length); });
-    }
-    // Bilder weiter unten blenden beim Scrollen einzeln ein (nur mit Einstellung «Animationen»)
-    if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
-      var itemIo = new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (!en.isIntersecting) return;
-          en.target.classList.add('is-in');
-          itemIo.unobserve(en.target); // nur einmal einblenden
-        });
-      }, { rootMargin: '0px 0px -5% 0px' });
-      collage.querySelectorAll('.collage__item').forEach(function (it) {
-        if (it.getBoundingClientRect().top < window.innerHeight) return; // schon sichtbar: blendet mit der Spalte ein
-        it.classList.add('collage__item--later');
-        itemIo.observe(it);
-      });
     }
   });
 

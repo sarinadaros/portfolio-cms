@@ -1402,30 +1402,28 @@ figcaption,
   padding-inline: var(--gap);
 }
 
-/* Beim Laden (auch bei jedem Neuladen): Spalten blenden nacheinander ruhig ein, ohne Bewegung.
-   Reines CSS, damit die Bilder nicht zuerst kurz aufblitzen. --i (Spaltennummer) kommt aus blocks.php. */
-@keyframes collage-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+/* Beim Laden: Die Spalten fliegen von selbst als Bänder ein, abwechselnd von unten und von oben, leicht nacheinander.
+   Danach steht alles still. Reines CSS, damit nichts aufblitzt (--i = Spaltennummer aus blocks.php). */
+.anim .collage {
+  overflow: hidden;
+}
+
+@keyframes collage-band {
+  from { transform: translateY(calc(105% * var(--dir, 1))); }
+  to { transform: none; }
 }
 
 .anim .collage__col {
-  animation: collage-in 1s ease both;
-  animation-delay: calc(var(--i, 0) * 0.15s);
+  animation: collage-band 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 0.1s);
+}
+
+.anim .collage__col:nth-child(even) {
+  --dir: -1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .anim .collage__col { animation: none; }
-}
-
-/* Bilder weiter unten: erscheinen erst beim Scrollen (site.js setzt «is-in») */
-.anim .collage__item--later .collage__media {
-  opacity: 0;
-  transition: opacity 0.9s ease;
-}
-
-.anim .collage__item--later.is-in .collage__media {
-  opacity: 1;
 }
 
 .collage__col {

@@ -243,6 +243,7 @@ function normalize_block(string $type, array $d): array
                 'width' => pick($d['width'] ?? '', ['wide', 'full'], 'wide'), // full = randlos bis an den Bildschirmrand
                 'limit' => max(0, min(100, (int) ($d['limit'] ?? 0))), // 0 = alle, z. B. 4 auf Home
                 'titles' => pick($d['titles'] ?? '', ['hover', 'below'], 'hover'), // Titel beim Darüberfahren oder darunter
+                'rows' => max(0, min(10, (int) ($d['rows'] ?? 0))), // Collage: mindestens so viele Zeilen (0 = automatisch)
             ];
 
         case 'links':
@@ -780,7 +781,7 @@ function render_all_projects(array $d): string
             . '<span class="gallery__label">' . e($title) . '</span></a>';
     }
     if (($d['display'] ?? 'grid') === 'collage') {
-        return render_project_collage($projects, $cols); // 2 bis 6 Spalten (Projekte pro Zeile / Spalten)
+        return render_project_collage($projects, $cols, (int) ($d['rows'] ?? 0)); // 2 bis 6 Spalten (Projekte pro Zeile / Spalten)
     }
     $look = ' gallery--crop' . ($below ? ' gallery--titles-below' : '');
     if ($carousel && count($projects) > 1) {
@@ -830,19 +831,20 @@ function render_hero(array $d): string
  * Collage: Projekte in Spalten (höchstens 4, Handy 2), ruhig ohne Bewegung.
  * Bilder 4:5 (hoch); beim Darüberfahren 2:3, ganze Fläche in der Akzentfarbe mit dem Projektnamen, die anderen Bilder der Spalte rutschen nach.
  */
-function render_project_collage(array $projects, int $cols): string
+function render_project_collage(array $projects, int $cols, int $rows = 0): string
 {
     $columns = array_fill(0, $cols, '');
-    // Letzte Zeile auffüllen: mit den ersten Projekten wiederholen, damit jede Spalte gleich viele Kacheln hat
+    // Auffüllen mit den ersten Projekten (wiederholt): bis die letzte Zeile voll ist und mindestens $rows Zeilen da sind
     $projects = array_values($projects);
-    $fill = (($cols - count($projects) % $cols) % $cols);
+    $total = max((int) ceil(count($projects) / $cols), $rows) * $cols;
+    $fill = $total - count($projects);
     $extra = $fill > 0 ? array_slice(array_merge(...array_fill(0, $fill, $projects)), 0, $fill) : [];
     foreach (array_merge($projects, $extra) as $i => $p) {
         $copy = $i >= count($projects); // Wiederholung: für Screenreader und Tastatur ausgeblendet
         $cover = entry_cover($p);
         $title = entry_title($p);
         $columns[$i % $cols] .= '<a class="collage__item" href="' . e(entry_url($p)) . '"' . ($copy ? ' aria-hidden="true" tabindex="-1"' : '') . '>'
-            . '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title) : '') . '</span>'
+            . '<span class="collage__media">' . ($cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : '') . '</span>' // sofort laden: die Bänder fliegen beim Laden ein
             . '<span class="collage__label"><strong>' . e($title) . '</strong></span>'
             . '</a>';
     }

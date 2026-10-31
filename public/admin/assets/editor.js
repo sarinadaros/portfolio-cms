@@ -909,6 +909,7 @@
       form: function (d, rerender) {
         if (!d.per_row) d.per_row = 4;
         if (!d.display) d.display = 'grid';
+        if (!d.rows) d.rows = 0;
         var limit = el('input', { type: 'number', min: '0', max: '100', step: '1', style: 'width:7rem' });
         limit.value = d.limit || 0;
         limit.addEventListener('input', function () { d.limit = Math.max(0, parseInt(limit.value, 10) || 0); });
@@ -917,7 +918,8 @@
             el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Anzahl (0 = alle)' }), limit]),
             selectField(d, 'display', 'Darstellung', [['grid', 'Raster (alle sichtbar)'], ['carousel', 'Karussell (blättern, Endlos-Schleife)'], ['collage', 'Collage (Spalten, beim Darüberfahren grösser)']], rerender),
             selectField(d, 'per_row', 'Projekte pro Zeile / Spalten', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6']]),
-            selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
+            selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']]),
+            d.display === 'collage' ? selectField(d, 'rows', 'Collage: Zeilen', [[0, 'Automatisch'], [3, 'mindestens 3'], [4, 'mindestens 4'], [5, 'mindestens 5'], [6, 'mindestens 6'], [8, 'mindestens 8']]) : null
           ]),
           bleedField(d),
           el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
