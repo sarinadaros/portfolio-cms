@@ -348,17 +348,30 @@
     var shift = 0;
     var push = 0; // Schwung vom Scrollen (Pixel pro Sekunde)
     var centered = false; // schon einmal in die Bildschirmmitte geholt?
+    var centering = false; // gleitet gerade in die Mitte
     // Scrollen über der Collage bewegt nur die Spur, nicht die Seite: nach unten vorwärts, nach oben zurück
     collage.addEventListener('wheel', function (e) {
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return; // waagrecht wischen: nichts tun
       e.preventDefault();
-      // Beim ersten Scrollen über der Collage: zuerst die ganze Box sanft in die Mitte des Bildschirms holen
+      // Beim ersten Scrollen über der Collage: zuerst die ganze Box sanft in die Mitte des Bildschirms holen.
+      // Selbst animiert (nicht «smooth» vom Browser), weil weitere Scroll-Bewegungen das sonst sofort abbrechen.
+      if (centering) return;
       if (!centered) {
         centered = true;
         var box = collage.getBoundingClientRect();
-        var off = box.top + box.height / 2 - window.innerHeight / 2;
-        if (Math.abs(off) > 20) {
-          window.scrollBy({ top: off, behavior: 'smooth' });
+        var from = window.scrollY;
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var to = Math.max(0, Math.min(max, from + box.top + box.height / 2 - window.innerHeight / 2));
+        if (Math.abs(to - from) > 20) {
+          centering = true;
+          var start = performance.now();
+          var glideTo = function (now) {
+            var t = Math.min(1, (now - start) / 700);
+            var ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            window.scrollTo(0, from + (to - from) * ease);
+            if (t < 1) requestAnimationFrame(glideTo); else centering = false;
+          };
+          requestAnimationFrame(glideTo);
           return;
         }
       }
@@ -469,7 +482,7 @@
   if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
     document.querySelectorAll('[data-contact]').forEach(function (form) {
       form.querySelectorAll('.contact__field input, .contact__field textarea').forEach(function (f, i) {
-        f.style.setProperty('--draw-delay', (0.6 + i * 0.45) + 's'); // kurz warten, dann Name, E-Mail, Nachricht
+        f.style.setProperty('--draw-delay', (0.15 + i * 0.3) + 's'); // ganz kurz warten, dann Name, E-Mail, Nachricht
         f.style.setProperty('--split', (f.offsetWidth / Math.max(1, f.offsetWidth + f.offsetHeight)).toFixed(3));
       });
       form.classList.add('contact--draw');
@@ -477,7 +490,7 @@
         if (!entries[0].isIntersecting) return;
         form.classList.add('is-drawn');
         drawIo.disconnect();
-      }, { rootMargin: '0px 0px -10% 0px' });
+      });
       drawIo.observe(form);
     });
   }

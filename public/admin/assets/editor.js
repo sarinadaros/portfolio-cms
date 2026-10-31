@@ -1045,9 +1045,12 @@
     },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
-      create: function () { return { width: 'wide' }; },
+      create: function () { return { width: 'wide', icon: false }; },
       form: function (d) {
-        return [bleedField(d)];
+        return [
+          checkField(d, 'icon', ' Herz (Favicon) in der Mitte zeigen'),
+          bleedField(d)
+        ];
       },
       summary: function () { return ''; }
     }

@@ -263,7 +263,10 @@ function normalize_block(string $type, array $d): array
             return ['name' => clean_tr($d['name'] ?? '')];
 
         case 'divider':
-            return ['width' => pick($d['width'] ?? '', $widths, 'wide')];
+            return [
+                'width' => pick($d['width'] ?? '', $widths, 'wide'),
+                'icon' => !empty($d['icon']), // Favicon (Herz) in der Mitte der Linie
+            ];
 
         case 'tools':
             // Tools mit Logo und Name (wie Galerie-Bilder: media_id, caption = Name, url = optionaler Link)
@@ -575,6 +578,11 @@ function render_block(array $block): string
         case 'divider':
             $width = $d['width'] ?? 'wide';
             $inner = '<hr class="divider">';
+            // Mit Favicon: rundes Symbol in der Mitte der Linie (wie das Bild im Testimonial)
+            $icon = !empty($d['icon']) ? media_get((int) setting('favicon_id'), 'image') : null;
+            if ($icon) {
+                $inner = '<div class="divider-icon">' . $inner . '<span class="divider-icon__img">' . img_tag($icon, '64px', '') . '</span></div>';
+            }
             break;
 
         case 'tools':

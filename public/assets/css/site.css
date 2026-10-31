@@ -478,6 +478,38 @@ figcaption,
 }
 .w-normal > .divider { max-width: none; }
 
+/* Trennlinie mit Favicon (Herz) in der Mitte: rundes Symbol wie das Bild im Testimonial, die Linie läuft dahinter */
+.divider-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3.5rem;
+}
+
+.divider-icon .divider {
+  width: 100%;
+  grid-area: 1 / 1;
+}
+
+.divider-icon__img {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  padding: 0.8rem;
+  box-sizing: border-box;
+  background: var(--bg); /* deckt die Linie hinter dem Herz ab */
+  position: relative;
+  z-index: 1; /* über der Linie (die Linie ist halb durchsichtig und läge sonst obendrauf) */
+}
+
+.divider-icon__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 
 /* 3. Kopfzeile und Navigation ---------------------------------------- */
 
