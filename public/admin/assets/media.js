@@ -4,10 +4,28 @@
   var CMS = window.CMS;
   var el = CMS.el;
   var lib = document.querySelector('[data-library]');
+
+  /* Ordnerliste links zu- und aufklappen; der Zustand bleibt in diesem Browser gespeichert */
+  var sideToggle = document.querySelector('[data-library-toggle]');
+  if (sideToggle && lib) {
+    var setSide = function (open) {
+      lib.classList.toggle('is-collapsed', !open);
+      document.getElementById('library-folders').hidden = !open;
+      sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    try { if (localStorage.getItem('cms_media_side') === 'closed') setSide(false); } catch (e) { /* offen lassen */ }
+    sideToggle.addEventListener('click', function () {
+      var open = lib.classList.contains('is-collapsed');
+      setSide(open);
+      try { localStorage.setItem('cms_media_side', open ? 'open' : 'closed'); } catch (e) { /* egal */ }
+    });
+  }
   if (!lib) return;
 
   // folder: 'none' = Hauptebene «Mediathek» (Ordner als Kacheln + Dateien ohne Ordner), 'all' = alle Dateien, sonst Ordner-Nummer
-  var state = { folder: 'none', kind: 'all', q: '', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
+  var state = { folder: 'none', kind: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
+  // Sortierung merkt sich der Browser (Standard: neueste zuerst)
+  try { state.sort = localStorage.getItem('cms_media_sort') || 'new'; } catch (e) { /* Standard */ }
   var view = 'grid';
   try { view = localStorage.getItem('cms_media_view') === 'list' ? 'list' : 'grid'; } catch (e) { /* ohne Speicher: Bilder */ }
   var $ = function (sel) { return lib.querySelector(sel); };
@@ -19,7 +37,7 @@
   var dropzone = $('[data-dropzone]');
 
   function load() {
-    return CMS.api('media_list', { folder: state.folder, kind: state.kind, q: state.q }, 'GET').then(function (res) {
+    return CMS.api('media_list', { folder: state.folder, kind: state.kind, q: state.q, sort: state.sort }, 'GET').then(function (res) {
       state.items = res.items;
       state.folders = res.folders;
       state.total = res.total;
@@ -55,9 +73,8 @@
   }
 
   function folderButton(value, name, count) {
-    // Eine Zeile pro Ordner: Symbol, Name (zu lange Namen enden mit «…», ganzer Name beim Darüberfahren), Anzahl
+    // Eine kleine Textzeile pro Ordner: Name (zu lange Namen enden mit «…», ganzer Name beim Darüberfahren), Anzahl
     var b = el('button', { type: 'button', class: state.folder === value ? 'is-active' : '', 'data-folder': value, title: name }, [
-      /^\d+$/.test(value) ? el('span', { class: 'folder-icon folder-icon--tiny', 'aria-hidden': 'true' }) : null,
       el('span', { class: 'folders__name', text: name }),
       el('span', { class: 'folders__count', text: String(count) })
     ]);
@@ -255,6 +272,23 @@
     return u.length ? 'Verwendet in: ' + u.map(function (x) { return x.title; }).join(', ') : 'Nicht verwendet';
   }
 
+  // Link zu einem Ort (Seite/Projekt bearbeiten, Footer, Manual oder Einstellungen)
+  var usagePages = { footer: 'footer.php', brand: 'brand.php' };
+  function usageLink(u) {
+    return el('a', { href: CMS.base + '/admin/' + (u.id ? 'edit.php?id=' + u.id : (usagePages[u.type] || 'settings.php')), text: u.title });
+  }
+
+  // «Verwendet in»: ein Ort als Link; mehrere als Dropdown («3 Orte» → Liste mit Links)
+  function usageField(list) {
+    list = list || [];
+    if (!list.length) return el('span', { class: 'usage__none', text: '–' });
+    if (list.length === 1) return usageLink(list[0]);
+    return el('details', { class: 'usage' }, [
+      el('summary', { text: list.length + ' Orte' }),
+      el('ul', { class: 'usage__list' }, list.map(function (u) { return el('li', {}, [usageLink(u)]); }))
+    ]);
+  }
+
   function renderList(folders) {
     grid.className = 'media-list';
     var all = el('input', { type: 'checkbox', 'aria-label': 'Alle auswählen' });
@@ -290,7 +324,7 @@
         el('td', { text: item.size }),
         el('td', { text: item.created }),
         el('td', { text: item.kind === 'image' ? (item.alt.de ? 'ja' : 'fehlt') : '' }),
-        el('td', { class: 'media-list__used', text: (item.usage || []).map(function (x) { return x.title; }).join(', '), title: usageText(item) })
+        el('td', { class: 'media-list__used' }, [usageField(item.usage)])
       ].forEach(function (td) { row.appendChild(td); });
       draggable(row, item);
       body.appendChild(row);
@@ -404,13 +438,7 @@
         return;
       }
       usage.appendChild(document.createTextNode('Verwendet in: '));
-      res.usage.forEach(function (u, i) {
-        if (i) usage.appendChild(document.createTextNode(', '));
-        var pages = { footer: 'footer.php', brand: 'brand.php' };
-        usage.appendChild(u.id
-          ? el('a', { href: CMS.base + '/admin/edit.php?id=' + u.id, text: u.title })
-          : el('a', { href: CMS.base + '/admin/' + (pages[u.type] || 'settings.php'), text: u.title }));
-      });
+      usage.appendChild(usageField(res.usage));
     });
   }
 
@@ -448,6 +476,14 @@
     timer = setTimeout(function () { state.q = e.target.value; load(); }, 250);
   });
   $('[data-kind]').addEventListener('change', function (e) { state.kind = e.target.value; load(); });
+  var sortSelect = $('[data-sort]');
+  sortSelect.value = state.sort;
+  if (sortSelect.value !== state.sort) { state.sort = 'new'; sortSelect.value = 'new'; }
+  sortSelect.addEventListener('change', function (e) {
+    state.sort = e.target.value;
+    try { localStorage.setItem('cms_media_sort', state.sort); } catch (err) { /* egal */ }
+    load();
+  });
 
   /* Ordner anlegen, umbenennen, löschen */
   var folderForm = $('[data-folder-form]');

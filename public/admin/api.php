@@ -48,7 +48,10 @@ try {
                 $params[] = '%' . $search . '%';
                 $params[] = '%' . $search . '%';
             }
-            $sql = 'SELECT * FROM media' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC';
+            // Sortierung: neueste zuerst (Standard), älteste zuerst oder nach Name A–Z
+            $orders = ['new' => 'id DESC', 'old' => 'id ASC', 'name' => 'original_name COLLATE NOCASE ASC, id DESC'];
+            $order = $orders[(string) ($_GET['sort'] ?? 'new')] ?? $orders['new'];
+            $sql = 'SELECT * FROM media' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY ' . $order;
             // Pro Datei auch, wo sie verwendet wird (für den kleinen Hinweis in der Mediathek)
             $usage = media_usage_map();
             $items = array_map(fn ($r) => media_for_js(media_prepare($r)) + ['usage' => $usage[(int) $r['id']] ?? []], q($sql, $params)->fetchAll());

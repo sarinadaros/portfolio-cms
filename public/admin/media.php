@@ -6,19 +6,15 @@ require_login();
 admin_head('Mediathek', 'media');
 ?>
 <div class="library" data-library>
-  <aside>
-    <div class="folders" data-folders></div>
-    <div class="folders__new">
-      <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
-      <form data-folder-form hidden class="inline-form">
-        <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required>
-        <button class="btn btn--small" type="submit">Anlegen</button>
-      </form>
+  <?php // Oben über beiden Spalten: Ordnerliste-Knopf und Pfad, Werkzeuge mit «Hochladen», Auswahl, Ablagefläche ?>
+  <div class="library__top">
+    <div class="library__head">
+      <?php // Ordnerliste zuklappen (Zustand merkt sich media.js) ?>
+      <button type="button" class="library__toggle" aria-expanded="true" aria-controls="library-folders" data-library-toggle title="Ordnerliste zu- oder aufklappen">
+        <svg viewBox="0 0 8 12" aria-hidden="true"><path d="M6.5 1L1.5 6l5 5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg><span>Ordner</span>
+      </button>
+      <nav class="crumbs" aria-label="Pfad" data-crumbs></nav>
     </div>
-  </aside>
-
-  <section>
-    <nav class="crumbs" aria-label="Pfad" data-crumbs></nav>
     <div class="lib-toolbar">
       <input type="search" placeholder="Suchen …" aria-label="Suchen" data-search>
       <select aria-label="Dateiart" data-kind>
@@ -27,6 +23,11 @@ admin_head('Mediathek', 'media');
         <option value="video">Videos</option>
         <option value="font">Schriften</option>
         <option value="file">PDF</option>
+      </select>
+      <select aria-label="Sortierung" data-sort>
+        <option value="new">Neueste zuerst</option>
+        <option value="old">Älteste zuerst</option>
+        <option value="name">Name A–Z</option>
       </select>
       <span class="spacer"></span>
       <span data-folder-tools hidden class="row">
@@ -54,6 +55,23 @@ admin_head('Mediathek', 'media');
     </div>
 
     <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
+  </div>
+
+  <?php // Darunter auf gleicher Höhe: Ordner links, Dateien rechts ?>
+  <aside class="library__side">
+    <div id="library-folders">
+    <div class="folders" data-folders></div>
+    <div class="folders__new">
+      <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
+      <form data-folder-form hidden class="inline-form">
+        <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required>
+        <button class="btn btn--small" type="submit">Anlegen</button>
+      </form>
+    </div>
+    </div>
+  </aside>
+
+  <section>
     <div class="uploads-progress" data-progress></div>
     <div class="grid" data-grid></div>
     <p class="hint">Oranger Punkt = Alt-Text fehlt. Ordner mit Doppelklick öffnen. Verschieben oder löschen: Kästchen anklicken (mit Shift einen ganzen Bereich), dann oben einen Ordner wählen oder «Löschen». Verschieben geht auch durch Ziehen auf einen Ordner.</p>
