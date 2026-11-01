@@ -555,7 +555,7 @@
     // Plätze in den Spalten: versetzte Höhen (Gewicht pro Platz). Die Kacheln wandern von Platz zu Platz
     // und nehmen dabei die Grösse des Platzes an. Im Stand liegt jede Kachel ganz auf einem Platz.
     var weights = [0.8, 1.25, 0.95, 1.1, 1.3, 0.8, 1.15, 0.85, 0.9, 0.95, 0.8, 1.15];
-    var PAUSE = 1.5; // Sekunden Stillstand zwischen zwei Schritten
+    var PAUSE = 2.5; // Sekunden Stillstand zwischen zwei Schritten
     var STEP = 4.5; // Sekunden für einen Schritt von selbst: sanft los, sanft abbremsen (wie ruhiges Atmen)
     var tween = null; // laufender Schritt: von, nach, Start, Dauer
     var RAMP = 0.25; // Anteil zum Anfahren und Abbremsen
@@ -595,8 +595,8 @@
       var width = lanes[0].el.clientWidth;
       gap = parseFloat(getComputedStyle(collage).columnGap) || 0;
       var rows = Math.ceil(len / n);
-      laneH = rows * width * 0.75 + (rows - 1) * gap; // im Schnitt Querformat 4:3
-      // Gewichte je Spalte; keine Kachel höher als 4:5 (sonst die ganze Collage etwas niedriger machen)
+      laneH = rows * width * 1.5 + (rows - 1) * gap; // so hoch wie möglich: grosse Bilder bis Hochformat 2:3, die Seite scrollt dafür
+      // Gewichte je Spalte; keine Kachel höher als 2:3 (sonst die ganze Collage etwas niedriger machen)
       var laneWeights = [];
       for (var c0 = 0; c0 < n; c0++) {
         var cnt = Math.floor(len / n) + (c0 < len % n ? 1 : 0);
@@ -604,15 +604,7 @@
         for (var k0 = 0; k0 < cnt; k0++) w0.push(weights[(c0 * 3 + k0) % weights.length]);
         laneWeights.push(w0);
         var s0 = w0.reduce(function (a, b) { return a + b; }, 0);
-        laneH = Math.min(laneH, width * 1.25 * s0 / Math.max.apply(null, w0) + (cnt - 1) * gap);
-      }
-      // Desktop: die ganze Collage samt Trennlinie passt auf den Bildschirm, damit alle Projekte auf einen Blick
-      // zu sehen sind (die Kacheln werden dafür flacher). Auf dem Handy scrollt man ohnehin.
-      if (!mobile.matches) {
-        var block = collage.closest('.block');
-        var line = block && block.previousElementSibling;
-        var lineH = line && line.classList.contains('block--divider') ? line.offsetHeight : 0;
-        laneH = Math.min(laneH, Math.max(320, window.innerHeight - lineH - 96));
+        laneH = Math.min(laneH, width * 1.5 * s0 / Math.max.apply(null, w0) + (cnt - 1) * gap);
       }
       slots = [];
       for (var c = 0; c < n; c++) {
