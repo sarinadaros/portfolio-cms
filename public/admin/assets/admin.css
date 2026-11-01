@@ -349,6 +349,35 @@ input[type="color"] {
   color: var(--a-muted);
 }
 
+/* Gruppe auf- und zuklappen: Pfeil vor dem Namen, zeigt nach rechts, wenn zugeklappt */
+.sidebar__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sidebar__toggle svg {
+  width: 0.6rem;
+  height: 0.45rem;
+  transition: transform 0.2s ease;
+}
+
+.sidebar__toggle[aria-expanded="false"] svg {
+  transform: rotate(-90deg);
+}
+
+.sidebar__toggle:hover {
+  color: var(--a-text, inherit);
+}
+
 .sidebar__nav .sidebar__add {
   display: inline;
   padding: 0.1rem 0.4rem;

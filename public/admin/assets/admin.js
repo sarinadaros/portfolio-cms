@@ -227,4 +227,23 @@
         .catch(function (err) { CMS.toast(err.message, 'error'); });
     });
   });
+
+  /* Seitenleiste: «Seiten» und «Projekte» auf- und zuklappen; der Zustand bleibt in diesem Browser gespeichert */
+  document.querySelectorAll('[data-group-toggle]').forEach(function (button) {
+    var key = 'cms_sidebar_' + button.getAttribute('data-group-toggle');
+    var body = document.getElementById(button.getAttribute('aria-controls'));
+    if (!body) return;
+    var set = function (open) {
+      body.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    var stored = null;
+    try { stored = localStorage.getItem(key); } catch (e) { /* ohne Speicher: offen lassen */ }
+    if (stored === 'closed') set(false);
+    button.addEventListener('click', function () {
+      var open = body.hidden;
+      set(open);
+      try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (e) { /* egal */ }
+    });
+  });
 })();
