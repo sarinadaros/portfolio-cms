@@ -474,6 +474,13 @@
 
   /* Suchen und Filtern */
   var timer;
+  // Aus der Admin-Suche: ?q=Dateiname füllt die Suche der Mediathek und zeigt alle Ordner
+  var startQuery = new URLSearchParams(window.location.search).get('q');
+  if (startQuery) {
+    state.q = startQuery;
+    state.folder = 'all';
+    $('[data-search]').value = startQuery;
+  }
   $('[data-search]').addEventListener('input', function (e) {
     clearTimeout(timer);
     timer = setTimeout(function () { state.q = e.target.value; load(); }, 250);

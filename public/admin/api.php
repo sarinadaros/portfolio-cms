@@ -10,7 +10,7 @@ $action = (string) ($_GET['action'] ?? '');
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($isPost) {
     csrf_check();
-} elseif (!in_array($action, ['media_list', 'media_usage'], true)) {
+} elseif (!in_array($action, ['media_list', 'media_usage', 'search'], true)) {
     // Alles, was etwas verändert, nur per POST (mit CSRF-Prüfung)
     json_out(['error' => 'Nur per POST erlaubt.'], 405);
 }
@@ -85,6 +85,80 @@ try {
             q('UPDATE media SET alt = ?, folder_id = ? WHERE id = ?', [to_json($alt), $folderId, $m['id']]);
             $fresh = media_prepare(q('SELECT * FROM media WHERE id = ?', [$m['id']])->fetch());
             json_out(['item' => media_for_js($fresh)]);
+
+        case 'search':
+            // Suche im Admin: Seiten, Projekte (Titel und Text), Dateien, Kategorien, Admin-Bereiche
+            $term = trim((string) ($_GET['q'] ?? ''));
+            if (mb_strlen($term) < 2) {
+                json_out(['groups' => []]);
+            }
+            $find = fn (string $text): bool => mb_stripos($text, $term) !== false;
+            // kurzer Ausschnitt rund um den Treffer
+            $snippet = function (string $text) use ($term): string {
+                $text = trim(preg_replace('/\s+/u', ' ', $text));
+                $pos = mb_stripos($text, $term);
+                if ($pos === false) {
+                    return '';
+                }
+                $start = max(0, $pos - 30);
+                return ($start > 0 ? '… ' : '') . mb_substr($text, $start, 90) . (mb_strlen($text) > $start + 90 ? ' …' : '');
+            };
+            // Texte aus den Blöcken (ohne HTML), für die Volltextsuche. Nur echte Texte (mit Leerzeichen oder HTML),
+            // keine technischen Werte wie «full», «youtube» oder Kürzel; Blockeinstellungen («style») werden übersprungen.
+            $plain = function (mixed $value, string $key = '') use (&$plain): string {
+                if ($key === 'style' || $key === 'id') {
+                    return '';
+                }
+                if (is_array($value)) {
+                    $parts = [];
+                    foreach ($value as $k => $v) {
+                        $parts[] = $plain($v, (string) $k);
+                    }
+                    return implode(' ', array_filter($parts, 'strlen'));
+                }
+                if (!is_string($value) || preg_match('~^(https?:|/|#|mailto:)~', $value) || !preg_match('~[\s<]~', trim($value))) {
+                    return '';
+                }
+                return html_entity_decode(strip_tags(str_replace(['<br>', '</p>'], ' ', $value)), ENT_QUOTES, 'UTF-8');
+            };
+            $groups = ['page' => [], 'project' => [], 'media' => [], 'category' => [], 'admin' => []];
+            foreach (q('SELECT id, type, title, slug, status, blocks FROM entries WHERE deleted_at IS NULL ORDER BY position, id')->fetchAll() as $row) {
+                $title = tr(json_decode_array($row['title']), 'de') ?: '(ohne Titel)';
+                $body = $plain(json_decode_array($row['blocks']));
+                if ($find($title) || $find((string) $row['slug']) || $find($body)) {
+                    $groups[$row['type'] === 'project' ? 'project' : 'page'][] = [
+                        'title' => $title . ($row['status'] === 'published' ? '' : ' (Entwurf)'),
+                        'hint' => $find($title) ? '' : $snippet($body),
+                        'url' => url('admin/edit.php?id=' . (int) $row['id']),
+                    ];
+                }
+            }
+            $like = '%' . $term . '%';
+            foreach (q('SELECT * FROM media WHERE original_name LIKE ? OR alt LIKE ? ORDER BY id DESC LIMIT 8', [$like, $like])->fetchAll() as $row) {
+                $m = media_for_js(media_prepare($row));
+                $groups['media'][] = ['title' => $m['name'], 'hint' => '', 'thumb' => $m['thumb'], 'url' => url('admin/media.php?q=' . rawurlencode($m['name']))];
+            }
+            foreach (categories_all() as $cat) {
+                if ($find(tr($cat['name'], 'de'))) {
+                    $groups['category'][] = ['title' => tr($cat['name'], 'de'), 'hint' => '', 'url' => url('admin/categories.php')];
+                }
+            }
+            $areas = ['Übersicht' => 'admin/', 'Header' => 'admin/menu.php', 'Footer' => 'admin/footer.php',
+                'Corporate Design Manual' => 'admin/brand.php', 'Mediathek' => 'admin/media.php', 'Kategorien' => 'admin/categories.php',
+                'Vorlagen' => 'admin/templates.php', 'Einstellungen' => 'admin/settings.php', 'Papierkorb' => 'admin/trash.php', 'Profil' => 'admin/profile.php'];
+            foreach ($areas as $label => $href) {
+                if ($find($label)) {
+                    $groups['admin'][] = ['title' => $label, 'hint' => '', 'url' => url($href)];
+                }
+            }
+            $names = ['page' => 'Seiten', 'project' => 'Projekte', 'media' => 'Mediathek', 'category' => 'Kategorien', 'admin' => 'Bereiche'];
+            $out = [];
+            foreach ($groups as $key => $items) {
+                if ($items) {
+                    $out[] = ['label' => $names[$key], 'items' => array_slice($items, 0, 8)];
+                }
+            }
+            json_out(['groups' => $out]);
 
         case 'media_usage':
             json_out(['usage' => media_usage((int) ($_GET['id'] ?? 0))]);

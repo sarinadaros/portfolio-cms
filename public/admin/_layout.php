@@ -101,6 +101,11 @@ function admin_sidebar(string $active): void
     <a class="sidebar__brand" href="<?= e(url('admin/')) ?>"><?= e(setting('site_title')) ?></a>
     <a class="sidebar__view" href="<?= e(url('')) ?>" target="_blank" rel="noopener" title="Website in neuem Tab öffnen">Website ↗</a>
   </div>
+  <?php // Suche im ganzen Admin (admin.js); Cmd + K springt hierher ?>
+  <div class="admin-search" data-admin-search>
+    <input type="search" placeholder="Suchen …  ⌘K" aria-label="Im Admin suchen" autocomplete="off" data-admin-search-input>
+    <div class="admin-search__results" role="listbox" hidden data-admin-search-results></div>
+  </div>
   <nav class="sidebar__nav">
     <?= $link('overview', 'admin/', 'Übersicht') ?>
 

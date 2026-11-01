@@ -328,4 +328,71 @@
       try { localStorage.removeItem(key); } catch (e) { /* egal */ }
     });
   });
+
+  /*
+   * Suche im Admin (Seitenleiste oben): Treffer schon beim Tippen, nach Art gruppiert.
+   * Pfeiltasten wählen, Enter öffnet, Esc schliesst. Cmd + K (Mac) oder Strg + K springt ins Suchfeld.
+   */
+  var searchBox = document.querySelector('[data-admin-search]');
+  if (searchBox) {
+    var input = searchBox.querySelector('[data-admin-search-input]');
+    var results = searchBox.querySelector('[data-admin-search-results]');
+    var links = [];
+    var current = -1;
+    var timer = null;
+    var mark = function (i) {
+      links.forEach(function (a, k) { a.classList.toggle('is-current', k === i); a.setAttribute('aria-selected', k === i ? 'true' : 'false'); });
+      current = i;
+      if (links[i]) links[i].scrollIntoView({ block: 'nearest' });
+    };
+    var close = function () { results.hidden = true; links = []; current = -1; };
+    var show = function (groups) {
+      results.innerHTML = '';
+      links = [];
+      if (!groups.length) {
+        results.appendChild(CMS.el('p', { class: 'admin-search__empty', text: 'Nichts gefunden.' }));
+      }
+      groups.forEach(function (g) {
+        results.appendChild(CMS.el('div', { class: 'admin-search__group', text: g.label }));
+        g.items.forEach(function (item) {
+          var a = CMS.el('a', { class: 'admin-search__item', href: item.url, role: 'option' }, [
+            item.thumb ? CMS.el('img', { src: item.thumb, alt: '', loading: 'lazy' }) : null,
+            CMS.el('span', {}, [
+              CMS.el('span', { class: 'admin-search__title', text: item.title }),
+              item.hint ? CMS.el('span', { class: 'admin-search__hint', text: item.hint }) : null
+            ])
+          ]);
+          links.push(a);
+          results.appendChild(a);
+        });
+      });
+      results.hidden = false;
+      mark(links.length ? 0 : -1);
+    };
+    input.addEventListener('input', function () {
+      clearTimeout(timer);
+      var term = input.value.trim();
+      if (term.length < 2) { close(); return; }
+      timer = setTimeout(function () {
+        CMS.api('search', { q: term }, 'GET').then(function (res) {
+          if (input.value.trim() === term) show(res.groups || []);
+        }).catch(function (err) { CMS.toast(err.message, 'error'); });
+      }, 200);
+    });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' && links.length) { e.preventDefault(); mark((current + 1) % links.length); }
+      if (e.key === 'ArrowUp' && links.length) { e.preventDefault(); mark((current - 1 + links.length) % links.length); }
+      if (e.key === 'Enter' && links[current]) { e.preventDefault(); window.location.href = links[current].href; }
+      if (e.key === 'Escape') { close(); input.blur(); }
+    });
+    document.addEventListener('click', function (e) { if (!searchBox.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        document.body.classList.add('sidebar-open'); // auf dem Handy die Seitenleiste öffnen
+        input.focus();
+        input.select();
+      }
+    });
+  }
 })();
