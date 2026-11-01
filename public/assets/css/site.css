@@ -1064,10 +1064,11 @@ figcaption,
   top: calc(50% - 1rem); /* Titel unter dem Bild: Pfeile auf Bildhöhe */
 }
 
-/* Projekt-Karussell (z. B. auf Home): Bilder ohne Rahmen */
-.slider--projects .gallery__item--link,
-.slider--projects .gallery__item--link img,
-.slider--projects .gallery__noimg {
+/* Projekt-Karussell (z. B. auf Home): Bilder ohne Rahmen
+   (doppelte Klasse, damit es auch gegen die Linie bei «Titel unter dem Bild» weiter unten gewinnt) */
+.slider.slider--projects .gallery__item--link,
+.slider.slider--projects .gallery__item--link img,
+.slider.slider--projects .gallery__noimg {
   border: 0;
 }
 
@@ -1755,6 +1756,40 @@ figcaption,
 
 .divider-icon.has-filter .project-filter { right: 0; }
 .divider-icon.has-filter .project-count { left: 0; }
+
+/* Eigener Text auf der Linie: links ein kurzer Text, rechts ein Link (gleich klein wie Anzahl und Filter) */
+.divider-text {
+  position: absolute;
+  bottom: calc(50% + 0.6rem);
+  font-family: var(--body-font);
+  font-size: var(--caption-size, 0.85rem);
+  color: var(--text);
+}
+
+.divider-icon--plain .divider-text {
+  bottom: 0.6rem;
+}
+
+.divider-text--left { left: 0; }
+.divider-text--right { right: 0; }
+
+.divider-link {
+  text-decoration: none;
+}
+
+.divider-link:hover,
+.divider-link:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+@media (max-width: 760px) {
+  .divider-text {
+    bottom: auto;
+    top: calc(50% + 0.6rem); /* Handy: unter der Linie */
+  }
+}
 
 .divider-icon--plain {
   display: block;

@@ -384,7 +384,8 @@
     var countEl = section && section.querySelector('[data-project-count]');
     var bar = section && section.querySelector('[data-project-filter]');
     var prev = section && section.previousElementSibling;
-    if (prev && prev.classList.contains('block--divider')) {
+    // nur wenn bei der Trennlinie «Anzahl und Filter» gewählt ist
+    if (prev && prev.classList.contains('block--divider') && prev.querySelector('[data-divider-filter]')) {
       var holder = prev.querySelector('.divider-icon');
       if (!holder) { // Trennlinie ohne Herz: Linie einpacken, damit die Infozeile darüber stehen kann
         var hr = prev.querySelector('.divider');

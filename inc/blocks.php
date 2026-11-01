@@ -267,6 +267,12 @@ function normalize_block(string $type, array $d): array
             return [
                 'width' => pick($d['width'] ?? '', $widths, 'wide'),
                 'icon' => !empty($d['icon']), // Favicon (Herz) in der Mitte der Linie
+                // Auf der Linie: nichts, Anzahl + Filter der Projekte darunter, oder eigener Text links und Link rechts
+                // (ältere Trennlinien ohne diese Einstellung: Filter, wie bisher)
+                'side' => pick($d['side'] ?? 'filter', ['none', 'filter', 'text'], 'none'),
+                'left' => clean_tr($d['left'] ?? ''),
+                'link_label' => clean_tr($d['link_label'] ?? ''),
+                'link_url' => clean_url($d['link_url'] ?? ''),
             ];
 
         case 'tools':
@@ -578,11 +584,29 @@ function render_block(array $block): string
 
         case 'divider':
             $width = $d['width'] ?? 'wide';
-            $inner = '<hr class="divider">';
-            // Mit Favicon: rundes Symbol in der Mitte der Linie (wie das Bild im Testimonial)
+            $side = $d['side'] ?? 'filter';
+            // «Filter»: site.js setzt Anzahl und Filter der Projekte darunter auf die Linie
+            $inner = '<hr class="divider"' . ($side === 'filter' ? ' data-divider-filter' : '') . '>';
+            // Mit Favicon: Symbol in der Mitte der Linie
             $icon = !empty($d['icon']) ? media_get((int) setting('favicon_id'), 'image') : null;
             if ($icon) {
-                $inner = '<div class="divider-icon">' . $inner . '<button type="button" class="divider-icon__img" data-divider-next aria-label="' . e(t('divider_next')) . '">' . img_tag($icon, '64px', '') . '</button></div>';
+                $inner .= '<button type="button" class="divider-icon__img" data-divider-next aria-label="' . e(t('divider_next')) . '">' . img_tag($icon, '64px', '') . '</button>';
+            }
+            // «Eigener Text»: links ein kurzer Text, rechts ein Link (z. B. «Alle Projekte» zur Seite Projekte)
+            $texts = '';
+            if ($side === 'text') {
+                $left = tr($d['left'] ?? []);
+                $label = tr($d['link_label'] ?? []);
+                $href = (string) ($d['link_url'] ?? '');
+                if ($left !== '') {
+                    $texts .= '<span class="divider-text divider-text--left">' . e($left) . '</span>';
+                }
+                if ($label !== '' && $href !== '') {
+                    $texts .= '<a class="divider-text divider-text--right divider-link" href="' . e($href) . '">' . e($label) . ' <span aria-hidden="true">→</span></a>';
+                }
+            }
+            if ($icon || $texts !== '') {
+                $inner = '<div class="divider-icon' . ($icon ? '' : ' divider-icon--plain') . ($texts !== '' ? ' has-filter' : '') . '">' . $inner . $texts . '</div>';
             }
             break;
 

@@ -1046,10 +1046,24 @@
     },
     divider: {
       label: 'Trennlinie', desc: 'Linie zwischen Abschnitten',
-      create: function () { return { width: 'wide', icon: false }; },
-      form: function (d) {
+      create: function () { return { width: 'wide', icon: false, side: 'none' }; },
+      form: function (d, rerender) {
+        if (!d.side) d.side = 'filter'; // ältere Trennlinien: wie bisher Anzahl und Filter
         return [
           checkField(d, 'icon', ' Herz (Favicon) in der Mitte zeigen'),
+          el('div', { class: 'opts' }, [
+            selectField(d, 'side', 'Auf der Linie', [
+              ['none', 'Nichts'],
+              ['filter', 'Anzahl und Filter der Projekte darunter'],
+              ['text', 'Eigener Text und Link']
+            ], rerender)
+          ]),
+          d.side === 'text' ? el('div', { class: 'opts' }, [
+            trField(d, 'left', 'Text links (optional)', { placeholder: 'z. B. Portfolio' }),
+            trField(d, 'link_label', 'Link rechts: Text', { placeholder: 'z. B. Alle Projekte' }),
+            textField(d, 'link_url', 'Link rechts: Adresse', '/projekte')
+          ]) : null,
+          d.side === 'filter' ? el('p', { class: 'hint', text: 'Funktioniert, wenn direkt darunter der Block «Alle Projekte» als Spaltenwechsel steht. Den Filter schaltest du dort ein.' }) : null,
           bleedField(d)
         ];
       },
