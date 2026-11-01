@@ -197,6 +197,7 @@ function t(string $key): string
         'filter_year' => ['de' => 'Jahr', 'en' => 'Year'],
         'divider_next' => ['de' => 'Weiter zum nächsten Abschnitt', 'en' => 'Continue to next section'],
         'collage_cta' => ['de' => 'Dein Projekt?', 'en' => 'Your project?'],
+        'next_project' => ['de' => 'Nächstes Projekt', 'en' => 'Next project'],
         'collage_cta_link' => ['de' => 'Schreib mir', 'en' => 'Get in touch'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],

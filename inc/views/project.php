@@ -54,4 +54,14 @@ $meta = array_filter([
   <div class="blocks">
     <?= render_blocks($blocks) ?>
   </div>
+
+  <?php // Nächstes Projekt (automatisch, Reihenfolge wie in der Übersicht); die Linien zeichnen sich beim Erscheinen (site.js) ?>
+  <?php if ($next = next_project($entry)): ?>
+    <nav class="next-project" data-next-project aria-label="<?= e(t('next_project')) ?>">
+      <a class="next-project__link" href="<?= e(entry_url($next)) ?>">
+        <span class="next-project__label t-caption"><?= e(t('next_project')) ?></span>
+        <span class="next-project__title t-h2"><?= e(entry_title($next)) ?> <span class="next-project__arrow" aria-hidden="true">→</span></span>
+      </a>
+    </nav>
+  <?php endif; ?>
 </article>

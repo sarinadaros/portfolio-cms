@@ -185,6 +185,12 @@ figcaption,
   padding-bottom: clamp(4rem, 9vw, 8rem); /* grosser Abstand vor dem Footer, damit er nicht halb ins Bild ragt */
 }
 
+@media (max-width: 800px) {
+  .site-main {
+    padding-bottom: 6rem; /* Handy: mehr Luft zwischen letztem Inhalt und Footer-Linie */
+  }
+}
+
 .w-narrow,
 .w-normal,
 .w-wide,
@@ -725,6 +731,60 @@ figcaption,
 /* Projektinfos als Band unter dem Titel: Bezeichnung über dem Wert, nebeneinander, ohne Linien.
    Schrift aus dem gewählten Textstil (Standard Caption).
    Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
+/* Nächstes Projekt am Ende jeder Projektseite: kleine Zeile, darunter der Titel gross mit Pfeil, zwischen zwei Linien.
+   Mit Animationen zeichnen sich die Linien, sobald der Bereich zu sehen ist: oben von links, unten von rechts
+   (site.js setzt «is-drawn»). Beim Darüberfahren rückt der Pfeil nach rechts. */
+.next-project {
+  max-width: calc(var(--content-width) + 2 * var(--gutter)); /* gleich breit wie «breite» Blöcke */
+  margin: calc(var(--space-l) * 1.25) auto 0;
+  padding-inline: var(--gutter);
+}
+
+.next-project__link {
+  display: block;
+  padding-block: var(--space-m);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.js .anim .next-project__link {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--line), var(--line)) left top / calc(var(--draw) * 100%) 1px no-repeat,
+    linear-gradient(var(--line), var(--line)) right bottom / calc(var(--draw) * 100%) 1px no-repeat;
+  background-origin: border-box;
+}
+
+.js .anim .next-project.is-drawn .next-project__link {
+  animation: contact-draw 1.2s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .anim .next-project__link { border-color: var(--line); background: none; }
+}
+
+.next-project__label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.next-project__title {
+  display: block;
+  margin: 0;
+}
+
+.next-project__arrow {
+  display: inline-block;
+  transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.next-project__link:hover .next-project__arrow,
+.next-project__link:focus-visible .next-project__arrow {
+  transform: translateX(0.4em);
+}
+
 .entry-meta {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

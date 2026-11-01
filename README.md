@@ -70,7 +70,7 @@ Bilder liegen in `docs/screenshots/`.
 13. **Absicherung:** Tests gegen eingeschleusten Code, Schutz vor leeren Block-Listen, Datenbank-Änderungen zuerst an einer Kopie getestet.
 14. **Neue Blöcke und Bedienung:** Alle Projekte (Raster, Karussell, Spaltenwechsel), Tools, Kontaktformular, Figma-Vorschau; Formatierung (fett, kursiv, Farbe, Stil) überall; Blöcke zugeklappt, mit Griff verschieben.
 15. **Animationen:** Einblenden beim Laden und Scrollen, Linien, die sich zeichnen, Parallax bei grossen Bildern, Herz-Intro auf der Startseite, Seitenübergänge; alles abschaltbar und mit Rücksicht auf «Bewegung reduzieren».
-16. **Seite «Projekte»:** Spaltenwechsel (Projekte wandern im Slalom), Filter nach Kategorie, Kunde und Jahr, Anzahl der Projekte und Herz auf der Trennlinie, eigenes Vorschaubild pro Projekt.
+16. **Seite «Projekte»:** Spaltenwechsel (Projekte wandern im Slalom), Filter nach Kategorie, Kunde und Jahr, Anzahl der Projekte und Herz auf der Trennlinie, eigenes Vorschaubild pro Projekt, «Nächstes Projekt» am Ende jeder Projektseite (automatisch in der Reihenfolge der Übersicht, nach dem letzten wieder das erste).
 17. **Admin-Komfort:** Mediathek mit Ordnern, Sortierung und «Verwendet in», Suche im ganzen Admin (Cmd + K), ziehbare Spalten, Login mit Benutzername und «Passwort vergessen».
 
 ## Gestaltung

@@ -292,6 +292,21 @@
     parallax();
   }
 
+  /* Nächstes Projekt: die Linien zeichnen sich, sobald der Bereich zur Hälfte zu sehen ist (site.css «is-drawn») */
+  var nextProject = document.querySelector('[data-next-project]');
+  if (nextProject) {
+    if ('IntersectionObserver' in window) {
+      var nextIo = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        nextProject.classList.add('is-drawn');
+        nextIo.disconnect();
+      }, { threshold: 0.5 });
+      nextIo.observe(nextProject);
+    } else {
+      nextProject.classList.add('is-drawn');
+    }
+  }
+
   /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {

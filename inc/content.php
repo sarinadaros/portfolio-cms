@@ -50,6 +50,22 @@ function entries(string $type, bool $publishedOnly = true): array
     return array_map('entry_prepare', q($sql, [$type])->fetchAll());
 }
 
+/** Nächstes veröffentlichtes Projekt in der Reihenfolge der Übersicht; nach dem letzten wieder das erste.
+    null, wenn es kein anderes Projekt gibt. */
+function next_project(array $entry): ?array
+{
+    $projects = entries('project');
+    if (count($projects) < 2) {
+        return null;
+    }
+    foreach ($projects as $i => $p) {
+        if ($p['id'] === $entry['id']) {
+            return $projects[($i + 1) % count($projects)];
+        }
+    }
+    return $projects[0]; // z. B. Vorschau eines Entwurfs
+}
+
 /** Adresse auf der Website: /projekt/kuerzel, /kuerzel oder / für die Startseite */
 function entry_url(array $entry, ?string $lang = null): string
 {
