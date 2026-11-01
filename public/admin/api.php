@@ -49,7 +49,9 @@ try {
                 $params[] = '%' . $search . '%';
             }
             $sql = 'SELECT * FROM media' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY id DESC';
-            $items = array_map(fn ($r) => media_for_js(media_prepare($r)), q($sql, $params)->fetchAll());
+            // Pro Datei auch, wo sie verwendet wird (für den kleinen Hinweis in der Mediathek)
+            $usage = media_usage_map();
+            $items = array_map(fn ($r) => media_for_js(media_prepare($r)) + ['usage' => $usage[(int) $r['id']] ?? []], q($sql, $params)->fetchAll());
             $total = (int) q('SELECT COUNT(*) FROM media')->fetchColumn();
             $none = (int) q('SELECT COUNT(*) FROM media WHERE folder_id IS NULL')->fetchColumn();
             json_out(['items' => $items, 'folders' => $folders(), 'total' => $total, 'unfiled' => $none]);

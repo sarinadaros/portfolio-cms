@@ -1540,7 +1540,7 @@ dialog::backdrop {
 
 .library {
   display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
+  grid-template-columns: 250px minmax(0, 1fr);
   gap: 1.25rem;
   align-items: start;
 }
@@ -1553,8 +1553,8 @@ dialog::backdrop {
 .folders button {
   font: inherit;
   display: flex;
-  justify-content: space-between;
-  gap: 0.5rem;
+  align-items: center;
+  gap: 0.55rem;
   text-align: left;
   padding: 0.4rem 0.6rem;
   border-radius: 6px;
@@ -1564,8 +1564,52 @@ dialog::backdrop {
   color: var(--a-text);
 }
 
-.folders button span:first-child {
-  overflow-wrap: anywhere; /* lange Ordnernamen umbrechen statt abschneiden */
+/* Ordnername auf einer Zeile; zu lang endet er mit «…» (ganzer Name beim Darüberfahren) */
+.folders__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Mediathek: dezenter Hinweis, wo eine Datei verwendet wird (Anzahl Orte oben rechts, Liste beim Darüberfahren) */
+.tile-used {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.4rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--a-muted);
+  font-size: 0.68rem;
+  line-height: 1.15rem;
+  text-align: center;
+  cursor: help;
+  opacity: 0.75;
+  transition: opacity 0.2s ease;
+}
+
+.tile-wrap:hover .tile-used {
+  opacity: 1;
+  color: var(--a-accent);
+}
+
+.media-list__used {
+  max-width: 14rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--a-muted);
+  font-size: 0.85rem;
+}
+
+.folder-icon--tiny {
+  flex: none;
+  width: 16px;
+  margin-top: 3px; /* Platz für die Lasche */
 }
 
 .folders button:hover {
@@ -1583,8 +1627,14 @@ dialog::backdrop {
 }
 
 .folders__count {
+  flex: none;
+  min-width: 1.6rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--a-panel);
   color: var(--a-muted);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 .folders__head {

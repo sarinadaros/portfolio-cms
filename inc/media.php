@@ -351,31 +351,55 @@ function media_delete(int $id): void
     q('DELETE FROM media WHERE id = ?', [$id]);
 }
 
-/** Wo wird eine Datei verwendet? (Titel der Seiten/Projekte) */
-function media_usage(int $id): array
+/**
+ * Wo werden Dateien verwendet? Für alle Dateien auf einmal: [media_id => [['id', 'title', 'type'], ...]].
+ * Sucht in Seiten und Projekten (Titelbild, Blöcke, Teilen-Bild), im Footer und in den Einstellungen.
+ */
+function media_usage_map(): array
 {
-    $used = [];
-    $rows = q('SELECT id, type, title, cover_id, blocks, seo, deleted_at FROM entries')->fetchAll();
-    foreach ($rows as $row) {
-        $hit = (int) $row['cover_id'] === $id
-            || preg_match('~"media_id":' . $id . '[,}]~', $row['blocks'])
-            || (int) (json_decode_array($row['seo'])['image_id'] ?? 0) === $id;
-        if ($hit) {
-            $title = tr(json_decode_array($row['title']), 'de') . ($row['deleted_at'] ? ' (im Papierkorb)' : '');
-            $used[] = ['id' => (int) $row['id'], 'title' => $title, 'type' => $row['type']];
+    static $map = null;
+    if ($map !== null) {
+        return $map;
+    }
+    $map = [];
+    $add = function (int $mediaId, array $where) use (&$map): void {
+        if ($mediaId > 0 && !in_array($where, $map[$mediaId] ?? [], true)) {
+            $map[$mediaId][] = $where;
         }
+    };
+    foreach (q('SELECT id, type, title, cover_id, blocks, seo, deleted_at FROM entries')->fetchAll() as $row) {
+        $where = [
+            'id' => (int) $row['id'],
+            'title' => (tr(json_decode_array($row['title']), 'de') ?: '(ohne Titel)') . ($row['deleted_at'] ? ' (im Papierkorb)' : ''),
+            'type' => $row['type'],
+        ];
+        $add((int) $row['cover_id'], $where);
+        $add((int) (json_decode_array($row['seo'])['image_id'] ?? 0), $where);
+        preg_match_all('~"media_id":(\d+)[,}]~', (string) $row['blocks'], $m);
+        foreach ($m[1] as $mid) {
+            $add((int) $mid, $where);
+        }
+    }
+    preg_match_all('~"media_id":(\d+)[,}]~', to_json(setting('footer_blocks', [])), $m);
+    foreach ($m[1] as $mid) {
+        $add((int) $mid, ['id' => 0, 'title' => 'Footer', 'type' => 'footer']);
     }
     foreach (['favicon_id', 'share_image_id'] as $key) {
-        if ((int) setting($key) === $id) {
-            $used[] = ['id' => 0, 'title' => 'Einstellungen', 'type' => 'settings'];
-            break;
+        $add((int) setting($key), ['id' => 0, 'title' => 'Einstellungen', 'type' => 'settings']);
+    }
+    $add((int) setting('logo_id'), ['id' => 0, 'title' => 'Corporate Design Manual', 'type' => 'brand']);
+    foreach (array_column(type_styles(), 'font') as $font) {
+        if (preg_match('/^media:(\d+)$/', (string) $font, $f)) {
+            $add((int) $f[1], ['id' => 0, 'title' => 'Corporate Design Manual', 'type' => 'brand']);
         }
     }
-    $fonts = array_column(type_styles(), 'font');
-    if ((int) setting('logo_id') === $id || in_array('media:' . $id, $fonts, true)) {
-        $used[] = ['id' => 0, 'title' => 'Corporate Design Manual', 'type' => 'settings'];
-    }
-    return $used;
+    return $map;
+}
+
+/** Wo wird eine Datei verwendet? (Liste wie in media_usage_map) */
+function media_usage(int $id): array
+{
+    return media_usage_map()[$id] ?? [];
 }
 
 /** Dateigrösse lesbar, z. B. «2.4 MB» */

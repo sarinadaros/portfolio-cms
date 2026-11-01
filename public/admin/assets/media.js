@@ -55,8 +55,11 @@
   }
 
   function folderButton(value, name, count) {
-    var b = el('button', { type: 'button', class: state.folder === value ? 'is-active' : '', 'data-folder': value }, [
-      el('span', { text: name }), el('span', { class: 'folders__count', text: String(count) })
+    // Eine Zeile pro Ordner: Symbol, Name (zu lange Namen enden mit «…», ganzer Name beim Darüberfahren), Anzahl
+    var b = el('button', { type: 'button', class: state.folder === value ? 'is-active' : '', 'data-folder': value, title: name }, [
+      /^\d+$/.test(value) ? el('span', { class: 'folder-icon folder-icon--tiny', 'aria-hidden': 'true' }) : null,
+      el('span', { class: 'folders__name', text: name }),
+      el('span', { class: 'folders__count', text: String(count) })
     ]);
     b.addEventListener('click', function () { openFolder(value); });
     if (value !== 'all') dropTarget(b, value, name);
@@ -73,7 +76,10 @@
     foldersBox.appendChild(folderButton('none', 'Mediathek', state.unfiled));
     foldersBox.appendChild(folderButton('all', 'Alle Dateien', state.total));
     if (state.folders.length) foldersBox.appendChild(el('div', { class: 'folders__head', text: 'Ordner' }));
-    state.folders.forEach(function (f) {
+    // Ordner alphabetisch (Zahlen natürlich sortiert, Gross-/Kleinschreibung egal)
+    state.folders.slice().sort(function (a, b) {
+      return a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' });
+    }).forEach(function (f) {
       foldersBox.appendChild(folderButton(String(f.id), f.name, f.count));
     });
     $('[data-folder-tools]').hidden = !/^\d+$/.test(state.folder);
@@ -234,11 +240,20 @@
       draggable(t, item);
       t.addEventListener('click', function () { openDetail(item); });
       var box = checkbox(item, function (on) { t.classList.toggle('is-selected', on); });
-      grid.appendChild(el('div', { class: 'tile-wrap' }, [t, el('label', { class: 'tile-pick', title: 'Auswählen' }, [box])]));
+      // Dezenter Hinweis oben rechts: Punkt mit Anzahl Orte, ganze Liste beim Darüberfahren
+      var used = (item.usage || []).length;
+      var badge = used ? el('span', { class: 'tile-used', title: usageText(item), 'aria-label': usageText(item), text: String(used) }) : null;
+      grid.appendChild(el('div', { class: 'tile-wrap' }, [t, el('label', { class: 'tile-pick', title: 'Auswählen' }, [box]), badge]));
     });
   }
 
   var kindNames = { image: 'Bild', video: 'Video', font: 'Schrift', file: 'PDF' };
+
+  // Wo wird die Datei verwendet? Kurzer Text, z. B. «Verwendet in: Projekte, Über mich»
+  function usageText(item) {
+    var u = item.usage || [];
+    return u.length ? 'Verwendet in: ' + u.map(function (x) { return x.title; }).join(', ') : 'Nicht verwendet';
+  }
 
   function renderList(folders) {
     grid.className = 'media-list';
@@ -251,14 +266,14 @@
     var table = el('table', {}, [
       el('thead', {}, [el('tr', {}, [
         el('th', { class: 'media-list__check' }, [all]), el('th', { text: '' }), el('th', { text: 'Name' }),
-        el('th', { text: 'Art' }), el('th', { text: 'Grösse' }), el('th', { text: 'Datum' }), el('th', { text: 'Alt-Text' })
+        el('th', { text: 'Art' }), el('th', { text: 'Grösse' }), el('th', { text: 'Datum' }), el('th', { text: 'Alt-Text' }), el('th', { text: 'Verwendet in' })
       ])])
     ]);
     var body = el('tbody');
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Doppelklick öffnet den Ordner' }, [
         el('td'), el('td', {}, [el('span', { class: 'folder-icon folder-icon--small' })]),
-        el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td')
+        el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
       folderOpeners(row, f);
       body.appendChild(row);
@@ -274,7 +289,8 @@
         el('td', { text: kindNames[item.kind] || item.kind }),
         el('td', { text: item.size }),
         el('td', { text: item.created }),
-        el('td', { text: item.kind === 'image' ? (item.alt.de ? 'ja' : 'fehlt') : '' })
+        el('td', { text: item.kind === 'image' ? (item.alt.de ? 'ja' : 'fehlt') : '' }),
+        el('td', { class: 'media-list__used', text: (item.usage || []).map(function (x) { return x.title; }).join(', '), title: usageText(item) })
       ].forEach(function (td) { row.appendChild(td); });
       draggable(row, item);
       body.appendChild(row);
@@ -390,9 +406,10 @@
       usage.appendChild(document.createTextNode('Verwendet in: '));
       res.usage.forEach(function (u, i) {
         if (i) usage.appendChild(document.createTextNode(', '));
+        var pages = { footer: 'footer.php', brand: 'brand.php' };
         usage.appendChild(u.id
           ? el('a', { href: CMS.base + '/admin/edit.php?id=' + u.id, text: u.title })
-          : el('a', { href: CMS.base + '/admin/settings.php', text: u.title }));
+          : el('a', { href: CMS.base + '/admin/' + (pages[u.type] || 'settings.php'), text: u.title }));
       });
     });
   }
