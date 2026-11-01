@@ -947,30 +947,34 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
             if (count($values) < 2) {
                 continue;
             }
-            // Gruppe als Dropdown, darin zum Ankreuzen (mehrere möglich)
-            $options .= '<details class="project-filter__group"><summary><span data-group-label="' . e($label) . '">' . e($label) . '</span>'
-                . '<svg class="project-filter__chevron" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></summary>'
-                . '<div class="project-filter__options">';
+            // Gruppe mit Namen, darunter alles zum Ankreuzen (mehrere möglich)
+            $options .= '<fieldset class="project-filter__group"><legend class="project-filter__legend" data-group-label="' . e($label) . '">' . e($label) . '</legend>';
             foreach ($values as $value => $text) {
                 $options .= '<label class="project-filter__check"><input type="checkbox" data-filter-key="' . $key . '" value="' . e((string) $value) . '">'
                     . '<span>' . e($text) . '</span></label>';
             }
-            $options .= '</div></details>';
+            $options .= '</fieldset>';
         }
         if ($options !== '') {
+            // Knopf «Filter» öffnet eine Seitenleiste von rechts (site.js hängt sie ans Ende der Seite)
             $panel = 'project-filter-' . (++$filterNr);
             $html .= '<div class="project-filter" data-project-filter>'
                 . '<button type="button" class="project-filter__toggle" aria-expanded="false" aria-controls="' . $panel . '">'
                 . '<span data-filter-label>' . e(t('filter_label')) . '</span>'
                 . '<svg class="project-filter__icon" viewBox="0 0 16 12" aria-hidden="true"><path d="M0 1h16M0 6h16M0 11h16" stroke="currentColor" stroke-width="1.2"/></svg>'
                 . '</button>'
-                . '<div class="project-filter__panel" id="' . $panel . '" hidden>' . $options
-                . '<div class="project-filter__actions">'
-                . '<button type="button" class="project-filter__reset" data-filter-clear>' . e(t('filter_reset')) . '</button>'
-                . '<button type="button" class="project-filter__reset" data-filter-reset>' . e(t('filter_all')) . '</button>'
-                . '</div>'
+                . '<div class="project-filter__drawer" id="' . $panel . '" role="dialog" aria-modal="true" aria-labelledby="' . $panel . '-title" hidden>'
+                . '<div class="project-filter__backdrop" data-filter-close></div>'
+                . '<div class="project-filter__panel">'
+                . '<div class="project-filter__head"><h2 class="project-filter__title t-h3" id="' . $panel . '-title">' . e(t('filter_label')) . '</h2>'
                 . '<button type="button" class="project-filter__close" data-filter-close aria-label="' . e(t('filter_close')) . '">'
-                . '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg></button>'
+                . '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" stroke-width="1.2"/></svg></button></div>'
+                . '<div class="project-filter__body">' . $options . '</div>'
+                . '<div class="project-filter__foot">'
+                . '<button type="button" class="project-filter__reset" data-filter-clear>' . e(t('filter_reset')) . '</button>'
+                . '<button type="button" class="button button--primary" data-filter-done data-one="' . e(t('filter_show_one')) . '" data-many="' . e(t('filter_show_many')) . '">' . e(t('filter_all')) . '</button>'
+                . '</div>'
+                . '</div>'
                 . '</div>'
                 . '</div>';
         }

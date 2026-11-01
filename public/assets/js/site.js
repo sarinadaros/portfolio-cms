@@ -498,59 +498,74 @@
       countEl.textContent = (n === 1 ? countEl.dataset.one : countEl.dataset.many).replace('%d', n);
     };
     if (bar) {
-      // Burger-Knopf öffnet und schliesst die Auswahl; Klick daneben oder Esc schliesst sie
+      // Knopf «Filter» öffnet die Seitenleiste von rechts (site.css «is-open»). Sie hängt am Ende der Seite,
+      // damit sie über allem liegt. Esc, × oder ein Klick auf die abgedunkelte Seite schliessen sie.
       var toggle = bar.querySelector('.project-filter__toggle');
-      var panel = bar.querySelector('.project-filter__panel');
+      var drawer = bar.querySelector('.project-filter__drawer');
       var label = bar.querySelector('[data-filter-label]');
+      var done = drawer.querySelector('[data-filter-done]');
       var baseLabel = label.textContent;
-      Array.prototype.forEach.call(panel.children, function (el, i) { el.style.setProperty('--n', i); });
+      document.body.appendChild(drawer);
+      var closeTimer = null;
       var open = function (yes) {
-        panel.hidden = !yes;
+        clearTimeout(closeTimer);
         toggle.setAttribute('aria-expanded', yes ? 'true' : 'false');
-        panel.classList.remove('is-drawing');
         if (yes) {
-          // Rahmen neu zeichnen (wie im Kontaktformular): Anteil der Breite, damit beide Striche gleich schnell laufen
-          panel.style.setProperty('--split', (panel.offsetWidth / Math.max(1, panel.offsetWidth + panel.offsetHeight)).toFixed(3));
-          void panel.offsetWidth; // Animation neu starten
-          panel.classList.add('is-drawing');
+          drawer.hidden = false;
+          void drawer.offsetWidth; // erst sichtbar machen, dann hereingleiten lassen
+          drawer.classList.add('is-open');
+          document.documentElement.style.overflow = 'hidden'; // Seite dahinter scrollt nicht mit
+          drawer.querySelector('.project-filter__close').focus();
+        } else {
+          drawer.classList.remove('is-open');
+          document.documentElement.style.overflow = '';
+          closeTimer = setTimeout(function () { drawer.hidden = true; }, reduceMotion ? 0 : 500);
+          toggle.focus();
         }
       };
-      toggle.addEventListener('click', function () { open(panel.hidden); });
-      document.addEventListener('click', function (e) { if (!bar.contains(e.target)) open(false); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { open(false); toggle.focus(); } });
+      toggle.addEventListener('click', function () { open(true); });
+      drawer.querySelectorAll('[data-filter-close]').forEach(function (el) { el.addEventListener('click', function () { open(false); }); });
+      done.addEventListener('click', function () { open(false); });
+      document.addEventListener('keydown', function (e) {
+        if (drawer.hidden) return;
+        if (e.key === 'Escape') { open(false); return; }
+        // Tab bleibt in der Leiste
+        if (e.key === 'Tab') {
+          var items = drawer.querySelectorAll('button, input');
+          var first = items[0];
+          var last = items[items.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+          else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
+      });
+      // Jedes Häkchen filtert sofort
       var apply = function () {
         var f = { cat: [], client: [], year: [] };
         var active = 0;
-        panel.querySelectorAll('[data-filter-key]:checked').forEach(function (box) {
+        drawer.querySelectorAll('[data-filter-key]:checked').forEach(function (box) {
           f[box.getAttribute('data-filter-key')].push(box.value);
           active++;
         });
         label.textContent = baseLabel + (active ? ' (' + active + ')' : ''); // z. B. «Filter (2)»
         // Anzahl auch bei jeder Gruppe, z. B. «Kategorie (2)»
-        panel.querySelectorAll('.project-filter__group').forEach(function (g) {
-          var name = g.querySelector('[data-group-label]');
-          var n = g.querySelectorAll('input:checked').length;
+        drawer.querySelectorAll('[data-group-label]').forEach(function (name) {
+          var n = name.parentNode.querySelectorAll('input:checked').length;
           name.textContent = name.getAttribute('data-group-label') + (n ? ' (' + n + ')' : '');
         });
+        // Knopf unten: «4 Projekte anzeigen»
+        var count = seqAll.filter(function (t) { return t.hasAttribute('data-cats') && matches(t, f); }).length;
+        done.textContent = (count === 1 ? done.dataset.one : done.dataset.many).replace('%d', count);
         updateCount(f);
         onFilter(f);
       };
-      panel.addEventListener('change', apply);
-      // Immer nur ein Dropdown offen
-      panel.querySelectorAll('.project-filter__group').forEach(function (g) {
-        g.addEventListener('toggle', function () {
-          if (!g.open) return;
-          panel.querySelectorAll('.project-filter__group[open]').forEach(function (o) { if (o !== g) o.open = false; });
-        });
-      });
-      var clear = function () {
-        panel.querySelectorAll('[data-filter-key]').forEach(function (box) { box.checked = false; });
+      drawer.addEventListener('change', apply);
+      // Zurücksetzen: alle Häkchen weg, Leiste bleibt offen
+      drawer.querySelector('[data-filter-clear]').addEventListener('click', function () {
+        drawer.querySelectorAll('[data-filter-key]').forEach(function (box) { box.checked = false; });
         apply();
-      };
-      // Zurücksetzen: Auswahl leeren, Filter bleibt offen. Alle anzeigen: leeren und schliessen. ×: nur schliessen.
-      panel.querySelector('[data-filter-clear]').addEventListener('click', clear);
-      panel.querySelector('[data-filter-reset]').addEventListener('click', function () { clear(); open(false); toggle.focus(); });
-      panel.querySelector('[data-filter-close]').addEventListener('click', function () { open(false); toggle.focus(); });
+      });
+      var startCount = seqAll.filter(function (t) { return t.hasAttribute('data-cats'); }).length;
+      done.textContent = (startCount === 1 ? done.dataset.one : done.dataset.many).replace('%d', startCount);
     }
 
     var mobile = window.matchMedia('(max-width: 760px)');

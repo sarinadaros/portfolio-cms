@@ -189,6 +189,8 @@ function t(string $key): string
         'project_one' => ['de' => '%d Projekt', 'en' => '%d project'],
         'project_many' => ['de' => '%d Projekte', 'en' => '%d projects'],
         'filter_all' => ['de' => 'Alle anzeigen', 'en' => 'Show all'],
+        'filter_show_one' => ['de' => '%d Projekt anzeigen', 'en' => 'Show %d project'],
+        'filter_show_many' => ['de' => '%d Projekte anzeigen', 'en' => 'Show %d projects'],
         'filter_reset' => ['de' => 'Zurücksetzen', 'en' => 'Reset'],
         'filter_close' => ['de' => 'Filter schliessen', 'en' => 'Close filter'],
         'filter_label' => ['de' => 'Filter', 'en' => 'Filter'],

@@ -187,7 +187,7 @@ figcaption,
 
 @media (max-width: 800px) {
   .site-main {
-    padding-bottom: 6rem; /* Handy: mehr Luft zwischen letztem Inhalt und Footer-Linie */
+    padding-bottom: 8rem; /* Handy: mehr Luft zwischen letztem Inhalt und Footer-Linie */
   }
 }
 
@@ -1444,7 +1444,7 @@ figcaption,
   place-items: center;
   background: var(--bg);
   cursor: pointer; /* Klick überspringt das Intro */
-  animation: home-intro-out 0.4s ease 1.1s forwards;
+  animation: home-intro-out 0.35s ease 0.8s forwards;
 }
 
 .home-intro.is-leaving {
@@ -1454,7 +1454,7 @@ figcaption,
 .home-intro__heart {
   width: 3.5rem;
   height: auto;
-  animation: home-heart 1.4s cubic-bezier(0.45, 0, 0.55, 1) both;
+  animation: home-heart 1.1s cubic-bezier(0.45, 0, 0.55, 1) both;
 }
 
 /* Atmen: erscheint, wird einmal langsam etwas grösser und wieder kleiner (kein Schlag) */
@@ -1500,7 +1500,7 @@ figcaption,
 
 /* Startseite: erst nach dem Herz-Intro */
 .home-intro ~ .site-main {
-  --hero-delay: 1.2s;
+  --hero-delay: 0.9s;
 }
 
 .anim .hero-block--parallax .hero-block__box {
@@ -1749,8 +1749,10 @@ figcaption,
   opacity: 0;
 }
 
-/* Filter nach Kategorie: kleiner Knopf «Filter» mit Burger-Symbol, rechtsbündig; öffnet eine Auswahl zum Ankreuzen.
-   site.js setzt ihn über die Trennlinie davor («has-filter»). */
+/* Filter: kleiner Knopf «Filter» mit Burger-Symbol, rechtsbündig (site.js setzt ihn auf die Trennlinie, «has-filter»).
+   Er öffnet eine Seitenleiste, die von rechts hereingleitet; die Seite dahinter wird leicht abgedunkelt.
+   Darin Kategorie, Kunde und Jahr untereinander zum Ankreuzen; jedes Häkchen filtert sofort.
+   site.js hängt die Leiste ans Ende der Seite und setzt «is-open». */
 .project-filter {
   position: relative;
   display: flex;
@@ -1758,7 +1760,6 @@ figcaption,
   margin-bottom: var(--space-s);
   font-family: var(--body-font);
   font-size: var(--caption-size, 0.85rem);
-  z-index: 5;
 }
 
 .project-filter__toggle {
@@ -1778,121 +1779,120 @@ figcaption,
   height: 0.75em;
 }
 
-.project-filter__panel {
-  position: absolute;
-  top: calc(100% + 0.5rem);
-  right: 0;
-  /* quer: Dropdowns nebeneinander, darunter die Knöpfe; × oben rechts */
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 1rem 2rem;
-  width: max-content;
-  max-width: min(90vw, 48rem);
-  padding: var(--space-s) calc(var(--space-s) + 1.5rem) var(--space-s) var(--space-s);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  text-align: left;
+.project-filter__drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+  font-family: var(--body-font);
 }
 
-/* Öffnen: Der Rahmen zeichnet sich wie bei den Feldern im Kontaktformular (zwei Striche treffen sich unten rechts),
-   danach blendet der Inhalt ein. site.js setzt «is-drawing» und --split beim Öffnen. */
-.anim .project-filter__panel.is-drawing {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--line), var(--line)) left top no-repeat,
-    linear-gradient(var(--line), var(--line)) right top no-repeat,
-    linear-gradient(var(--line), var(--line)) left top no-repeat,
-    linear-gradient(var(--line), var(--line)) left bottom no-repeat,
-    var(--bg);
-  background-origin: border-box;
-  background-size:
-    calc(clamp(0, var(--draw) / var(--split, 0.5), 1) * 100%) 1px,
-    1px calc(clamp(0, (var(--draw) - var(--split, 0.5)) / (1 - var(--split, 0.5)), 1) * 100%),
-    1px calc(clamp(0, var(--draw) / (1 - var(--split, 0.5)), 1) * 100%),
-    calc(clamp(0, (var(--draw) - (1 - var(--split, 0.5))) / var(--split, 0.5), 1) * 100%) 1px,
-    auto;
-  animation: contact-draw 0.9s cubic-bezier(0.45, 0, 0.2, 1) both;
-}
-
-@keyframes filter-fade-in {
-  from { opacity: 0; transform: translateY(0.3rem); }
-  to { opacity: 1; transform: none; }
-}
-
-.anim .project-filter__panel.is-drawing > * {
-  animation: filter-fade-in 0.5s ease both;
-  animation-delay: calc(0.3s + var(--n, 0) * 0.08s); /* Dropdowns nacheinander */
-}
-
-.project-filter__panel[hidden] {
+.project-filter__drawer[hidden] {
   display: none;
 }
 
-.project-filter__group {
-  position: relative;
-  min-width: 9rem;
+.project-filter__backdrop {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--text) 35%, transparent);
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-/* Offenes Dropdown liegt zuoberst (über «Zurücksetzen» und «Alle anzeigen») */
-.project-filter__group[open] {
-  z-index: 3;
+.project-filter__panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 26rem);
+  background: var(--bg);
+  border-left: 1px solid var(--line);
+  transform: translateX(100%);
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-/* Gruppe als Dropdown: Name mit Pfeil, feine Linie darunter */
-.project-filter__group summary {
+.project-filter__drawer.is-open .project-filter__backdrop { opacity: 1; }
+.project-filter__drawer.is-open .project-filter__panel { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-filter__backdrop,
+  .project-filter__panel { transition: none; }
+}
+
+.project-filter__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.8rem;
-  padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line);
-  cursor: pointer;
-  list-style: none;
+  gap: 1rem;
+  padding: var(--space-m) var(--gutter) var(--space-s);
 }
 
-.project-filter__group summary::-webkit-details-marker {
-  display: none;
+.project-filter__title {
+  margin: 0;
 }
 
-.project-filter__chevron {
-  width: 0.7em;
-  height: 0.5em;
-  transition: transform 0.3s ease;
-}
-
-.project-filter__group[open] .project-filter__chevron {
-  transform: rotate(180deg);
-}
-
-.project-filter__options {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  left: 0;
-  z-index: 2;
+.project-filter__close {
   display: grid;
-  gap: 0.5rem;
-  min-width: 100%;
-  padding: 0.8rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0.45rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.project-filter__close svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Inhalt scrollt, Kopf und Knöpfe unten bleiben stehen */
+.project-filter__body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 var(--gutter) var(--space-m);
+}
+
+.project-filter__group {
+  margin: 0;
+  padding: var(--space-s) 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.project-filter__group + .project-filter__group {
+  margin-top: var(--space-s);
+}
+
+.project-filter__legend {
+  float: left; /* damit die Linie der Gruppe oben über dem Namen bleibt */
+  width: 100%;
+  margin-bottom: 0.9rem;
+  padding: 0;
+  font-size: var(--caption-size, 0.85rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.project-filter__check {
+  clear: left;
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.35rem 0;
+  cursor: pointer;
 }
 
 /* Ankreuzen im Stil der Website: feines Quadrat in der Textfarbe, angekreuzt gefüllt in der Akzentfarbe */
-.project-filter__check {
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
 .project-filter__check input {
   appearance: none;
   -webkit-appearance: none;
   flex: none;
-  width: 0.95em;
-  height: 0.95em;
+  width: 1em;
+  height: 1em;
   margin: 0;
   border: 1px solid var(--text);
   border-radius: var(--radius);
@@ -1917,44 +1917,13 @@ figcaption,
   text-underline-offset: 0.25em;
 }
 
-.project-filter__actions {
+.project-filter__foot {
   display: flex;
-  gap: 1.2rem;
-  flex-basis: 100%; /* eigene Zeile unter den Dropdowns */
-}
-
-.project-filter__close {
-  position: absolute;
-  top: 0.6rem;
-  right: 0.6rem;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0.3rem;
-  border: 0;
-  background: none;
-  color: var(--text);
-  cursor: pointer;
-}
-
-.project-filter__close svg {
-  width: 100%;
-  height: 100%;
-}
-
-.project-filter__field span {
-  opacity: 0.6;
-}
-
-.project-filter__field select {
-  width: 100%;
-  padding: 0.4em 0.5em;
-  font: inherit;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: var(--space-s) var(--gutter) var(--space-m);
+  border-top: 1px solid var(--line);
 }
 
 .project-filter__reset {
