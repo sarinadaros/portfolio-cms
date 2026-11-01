@@ -1396,6 +1396,57 @@ figcaption,
   border: 1px solid var(--line);
 }
 
+/* Testimonial beim ersten Erscheinen (site.js setzt «testimonial--draw», dann «is-drawn», und --split):
+   Rahmen zeichnet sich wie im Kontaktformular, Foto und Zitat blenden nacheinander ein */
+.anim .testimonial--draw {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--line), var(--line)) left top no-repeat,     /* oben: von links nach rechts */
+    linear-gradient(var(--line), var(--line)) right top no-repeat,    /* rechts: von oben nach unten */
+    linear-gradient(var(--line), var(--line)) left top no-repeat,     /* links: von oben nach unten */
+    linear-gradient(var(--line), var(--line)) left bottom no-repeat;  /* unten: von links nach rechts */
+  background-origin: border-box;
+  background-size:
+    calc(clamp(0, var(--draw) / var(--split, 0.6), 1) * 100%) 1px,
+    1px calc(clamp(0, (var(--draw) - var(--split, 0.6)) / (1 - var(--split, 0.6)), 1) * 100%),
+    1px calc(clamp(0, var(--draw) / (1 - var(--split, 0.6)), 1) * 100%),
+    calc(clamp(0, (var(--draw) - (1 - var(--split, 0.6))) / var(--split, 0.6), 1) * 100%) 1px;
+}
+
+.anim .testimonial--draw.is-drawn {
+  animation: contact-draw 1.8s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+.anim .testimonial--draw .testimonial__img {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.9s ease 0.2s, transform 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s;
+}
+
+.anim .testimonial--draw.is-drawn .testimonial__img {
+  opacity: 1;
+  transform: translate(-50%, -50%);
+}
+
+.anim .testimonial--draw .testimonial__quote,
+.anim .testimonial--draw .testimonial__author {
+  opacity: 0;
+  transform: translateY(0.6rem);
+  transition: opacity 0.9s ease, transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.anim .testimonial--draw.is-drawn .testimonial__quote {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.7s;
+}
+
+.anim .testimonial--draw.is-drawn .testimonial__author {
+  opacity: 1;
+  transform: none;
+  transition-delay: 0.95s;
+}
+
 .testimonial__quote {
   margin: 0;
   /* Grosse Anführungszeichen links und rechts vom Zitat, auf halber Höhe */

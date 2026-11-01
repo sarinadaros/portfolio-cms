@@ -702,6 +702,28 @@
     });
   }
 
+  /* Testimonial: Beim ersten Erscheinen zeichnet sich der Rahmen (zwei Striche treffen sich unten rechts, wie im
+     Kontaktformular), das Foto blendet ein und wird leicht grösser, danach erscheint das Zitat.
+     Mehrere Testimonials als Slider: alle zusammen beim ersten Erscheinen des Sliders, nicht bei jedem Blättern. */
+  if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
+    var drawTargets = [];
+    document.querySelectorAll('.testimonial').forEach(function (box) {
+      box.style.setProperty('--split', (box.offsetWidth / Math.max(1, box.offsetWidth + box.offsetHeight)).toFixed(3));
+      box.classList.add('testimonial--draw');
+      var target = box.closest('.slider') || box;
+      if (drawTargets.indexOf(target) < 0) drawTargets.push(target);
+    });
+    var testimonialIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var boxes = en.target.classList.contains('testimonial') ? [en.target] : en.target.querySelectorAll('.testimonial');
+        Array.prototype.forEach.call(boxes, function (b) { b.classList.add('is-drawn'); });
+        testimonialIo.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -15% 0px' });
+    drawTargets.forEach(function (t) { testimonialIo.observe(t); });
+  }
+
   /* Kontaktformular (Formspree): senden ohne Seitenwechsel, Meldung direkt im Formular */
   document.querySelectorAll('[data-contact]').forEach(function (form) {
     var status = form.querySelector('.contact__status');
