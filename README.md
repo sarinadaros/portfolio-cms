@@ -184,10 +184,9 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` lösche
 8. **Header:** Menüpunkte zusammenstellen
 9. Reihenfolge der Projekte in der **Übersicht** per Ziehen
 
-## Später online stellen (Infomaniak)
+## Online stellen (Infomaniak)
 
-Erst, wenn alles bereit ist:
-
+0. Vorher eine **Sicherung** machen: `data/cms.sqlite` und `public/uploads/` an einen sicheren Ort kopieren.
 1. Im Infomaniak-Manager eine **Subdomain** anlegen, z. B. `neu.sarinadaros.ch`, und **SSL** (Let's Encrypt) aktivieren. PHP-Version 8.1 oder höher wählen.
 2. Den ganzen Projektordner per **SFTP** (z. B. Cyberduck/FileZilla) hochladen, z. B. nach `/sites/neu.sarinadaros.ch/`.
    Im Infomaniak-Manager den **Zielordner** der Subdomain auf den Unterordner `public` setzen
@@ -198,7 +197,8 @@ Erst, wenn alles bereit ist:
 3. Die Ordner `data/` und `public/uploads/` brauchen Schreibrechte (meist schon so).
 4. Im Admin unter **Einstellungen → Adresse der Website** `https://neu.sarinadaros.ch` eintragen.
 5. «Immer HTTPS» ist in `.htaccess` schon eingeschaltet – deshalb muss SSL (Schritt 1) aktiv sein.
-6. Testen: Login, Hochladen, Seiten, Handy.
+6. Testen: Login (Benutzername und E-Mail), **Passwort vergessen** (die E-Mail mit dem Link kommt nur, wenn Schritt 4 erledigt ist), Hochladen, Kontaktformular, alle Seiten, Handy.
+7. **Einstellungen → Suchmaschinen:** «vor Google verstecken» bleibt eingeschaltet, solange die Seite auf der Subdomain läuft (sonst findet Google sie doppelt neben der alten WordPress-Seite).
 
 ### Wechsel auf sarinadaros.ch
 

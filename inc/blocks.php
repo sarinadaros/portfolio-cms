@@ -816,6 +816,9 @@ function render_all_projects(array $d): string
         $img = $cover
             ? img_tag($cover, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw', $title)
             : '<span class="gallery__noimg"></span>';
+        if ($cover) { // Bildmittelpunkt des Vorschaubilds, damit beim Zuschneiden das Wichtige sichtbar bleibt
+            $img = preg_replace('~^<img~', '<img style="object-position:' . e(entry_thumb_focus($p)) . '"', $img);
+        }
         $tiles[] = '<a class="gallery__item gallery__item--link" href="' . e(entry_url($p)) . '">' . $img
             . '<span class="gallery__label">' . e($title) . '</span></a>';
     }

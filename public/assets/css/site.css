@@ -1029,6 +1029,12 @@ figcaption,
   object-fit: cover;
 }
 
+/* Karussell «Alle Projekte»: Hochformat 4:5 wie im Spaltenwechsel, damit alles einheitlich wirkt */
+.slider--projects.gallery--crop .gallery__item img,
+.slider--projects .gallery__noimg {
+  aspect-ratio: 4 / 5;
+}
+
 .gallery__item:hover img {
   transform: scale(1.03);
 }
@@ -1396,7 +1402,6 @@ figcaption,
   /* grosszügiger Leerraum, wächst mit der Breite */
   padding: clamp(1.75rem, 7vw, calc(var(--space-l) * 1.25)) clamp(1.25rem, 4.5vw, var(--space-l));
   background: var(--block-bg);
-  border: 1px solid var(--line);
   text-align: center;
 }
 

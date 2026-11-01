@@ -100,6 +100,13 @@ foreach ($styles as $st) {
   .testimonial__quote { font-size: var(--body-size); }
   .testimonial__author { margin-top: calc(var(--space-s) * 0.75); }
   .block-row > .block { margin-inline: 0 !important; } /* kein Überlappen auf dem Handy */
+  /* Footer kompakt in zwei Spalten: Blöcke «links» und «rechts» bleiben nebeneinander, © darunter über die ganze
+     Breite; unten Platz für den Kontakt-Knopf, damit er nichts verdeckt */
+  .site-footer .block-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-s) var(--space-m); }
+  .site-footer .block-row > .block.span-half.start-1 { grid-column: 1 !important; }
+  .site-footer .block-row > .block.span-half.start-2 { grid-column: 2 !important; }
+  .site-footer .block-row > .block--copyright { grid-column: 1 / -1 !important; order: 1; padding-top: var(--space-s); }
+  .site-footer { padding-bottom: calc(var(--space-m) + 4.5rem); }
 }
 <?= $customClasses ?>
 <?php if (setting('animations')): ?>
