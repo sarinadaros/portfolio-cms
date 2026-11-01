@@ -27,7 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($pass !== $pass2) {
         $error = 'Die beiden Passwörter sind nicht gleich.';
     } else {
-        q('INSERT INTO users (email, password_hash, created_at) VALUES (?, ?, ?)', [$email, password_hash($pass, PASSWORD_DEFAULT), now()]);
+        // Benutzername zum schnellen Anmelden: Teil vor dem @ (änderbar unter «Profil»)
+        $username = preg_replace('/[^a-z0-9._-]/', '', strtolower(strstr($email, '@', true) ?: '')) ?: 'admin';
+        q('INSERT INTO users (email, username, password_hash, created_at) VALUES (?, ?, ?, ?)', [$email, $username, password_hash($pass, PASSWORD_DEFAULT), now()]);
         login_user((int) db()->lastInsertId());
         flash('Willkommen! Dein Zugang ist eingerichtet.');
         redirect(url('admin/'));

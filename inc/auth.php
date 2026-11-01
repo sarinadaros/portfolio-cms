@@ -17,7 +17,7 @@ function current_user(): ?array
     if (!$id) {
         return $user = null;
     }
-    $row = q('SELECT id, email, name FROM users WHERE id = ?', [$id])->fetch();
+    $row = q('SELECT id, email, username, name FROM users WHERE id = ?', [$id])->fetch();
     return $user = ($row ?: null);
 }
 
@@ -83,6 +83,60 @@ function record_failed_attempt(): void
 function clear_attempts(): void
 {
     q('DELETE FROM login_attempts WHERE ip = ?', [client_ip()]);
+}
+
+/* ---------- Benutzername und «Passwort vergessen» ---------- */
+
+/** Erlaubter Benutzername: 3–40 Zeichen, Kleinbuchstaben, Ziffern, Punkt, Bindestrich, Unterstrich */
+function valid_username(string $name): bool
+{
+    return (bool) preg_match('/^[a-z0-9._-]{3,40}$/', $name);
+}
+
+/** Konto zum Anmelden suchen: Benutzername oder E-Mail (Gross-/Kleinschreibung egal) */
+function find_login_user(string $login): ?array
+{
+    $login = trim($login);
+    if ($login === '') {
+        return null;
+    }
+    $row = q('SELECT * FROM users WHERE lower(email) = lower(?) OR username = ?', [$login, strtolower($login)])->fetch();
+    return $row ?: null;
+}
+
+/**
+ * Einmal-Link zum neuen Passwort: 30 Minuten gültig, nur einmal nutzbar.
+ * Gespeichert wird nur ein Hash des Codes; der Code selbst steht nur im Link.
+ */
+function create_password_reset(int $userId): string
+{
+    q('DELETE FROM password_resets WHERE user_id = ? OR expires_at < ?', [$userId, time()]);
+    $token = bin2hex(random_bytes(32));
+    q('INSERT INTO password_resets (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [hash('sha256', $token), $userId, time() + 1800]);
+    return $token;
+}
+
+/** Konto zu einem gültigen Einmal-Link oder null */
+function find_password_reset(string $token): ?array
+{
+    if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
+        return null;
+    }
+    $row = q('SELECT * FROM password_resets WHERE token_hash = ? AND expires_at >= ?', [hash('sha256', $token), time()])->fetch();
+    return $row ?: null;
+}
+
+/**
+ * Adresse für Links in E-Mails. Nur die eingestellte Website-Adresse, nie die Adresse aus der Anfrage
+ * (sonst könnte jemand mit einer gefälschten Anfrage einen Link auf eine fremde Seite schicken lassen).
+ * Lokal (Test-Server auf dem Mac) geht es auch ohne Einstellung.
+ */
+function mail_link(string $path): ?string
+{
+    if ((string) setting('site_url') !== '' || PHP_SAPI === 'cli-server') {
+        return absolute_url($path);
+    }
+    return null;
 }
 
 /* ---------- CSRF-Schutz für alle Formulare ---------- */

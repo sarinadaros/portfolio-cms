@@ -323,6 +323,31 @@ function migrate(PDO $pdo): void
                 }
             }
         },
+        // 9: Benutzername zum Anmelden (bestehende Konten bekommen den Teil vor dem @ ihrer E-Mail)
+        //    und Einmal-Links für «Passwort vergessen»
+        9 => function (PDO $pdo): void {
+            $pdo->exec("ALTER TABLE users ADD COLUMN username TEXT NOT NULL DEFAULT ''");
+            $taken = [];
+            $update = $pdo->prepare('UPDATE users SET username = ? WHERE id = ?');
+            foreach ($pdo->query('SELECT id, email FROM users ORDER BY id')->fetchAll() as $row) {
+                $base = preg_replace('/[^a-z0-9._-]/', '', strtolower(strstr((string) $row['email'], '@', true) ?: ''));
+                $name = $base !== '' ? $base : 'admin';
+                $n = 2;
+                while (isset($taken[$name])) {
+                    $name = ($base !== '' ? $base : 'admin') . $n++;
+                }
+                $taken[$name] = true;
+                $update->execute([$name, $row['id']]);
+            }
+            $pdo->exec("CREATE UNIQUE INDEX users_username ON users (username) WHERE username != ''");
+            $pdo->exec('
+                CREATE TABLE password_resets (
+                    token_hash TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                    expires_at INTEGER NOT NULL
+                )
+            ');
+        },
     ];
 
     foreach ($steps as $number => $step) {

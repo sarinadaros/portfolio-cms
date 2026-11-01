@@ -1,5 +1,5 @@
 <?php
-/** Anmelden: E-Mail und Passwort, nach 5 Fehlversuchen 15 Minuten gesperrt */
+/** Anmelden: Benutzername oder E-Mail und Passwort, nach 5 Fehlversuchen 15 Minuten gesperrt */
 require __DIR__ . '/_init.php';
 
 if (!has_users()) {
@@ -10,15 +10,15 @@ if (is_logged_in()) {
 }
 
 $error = '';
-$email = '';
+$login = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $email = trim((string) ($_POST['email'] ?? ''));
+    $login = trim((string) ($_POST['login'] ?? ''));
     $pass = (string) ($_POST['password'] ?? '');
     if (too_many_attempts()) {
         $error = 'Zu viele Versuche. Bitte warte 15 Minuten.';
     } else {
-        $user = q('SELECT * FROM users WHERE email = ?', [$email])->fetch();
+        $user = find_login_user($login);
         // Auch ohne passenden Benutzer ein Passwort prüfen (Platzhalter), damit die Antwortzeit nichts verrät
         $hash = $user ? $user['password_hash'] : '$2y$12$utci9WT6qCFTjkNzY7m5buOr63e2BmnujIECQ189xnFWEprAb82UO';
         if (password_verify($pass, $hash) && $user) {
@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         record_failed_attempt();
         usleep(400000);
-        $error = 'E-Mail oder Passwort stimmt nicht.';
+        $error = 'Benutzername/E-Mail oder Passwort stimmt nicht.';
     }
 }
 
@@ -42,8 +42,9 @@ admin_head('Anmelden', '', ['bare' => true]);
   <p class="hint">Admin-Bereich</p>
   <?php if ($error): ?><p class="error" role="alert"><?= e($error) ?></p><?php endif; ?>
   <?= csrf_field() ?>
-  <label>E-Mail<input type="email" name="email" value="<?= e($email) ?>" required autocomplete="username" autofocus></label>
+  <label>Benutzername oder E-Mail<input type="text" name="login" value="<?= e($login) ?>" required autocomplete="username" autocapitalize="none" spellcheck="false" autofocus></label>
   <label>Passwort<input type="password" name="password" required autocomplete="current-password"></label>
   <button class="btn btn--primary" type="submit">Anmelden</button>
+  <p class="hint"><a href="<?= e(url('admin/forgot.php')) ?>">Passwort vergessen?</a></p>
 </form>
 <?php admin_foot();

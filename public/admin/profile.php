@@ -37,6 +37,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect(url('admin/profile.php#login'));
     }
 
+    if ($action === 'username') {
+        $name = strtolower(trim((string) ($_POST['username'] ?? '')));
+        if (!valid_username($name)) {
+            flash('Benutzername: 3 bis 40 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
+        } elseif ((int) q('SELECT COUNT(*) FROM users WHERE username = ? AND id != ?', [$name, $user['id']])->fetchColumn() > 0) {
+            flash('Dieser Benutzername wird schon verwendet.', 'error');
+        } else {
+            q('UPDATE users SET username = ? WHERE id = ?', [$name, $user['id']]);
+            flash('Benutzername geändert.');
+        }
+    }
+
     if ($action === 'email') {
         $email = trim((string) ($_POST['email'] ?? ''));
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -104,7 +116,21 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
   </form>
 
   <section class="panel" id="login">
-    <div class="panel__head"><h2>Login</h2><p class="hint">Angemeldet als <?= e($user['email']) ?></p></div>
+    <div class="panel__head"><h2>Login</h2><p class="hint">Angemeldet als <?= e($user['username'] ?: $user['email']) ?>. Anmelden kannst du mit Benutzername oder E-Mail; «Passwort vergessen» schickt den Link an die E-Mail.</p></div>
+
+    <form method="post" class="settings-grid">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="username">
+      <label class="field">
+        <span class="field__label">Benutzername</span>
+        <input type="text" name="username" value="<?= e($user['username']) ?>" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="username">
+      </label>
+      <label class="field">
+        <span class="field__label">Aktuelles Passwort (zur Bestätigung)</span>
+        <input type="password" name="current_password" required autocomplete="current-password">
+      </label>
+      <div class="field" style="align-self:end"><button class="btn" type="submit">Benutzername ändern</button></div>
+    </form>
 
     <form method="post" class="settings-grid">
       <?= csrf_field() ?>
