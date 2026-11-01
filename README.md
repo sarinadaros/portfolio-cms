@@ -5,6 +5,29 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 
 **Fragestellung:** Wie kann ich ein eigenes, möglichst einfaches CMS entwickeln, mit dem ich mein Portfolio ohne WordPress selbst pflege?
 
+- **Online:** *(ergänzen: Adresse der Subdomain)*
+- **Abgabe:** Freitag, 08.01.2027, 23:59 Uhr (GitHub-Repository und Projektdokumentation)
+
+## Projektidee
+
+*(ergänzen: 3–5 Sätze in eigenen Worten)*
+
+- **Ausgangslage:** *(ergänzen: z. B. warum kein WordPress, was dich an bestehenden Lösungen gestört hat)*
+- **Ziel:** *(ergänzen: was das CMS können soll und für wen)*
+- **Zielgruppe der Website:** *(ergänzen: z. B. Auftraggebende aus Bildung, Sozialem, Marketing)*
+- **Zielgruppe des Admins:** ich selbst, als Designerin ohne Programmier-Hintergrund. Das CMS soll ohne Code-Kenntnisse bedienbar sein.
+
+## Screenshots
+
+Bilder liegen in `docs/screenshots/`.
+
+| Website | Admin |
+|---|---|
+| *(Startseite: `docs/screenshots/home.png`)* | *(Editor mit Blöcken: `docs/screenshots/admin-editor.png`)* |
+| *(Projekte mit Spaltenwechsel und Filter: `docs/screenshots/projekte.png`)* | *(Corporate Design Manual: `docs/screenshots/admin-manual.png`)* |
+| *(Projektseite: `docs/screenshots/projekt.png`)* | *(Mediathek: `docs/screenshots/admin-mediathek.png`)* |
+| *(Handy-Ansicht: `docs/screenshots/handy.png`)* | *(Login: `docs/screenshots/admin-login.png`)* |
+
 ## Funktionen
 
 - **Geschützter Admin-Bereich** mit Login per Benutzername oder E-Mail (Passwort-Hash, CSRF-Schutz, Sperre nach 5 Fehlversuchen); «Passwort vergessen» schickt einen Einmal-Link per E-Mail (30 Minuten gültig, gespeichert nur als Hash, Link nur mit der eingestellten Website-Adresse)
@@ -45,6 +68,40 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 11. **Ladezeit:** WebP automatisch, wichtigstes Bild zuerst, Komprimierung, Schriften vorladen.
 12. **Medien:** SVG-Upload mit Bereinigung, Warnungen bei fehlendem Alt-Text.
 13. **Absicherung:** Tests gegen eingeschleusten Code, Schutz vor leeren Block-Listen, Datenbank-Änderungen zuerst an einer Kopie getestet.
+14. **Neue Blöcke und Bedienung:** Alle Projekte (Raster, Karussell, Spaltenwechsel), Tools, Kontaktformular, Figma-Vorschau; Formatierung (fett, kursiv, Farbe, Stil) überall; Blöcke zugeklappt, mit Griff verschieben.
+15. **Animationen:** Einblenden beim Laden und Scrollen, Linien, die sich zeichnen, Seitenübergänge; alles abschaltbar und mit Rücksicht auf «Bewegung reduzieren».
+16. **Seite «Projekte»:** Spaltenwechsel (Projekte wandern im Slalom), Filter nach Kategorie, Kunde und Jahr, Anzahl der Projekte und Herz auf der Trennlinie, eigenes Vorschaubild pro Projekt.
+17. **Admin-Komfort:** Mediathek mit Ordnern, Sortierung und «Verwendet in», Suche im ganzen Admin (Cmd + K), ziehbare Spalten, Login mit Benutzername und «Passwort vergessen».
+
+## Gestaltung
+
+*(Gestalterische Dokumentation. Die Fakten unten stimmen mit dem Code überein; die Begründungen ergänzt du.)*
+
+- **Grundidee:** *(ergänzen: Stimmung, Wirkung, Referenzen, Figma-Entwurf)*
+- **Corporate Design Manual im Admin:** Farben haben Rollen (Hintergrund, Fläche, Text, Nebentext, Akzent, Link, Linie). Auf der Website werden nur diese Farben verwendet. *(ergänzen: warum Terracotta als Akzent)*
+- **Typografie:** Textstile H1, H2, H3, Lead, Body, Caption und eigene Stile, Schrift TeX Gyre Termes (lokal eingebunden). *(ergänzen: warum diese Schrift)*
+- **Leerraum:** grosszügige Abstände, Grundabstände im Admin einstellbar. *(ergänzen: Wirkung)*
+- **Bewegung:** ruhig und zurückhaltend; Projekte als Spaltenwechsel, Linien zeichnen sich, Testimonials und Kontaktformular mit gezeichnetem Rahmen. *(ergänzen: warum Bewegung, was du bewusst weggelassen hast)*
+- **Wichtige Entscheide und Iterationen:** *(ergänzen: z. B. Collage → Spaltenwechsel: Scrollen übernommen, dann wieder entfernt, weil …)*
+
+## Projektplan und Prozess
+
+*(Prozessuale Dokumentation)*
+
+| Meilenstein | Datum | Stand |
+|---|---|---|
+| Kick-off, Proposal in Moodle | 19.10.2026 | *(ergänzen)* |
+| Grundgerüst: PHP, SQLite, Login, Blöcke | 28.10.2026 | erledigt |
+| Corporate Design Manual, Header, Footer | Oktober 2026 | erledigt |
+| Animationen, Spaltenwechsel, Filter | November 2026 | erledigt |
+| Online auf Infomaniak (Subdomain) | *(ergänzen)* | offen |
+| Coaching-Feedback | bis 04.12.2026 | offen |
+| Prüfungen: Validierung, PHP 8.1, Sicherheit, Barrierefreiheit, Handy | *(ergänzen)* | offen |
+| Dokumentation fertig, Repository öffentlich | bis 08.01.2027 | offen |
+
+- **Arbeitsweise:** kleine Schritte, jede Änderung im Browser getestet und einzeln committet (Verlauf im Repository). Regeln für die Zusammenarbeit mit der KI-Assistenz in `CLAUDE.md`.
+- **Coaching-Feedback:** *(ergänzen: was die Dozierenden gesagt haben und was du daraufhin geändert hast)*
+- **Peer-Feedback / Tests mit anderen Personen:** *(ergänzen)*
 
 ## Technik
 
