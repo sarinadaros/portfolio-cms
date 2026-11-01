@@ -39,7 +39,11 @@
   function load() {
     return CMS.api('media_list', { folder: state.folder, kind: state.kind, q: state.q, sort: state.sort }, 'GET').then(function (res) {
       state.items = res.items;
-      state.folders = res.folders;
+      // Ordner wie die Dateien sortieren: neueste zuerst, älteste zuerst oder Name A–Z
+      state.folders = res.folders.slice().sort(function (a, b) {
+        if (state.sort === 'name') return a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' });
+        return state.sort === 'old' ? a.id - b.id : b.id - a.id;
+      });
       state.total = res.total;
       state.unfiled = res.unfiled;
       res.items.forEach(function (i) { CMS.media[i.id] = i; });
@@ -93,10 +97,7 @@
     foldersBox.appendChild(folderButton('none', 'Mediathek', state.unfiled));
     foldersBox.appendChild(folderButton('all', 'Alle Dateien', state.total));
     if (state.folders.length) foldersBox.appendChild(el('div', { class: 'folders__head', text: 'Ordner' }));
-    // Ordner alphabetisch (Zahlen natürlich sortiert, Gross-/Kleinschreibung egal)
-    state.folders.slice().sort(function (a, b) {
-      return a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' });
-    }).forEach(function (f) {
+    state.folders.forEach(function (f) {
       foldersBox.appendChild(folderButton(String(f.id), f.name, f.count));
     });
     $('[data-folder-tools]').hidden = !/^\d+$/.test(state.folder);

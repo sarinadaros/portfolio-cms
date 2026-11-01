@@ -246,4 +246,39 @@
       try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (e) { /* egal */ }
     });
   });
+
+  /* Seitenleiste breiter oder schmaler ziehen (am rechten Rand); Breite bleibt in diesem Browser gespeichert */
+  var resizer = document.querySelector('[data-sidebar-resize]');
+  if (resizer) {
+    var root = document.documentElement;
+    var MIN = 200, MAX = 520, DEFAULT = 264;
+    var setWidth = function (w) {
+      w = Math.round(Math.max(MIN, Math.min(MAX, w)));
+      root.style.setProperty('--a-sidebar', w + 'px');
+      return w;
+    };
+    try {
+      var saved = parseInt(localStorage.getItem('cms_sidebar_width'), 10);
+      // nur am grossen Bildschirm (auf dem Handy ist die Seitenleiste eingeklappt)
+      if (saved && window.matchMedia('(min-width: 861px)').matches) setWidth(saved);
+    } catch (e) { /* Standardbreite */ }
+    resizer.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      document.body.classList.add('is-resizing');
+      var move = function (ev) { setWidth(ev.clientX); };
+      var up = function (ev) {
+        document.body.classList.remove('is-resizing');
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        try { localStorage.setItem('cms_sidebar_width', String(setWidth(ev.clientX))); } catch (err) { /* egal */ }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    // Doppelklick auf den Rand: zurück zur Standardbreite
+    resizer.addEventListener('dblclick', function () {
+      setWidth(DEFAULT);
+      try { localStorage.removeItem('cms_sidebar_width'); } catch (e) { /* egal */ }
+    });
+  }
 })();

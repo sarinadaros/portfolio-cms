@@ -150,6 +150,8 @@ function admin_sidebar(string $active): void
     <a class="sidebar__profile" href="<?= e(url('admin/profile.php')) ?>"<?= $active === 'profile' ? ' aria-current="page"' : '' ?>><?= e($profileName !== '' ? $profileName : 'Profil') ?></a>
     <button type="submit" class="linkbtn">Abmelden</button>
   </form>
+  <?php // Rand rechts: ziehen, um die Seitenleiste breiter oder schmaler zu machen (admin.js) ?>
+  <div class="sidebar__resize" data-sidebar-resize title="Ziehen, um die Breite zu ändern (Doppelklick: Standard)" aria-hidden="true"></div>
 </aside>
 <div class="sidebar-backdrop" data-sidebar-toggle></div>
 <?php
