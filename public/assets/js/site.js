@@ -234,6 +234,63 @@
     });
   });
 
+  /* Startseite: Herz-Intro bei jedem Laden, Titel Wort für Wort,
+     Bild öffnet sich wie ein Vorhang beim Scrollen */
+  if (document.body.classList.contains('is-home') && document.body.classList.contains('anim')) {
+    var intro = document.querySelector('[data-home-intro]');
+    if (!intro) {
+      document.body.classList.add('intro-seen');
+    } else {
+      intro.addEventListener('animationend', function (e) { if (e.animationName === 'home-intro-out') intro.remove(); });
+      // Klick aufs Intro: sofort weiter (Hero startet direkt)
+      intro.addEventListener('click', function () {
+        intro.classList.add('is-leaving');
+        document.body.classList.add('intro-seen');
+      });
+    }
+    // Rahmen der Box: Anteil der Breite, damit beide Striche gleich schnell laufen
+    document.querySelectorAll('.hero-block__box').forEach(function (box) {
+      box.style.setProperty('--split', (box.offsetWidth / Math.max(1, box.offsetWidth + box.offsetHeight)).toFixed(3));
+    });
+    // Titel in Wörter teilen (Formatierung wie kursiv bleibt erhalten)
+    document.querySelectorAll('.hero-block__title').forEach(function (title) {
+      var n = 0;
+      var walk = function (node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (child) {
+          if (child.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            child.textContent.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+              var w = document.createElement('span');
+              w.className = 'hero-word';
+              w.style.setProperty('--w', n++);
+              w.textContent = part;
+              frag.appendChild(w);
+            });
+            child.replaceWith(frag);
+          } else if (child.nodeType === 1 && child.tagName !== 'BR') {
+            walk(child);
+          }
+        });
+      };
+      walk(title);
+    });
+    // Vorhang: auf den ersten gut 40 % der Fensterhöhe Scrollen öffnet sich das Bild ganz
+    var heroImgs = document.querySelectorAll('.hero-block__img');
+    if (heroImgs.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var curtain = function () {
+        var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.4)));
+        heroImgs.forEach(function (img) { img.style.setProperty('--curtain', (1 - p).toFixed(3)); });
+      };
+      var curtainTick = false;
+      window.addEventListener('scroll', function () {
+        if (!curtainTick) { curtainTick = true; requestAnimationFrame(function () { curtainTick = false; curtain(); }); }
+      }, { passive: true });
+      curtain();
+    }
+  }
+
   /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
@@ -248,6 +305,7 @@
     var firstView = 0; // Blöcke, die beim Laden schon sichtbar sind, blenden kurz nacheinander ein
     targets.forEach(function (t) {
       if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
+      if (document.body.classList.contains('is-home') && t.classList.contains('block--hero')) return; // Startseite: eigene Hero-Animation
       if (t.getBoundingClientRect().top < window.innerHeight) {
         t.style.setProperty('--reveal-delay', (firstView * 0.12) + 's');
         firstView++;

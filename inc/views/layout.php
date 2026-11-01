@@ -20,6 +20,12 @@ if (setting('animations')) {
 if (setting('header_sticky')) {
     $bodyClass .= ' header-sticky';
 }
+// Startseite: Herz-Intro bei jedem Laden und Vorhang beim Scrollen (site.css «Startseite», site.js)
+$isHome = $view === 'page' && ($entry['slug'] ?? '') === 'home';
+if ($isHome) {
+    $bodyClass .= ' is-home';
+}
+$introHeart = $isHome && setting('animations') ? media_get((int) setting('favicon_id'), 'image') : null;
 ?>
 <!doctype html>
 <html lang="<?= lang() === 'en' ? 'en' : 'de-CH' ?>">
@@ -62,6 +68,7 @@ if (setting('header_sticky')) {
 <?php require ROOT . '/inc/views/design.php'; ?>
 </head>
 <body class="<?= e($bodyClass) ?>">
+<?php if ($introHeart): ?><div class="home-intro" data-home-intro aria-hidden="true"><?= img_tag($introHeart, '64px', '', 'home-intro__heart', false) ?></div><?php endif; ?>
 <a class="skip" href="#main"><?= e(t('skip')) ?></a>
 
 <header class="site-header" data-header>
