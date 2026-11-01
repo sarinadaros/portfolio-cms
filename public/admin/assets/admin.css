@@ -278,6 +278,66 @@ input[type="color"] {
   z-index: 40;
 }
 
+/* Ziehrand zwischen zwei Spalten (Mediathek: Ordnerliste, Editor: Spalte rechts) */
+.library__side,
+.editor__side {
+  position: relative;
+}
+
+.resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 3;
+}
+
+.resize-handle--left { right: -0.7rem; }   /* Spalte links: Rand rechts davon */
+.resize-handle--right { left: 0; }         /* Spalte rechts: Rand links davon */
+
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: var(--a-accent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.resize-handle:hover::after,
+.resize-handle.is-active::after {
+  opacity: 1;
+}
+
+/* Schmal gezogen: Ordnerliste bleibt in ihrer Spalte, zu lange Namen enden mit «…» (nichts ragt in die Dateien) */
+.library__side,
+.library__side .folders,
+.library__side .folders button,
+.library__side .folders__name {
+  min-width: 0;
+}
+
+#library-folders {
+  overflow: hidden;
+}
+
+.library__side .folders__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 1100px) {
+  .editor__side .resize-handle { display: none; }
+}
+
+@media (max-width: 860px) {
+  .resize-handle { display: none; }
+}
+
 /* Rand der Seitenleiste zum Ziehen: beim Darüberfahren erscheint eine Linie in der Akzentfarbe */
 .sidebar__resize {
   position: absolute;
@@ -750,7 +810,7 @@ input[type="color"] {
 
 .editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) var(--editor-side, 300px); /* Breite rechts ziehbar (admin.js) */
   gap: 1.75rem;
   align-items: start;
 }
@@ -1580,7 +1640,7 @@ dialog::backdrop {
 .library {
   display: grid;
   /* Ordnerliste so breit wie der längste Ordnername (mindestens 9 rem), Rest für die Dateien */
-  grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr);
+  grid-template-columns: var(--lib-side, minmax(9rem, max-content)) minmax(0, 1fr); /* Breite links ziehbar (admin.js) */
   gap: 1.25rem;
   align-items: start;
 }

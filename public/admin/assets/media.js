@@ -39,10 +39,12 @@
   function load() {
     return CMS.api('media_list', { folder: state.folder, kind: state.kind, q: state.q, sort: state.sort }, 'GET').then(function (res) {
       state.items = res.items;
-      // Ordner wie die Dateien sortieren: neueste zuerst, älteste zuerst oder Name A–Z
+      // Ordner wie die Dateien sortieren: nach dem Datum, an dem zuletzt etwas hineingeladen wurde
+      // (leere Ordner nach Erstellung), oder Name A–Z
+      var stamp = function (f) { return (f.added || '') + '|' + String(f.id).padStart(8, '0'); };
       state.folders = res.folders.slice().sort(function (a, b) {
         if (state.sort === 'name') return a.name.localeCompare(b.name, 'de', { numeric: true, sensitivity: 'base' });
-        return state.sort === 'old' ? a.id - b.id : b.id - a.id;
+        return state.sort === 'old' ? stamp(a).localeCompare(stamp(b)) : stamp(b).localeCompare(stamp(a));
       });
       state.total = res.total;
       state.unfiled = res.unfiled;

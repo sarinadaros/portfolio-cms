@@ -59,6 +59,8 @@ admin_head('Mediathek', 'media');
 
   <?php // Darunter auf gleicher Höhe: Ordner links, Dateien rechts ?>
   <aside class="library__side">
+    <?php // rechter Rand: Breite der Ordnerliste ziehen (admin.js) ?>
+    <div class="resize-handle resize-handle--left" data-resize="media_side" data-resize-var="--lib-side" data-resize-side="left" data-resize-min="140" data-resize-max="480" data-resize-default="0" title="Ziehen, um die Breite zu ändern (Doppelklick: automatisch)" aria-hidden="true"></div>
     <div id="library-folders">
     <div class="folders" data-folders></div>
     <div class="folders__new">

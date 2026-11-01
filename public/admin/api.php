@@ -21,8 +21,9 @@ if ($isPost && empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGT
 }
 
 $folders = function (): array {
-    $rows = q('SELECT f.id, f.name, COUNT(m.id) AS count FROM folders f LEFT JOIN media m ON m.folder_id = f.id GROUP BY f.id ORDER BY f.name COLLATE NOCASE')->fetchAll();
-    return array_map(fn ($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'count' => (int) $r['count']], $rows);
+    // «added» = wann zuletzt eine Datei in diesen Ordner hochgeladen wurde (zum Sortieren nach neu/alt)
+    $rows = q('SELECT f.id, f.name, COUNT(m.id) AS count, MAX(m.created_at) AS added FROM folders f LEFT JOIN media m ON m.folder_id = f.id GROUP BY f.id ORDER BY f.name COLLATE NOCASE')->fetchAll();
+    return array_map(fn ($r) => ['id' => (int) $r['id'], 'name' => $r['name'], 'count' => (int) $r['count'], 'added' => (string) ($r['added'] ?? '')], $rows);
 };
 
 try {
@@ -49,7 +50,8 @@ try {
                 $params[] = '%' . $search . '%';
             }
             // Sortierung: neueste zuerst (Standard), älteste zuerst oder nach Name A–Z
-            $orders = ['new' => 'id DESC', 'old' => 'id ASC', 'name' => 'original_name COLLATE NOCASE ASC, id DESC'];
+            // nach dem Datum, an dem die Datei in die Mediathek hochgeladen wurde
+            $orders = ['new' => 'created_at DESC, id DESC', 'old' => 'created_at ASC, id ASC', 'name' => 'original_name COLLATE NOCASE ASC, id DESC'];
             $order = $orders[(string) ($_GET['sort'] ?? 'new')] ?? $orders['new'];
             $sql = 'SELECT * FROM media' . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . ' ORDER BY ' . $order;
             // Pro Datei auch, wo sie verwendet wird (für den kleinen Hinweis in der Mediathek)

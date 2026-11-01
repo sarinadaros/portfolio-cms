@@ -281,4 +281,51 @@
       try { localStorage.removeItem('cms_sidebar_width'); } catch (e) { /* egal */ }
     });
   }
+
+  /*
+   * Weitere Ziehränder zwischen zwei Spalten (Mediathek, Editor). Der Rand sitzt in der Spalte, die breiter oder
+   * schmaler wird; data-resize-side sagt, ob diese Spalte links oder rechts steht. Breite bleibt gespeichert.
+   */
+  document.querySelectorAll('[data-resize]').forEach(function (handle) {
+    var panel = handle.parentElement;
+    var box = panel.parentElement; // Container mit der CSS-Variable
+    var key = 'cms_resize_' + handle.getAttribute('data-resize');
+    var cssVar = handle.getAttribute('data-resize-var');
+    var left = handle.getAttribute('data-resize-side') === 'left';
+    var min = Number(handle.getAttribute('data-resize-min'));
+    var max = Number(handle.getAttribute('data-resize-max'));
+    var set = function (w) {
+      w = Math.round(Math.max(min, Math.min(max, w)));
+      box.style.setProperty(cssVar, w + 'px');
+      return w;
+    };
+    try {
+      var saved = parseInt(localStorage.getItem(key), 10);
+      if (saved && window.matchMedia('(min-width: 861px)').matches) set(saved);
+    } catch (e) { /* Standard */ }
+    var widthAt = function (x) {
+      var r = panel.getBoundingClientRect();
+      return left ? x - r.left : r.right - x;
+    };
+    handle.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      document.body.classList.add('is-resizing');
+      handle.classList.add('is-active');
+      var move = function (ev) { set(widthAt(ev.clientX)); };
+      var up = function (ev) {
+        document.body.classList.remove('is-resizing');
+        handle.classList.remove('is-active');
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        try { localStorage.setItem(key, String(set(widthAt(ev.clientX)))); } catch (err) { /* egal */ }
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    // Doppelklick: zurück zur Standardbreite
+    handle.addEventListener('dblclick', function () {
+      box.style.removeProperty(cssVar);
+      try { localStorage.removeItem(key); } catch (e) { /* egal */ }
+    });
+  });
 })();

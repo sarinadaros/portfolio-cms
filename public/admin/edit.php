@@ -340,6 +340,8 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
   </div>
 
   <aside class="editor__side">
+    <?php // linker Rand: Breite der Spalte rechts ziehen (admin.js) ?>
+    <div class="resize-handle resize-handle--right" data-resize="editor_side" data-resize-var="--editor-side" data-resize-side="right" data-resize-min="240" data-resize-max="560" data-resize-default="300" title="Ziehen, um die Breite zu ändern (Doppelklick: Standard)" aria-hidden="true"></div>
     <?php if (!$isTemplate): ?>
       <details class="side-box" open>
         <summary><h2>Status</h2></summary>
