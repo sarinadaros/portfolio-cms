@@ -367,7 +367,7 @@ function media_usage_map(): array
             $map[$mediaId][] = $where;
         }
     };
-    foreach (q('SELECT id, type, title, cover_id, blocks, seo, deleted_at FROM entries')->fetchAll() as $row) {
+    foreach (q('SELECT id, type, title, cover_id, blocks, seo, meta, deleted_at FROM entries')->fetchAll() as $row) {
         $where = [
             'id' => (int) $row['id'],
             'title' => (tr(json_decode_array($row['title']), 'de') ?: '(ohne Titel)') . ($row['deleted_at'] ? ' (im Papierkorb)' : ''),
@@ -375,6 +375,7 @@ function media_usage_map(): array
         ];
         $add((int) $row['cover_id'], $where);
         $add((int) (json_decode_array($row['seo'])['image_id'] ?? 0), $where);
+        $add((int) (json_decode_array($row['meta'])['thumb_id'] ?? 0), $where); // Vorschaubild
         preg_match_all('~"media_id":(\d+)[,}]~', (string) $row['blocks'], $m);
         foreach ($m[1] as $mid) {
             $add((int) $mid, $where);

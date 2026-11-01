@@ -19,7 +19,7 @@ $row = function (array $e) use ($map, $cats, $inMenu): string {
     } elseif ($catNames !== '') {
         $flags[] = $catNames;
     }
-    $cover = $e['type'] === 'project' ? entry_cover($e) : null;
+    $cover = $e['type'] === 'project' ? entry_thumb($e) : null;
     // In den Papierkorb (gleich wie im Editor unter «Aktionen»); die Startseite lässt sich nicht löschen
     $delete = $e['slug'] === 'home' && $e['type'] === 'page' ? '<span></span>'
         : '<form method="post" action="' . e(url('admin/edit.php?id=' . $e['id'])) . '" class="list__delete">'

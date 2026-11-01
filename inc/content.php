@@ -279,6 +279,9 @@ function normalize_meta(array $in): array
         'show_info' => (string) ($in['show_info'] ?? '1') !== '0',
         // Bildmittelpunkt des Titelbilds beim Zuschneiden, z. B. «50% 30%» (x y)
         'cover_focus' => preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', (string) ($in['cover_focus'] ?? '')) ? (string) $in['cover_focus'] : '50% 50%',
+        // Eigenes Vorschaubild für Projektliste, Karussell und Spaltenwechsel (leer = Titelbild), mit eigenem Mittelpunkt
+        'thumb_id' => max(0, (int) ($in['thumb_id'] ?? 0)),
+        'thumb_focus' => preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', (string) ($in['thumb_focus'] ?? '')) ? (string) $in['thumb_focus'] : '50% 50%',
     ];
 }
 
@@ -400,6 +403,19 @@ function structured_data(?array $entry): array
 }
 
 /** Titelbild eines Projekts: gewähltes Titelbild, sonst das erste Bild aus den Blöcken */
+/** Vorschaubild für Listen (Projektliste, Karussell, Spaltenwechsel): eigenes Vorschaubild, sonst das Titelbild */
+function entry_thumb(array $entry): ?array
+{
+    return media_get((int) ($entry['meta']['thumb_id'] ?? 0), 'image') ?? entry_cover($entry);
+}
+
+/** Bildmittelpunkt des Vorschaubilds (eigener, wenn ein Vorschaubild gewählt ist, sonst der des Titelbilds) */
+function entry_thumb_focus(array $entry): string
+{
+    $key = !empty($entry['meta']['thumb_id']) && media_get((int) $entry['meta']['thumb_id'], 'image') ? 'thumb_focus' : 'cover_focus';
+    return (string) ($entry['meta'][$key] ?? '50% 50%');
+}
+
 function entry_cover(array $entry): ?array
 {
     $cover = media_get($entry['cover_id']);

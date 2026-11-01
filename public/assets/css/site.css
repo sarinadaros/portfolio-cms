@@ -1064,6 +1064,13 @@ figcaption,
   top: calc(50% - 1rem); /* Titel unter dem Bild: Pfeile auf Bildhöhe */
 }
 
+/* Projekt-Karussell (z. B. auf Home): Bilder ohne Rahmen */
+.slider--projects .gallery__item--link,
+.slider--projects .gallery__item--link img,
+.slider--projects .gallery__noimg {
+  border: 0;
+}
+
 .slider--multi.slider--projects .slider__slide {
   flex: 0 0 calc((100% - (var(--per-row, 4) - 1) * var(--gap)) / var(--per-row, 4));
   margin: 0;

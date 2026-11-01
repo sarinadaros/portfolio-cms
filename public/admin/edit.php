@@ -154,6 +154,9 @@ if (!empty($entry['seo']['image_id'])) {
 if (!empty($entry['cover_id'])) {
     $mediaIds[] = $entry['cover_id'];
 }
+if (!empty($entry['meta']['thumb_id'])) {
+    $mediaIds[] = (int) $entry['meta']['thumb_id'];
+}
 $jsData = [
     'blocks' => $entry['blocks'],
     'media' => media_map_for_js($mediaIds),
@@ -394,6 +397,20 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           </div>
           <p class="hint">Erscheint oben auf der Seite (je nach Layout) und beim Teilen. Klick ins Bild, um den Mittelpunkt zu setzen: Diese Stelle bleibt beim Zuschneiden («Grosses Titelbild oben») immer sichtbar.</p>
         </div>
+        <?php if ($type === 'project'): ?>
+          <?php // Eigenes Vorschaubild für die Projektliste; leer = Titelbild ?>
+          <div class="cover-field" data-image-field>
+            <span class="field__label">Vorschaubild (Projektliste)</span>
+            <input type="hidden" name="meta[thumb_id]" value="<?= (int) ($entry['meta']['thumb_id'] ?? 0) ?>" data-image-input>
+            <input type="hidden" name="meta[thumb_focus]" value="<?= e($entry['meta']['thumb_focus'] ?? '50% 50%') ?>" data-focus-input>
+            <div class="cover-preview" data-image-preview></div>
+            <div class="row">
+              <button type="button" class="btn btn--small" data-image-pick>Bild wählen</button>
+              <button type="button" class="btn btn--small btn--ghost" data-image-clear>Entfernen</button>
+            </div>
+            <p class="hint">Erscheint in der Projektliste, im Karussell und im Spaltenwechsel. Leer = Titelbild. So kannst du Banner und Vorschau getrennt wählen. Klick ins Bild setzt den Mittelpunkt.</p>
+          </div>
+        <?php endif; ?>
       <?php endif; ?>
     </details>
 

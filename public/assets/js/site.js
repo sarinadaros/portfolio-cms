@@ -476,9 +476,17 @@
     // Plätze in den Spalten: versetzte Höhen (Gewicht pro Platz). Die Kacheln wandern von Platz zu Platz
     // und nehmen dabei die Grösse des Platzes an. Im Stand liegt jede Kachel ganz auf einem Platz.
     var weights = [0.8, 1.25, 0.95, 1.1, 1.3, 0.8, 1.15, 0.85, 0.9, 0.95, 0.8, 1.15];
-    var PAUSE = 2; // Sekunden Stillstand zwischen zwei Schritten
-    var STEP = 3; // Sekunden für einen Schritt von selbst: sanft los, sanft abbremsen (wie ruhiges Atmen)
+    var PAUSE = 1.5; // Sekunden Stillstand zwischen zwei Schritten
+    var STEP = 4.5; // Sekunden für einen Schritt von selbst: sanft los, sanft abbremsen (wie ruhiges Atmen)
     var tween = null; // laufender Schritt: von, nach, Start, Dauer
+    var RAMP = 0.25; // Anteil zum Anfahren und Abbremsen
+    var glideCurve = function (t) {
+      var v = 1 / (1 - RAMP); // Tempo in der gleichmässigen Mitte
+      var up = function (x) { return v * (x / 2 - RAMP / (2 * Math.PI) * Math.sin(Math.PI * x / RAMP)); };
+      if (t < RAMP) return up(t);
+      if (t > 1 - RAMP) return 1 - up(1 - t);
+      return v * (RAMP / 2 + t - RAMP);
+    };
     var goTo = function (to, seconds) {
       tween = { from: offset, to: to, start: performance.now(), dur: seconds * 1000 };
       target = to;
@@ -599,9 +607,10 @@
       last = now;
       var len = seq.length;
       if (tween) {
-        // Schritt: sanft beschleunigen und sanft abbremsen
+        // Schritt: im ersten Viertel sanft anfahren, dann gleichmässig gleiten, im letzten Viertel sanft abbremsen.
+        // So startet und endet es ohne Ruck und ist in der Mitte nicht schneller als nötig.
         var k = Math.min(1, (now - tween.start) / tween.dur);
-        offset = tween.from + (tween.to - tween.from) * (0.5 - Math.cos(Math.PI * k) / 2);
+        offset = tween.from + (tween.to - tween.from) * glideCurve(k);
         if (k >= 1) { offset = tween.to; tween = null; rest = 0; }
       } else {
         // Von selbst: nach der Pause einen Schritt weiter (wartet, solange man die Maus über der Collage bewegt)

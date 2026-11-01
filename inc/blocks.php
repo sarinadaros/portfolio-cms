@@ -780,7 +780,7 @@ function render_all_projects(array $d): string
     $carousel = ($d['display'] ?? 'grid') === 'carousel';
     $tiles = [];
     foreach ($projects as $p) {
-        $cover = entry_cover($p);
+        $cover = entry_thumb($p); // eigenes Vorschaubild oder Titelbild
         $title = entry_title($p);
         $img = $cover
             ? img_tag($cover, '(max-width: 700px) 50vw, ' . round(100 / $cols) . 'vw', $title)
@@ -847,7 +847,7 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
     $clients = []; // Kunden / Auftraggeber aus den Projektinfos
     $years = []; // Jahre aus den Projektinfos
     foreach (array_values($projects) as $p) {
-        $cover = entry_cover($p);
+        $cover = entry_thumb($p); // eigenes Vorschaubild oder Titelbild
         $title = entry_title($p);
         $cats = entry_category_map()[(int) $p['id']] ?? [];
         foreach ($cats as $c) {
@@ -858,7 +858,7 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
         if ($client !== '') $clients[$client] = true;
         if ($year !== '') $years[$year] = true;
         // Bildausschnitt wie im Projekt gewählt (Bildmittelpunkt des Titelbilds)
-        $focus = (string) ($p['meta']['cover_focus'] ?? '50% 50%');
+        $focus = entry_thumb_focus($p);
         $img = $cover ? img_tag($cover, '(max-width: 700px) 50vw, 25vw', $title, '', false) : ''; // sofort laden: die Bänder fliegen beim Laden ein
         if ($img !== '' && preg_match('/^(100|\d{1,2})% (100|\d{1,2})%$/', $focus)) {
             $img = preg_replace('~^<img~', '<img style="object-position:' . e($focus) . '"', $img);
