@@ -17,7 +17,7 @@ $meta = array_filter([
 ?>
 <article class="entry entry--project layout-<?= e($entry['layout']) ?>">
   <?php if ($entry['layout'] === 'hero' && $cover): ?>
-    <div class="hero" style="--focus: <?= e($entry['meta']['cover_focus'] ?? '50% 50%') ?>"><?= img_tag($cover, '100vw', entry_title($entry), 'hero__img', false) ?></div>
+    <div class="hero parallax" style="--focus: <?= e($entry['meta']['cover_focus'] ?? '50% 50%') ?>"><?= img_tag($cover, '100vw', entry_title($entry), 'hero__img', false) ?></div>
   <?php endif; ?>
 
   <header class="entry-head w-wide">
@@ -47,7 +47,7 @@ $meta = array_filter([
 
   <?php if ($entry['layout'] === 'standard' && $cover): ?>
     <section class="block w-wide">
-      <figure class="media"><?= img_tag($cover, '(max-width: 1400px) 100vw, 1400px', entry_title($entry), '', false) ?></figure>
+      <figure class="media"><?= parallax_wrap(img_tag($cover, '(max-width: 1400px) 100vw, 1400px', entry_title($entry), '', false)) ?></figure>
     </section>
   <?php endif; ?>
 

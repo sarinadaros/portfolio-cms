@@ -234,46 +234,62 @@
     });
   });
 
-  /* Startseite: Herz-Intro bei jedem Laden, Titel Wort für Wort */
+  /* Startseite: Herz-Intro bei jedem Laden */
   if (document.body.classList.contains('is-home') && document.body.classList.contains('anim')) {
     var intro = document.querySelector('[data-home-intro]');
-    if (!intro) {
-      document.body.classList.add('intro-seen');
-    } else {
-      intro.addEventListener('animationend', function (e) { if (e.animationName === 'home-intro-out') intro.remove(); });
-      // Klick aufs Intro: sofort weiter (Hero startet direkt)
-      intro.addEventListener('click', function () {
-        intro.classList.add('is-leaving');
-        document.body.classList.add('intro-seen');
-      });
+    if (intro) {
+      // Das Intro bleibt (unsichtbar) im HTML: site.css wartet damit den Start des Heros ab
+      // Klick aufs Intro: sofort weiter
+      intro.addEventListener('click', function () { intro.classList.add('is-leaving'); });
     }
-    // Titel in Wörter teilen (Formatierung wie kursiv bleibt erhalten); inneres span gleitet hinter der Maske hoch
-    document.querySelectorAll('.hero-block__title').forEach(function (title) {
-      var n = 0;
-      var walk = function (node) {
-        Array.prototype.slice.call(node.childNodes).forEach(function (child) {
-          if (child.nodeType === 3) {
-            var frag = document.createDocumentFragment();
-            child.textContent.split(/(\s+)/).forEach(function (part) {
-              if (!part) return;
-              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-              var w = document.createElement('span');
-              w.className = 'hero-word';
-              w.style.setProperty('--w', n++);
-              var inner = document.createElement('span');
-              inner.className = 'hero-word__in';
-              inner.textContent = part;
-              w.appendChild(inner);
-              frag.appendChild(w);
-            });
-            child.replaceWith(frag);
-          } else if (child.nodeType === 1 && child.tagName !== 'BR') {
-            walk(child);
-          }
-        });
-      };
-      walk(title);
-    });
+  }
+
+  /* Hero zuoberst auf der Seite: Bild genau bis zum unteren Bildschirmrand (site.css nutzt --hero-fit) */
+  var fitHeroes = document.querySelectorAll('.blocks > .block--hero:first-child .hero-block__img');
+  if (fitHeroes.length) {
+    var fitHero = function () {
+      fitHeroes.forEach(function (img) {
+        var top = img.getBoundingClientRect().top + window.scrollY;
+        img.style.setProperty('--hero-fit', Math.max(240, Math.round(window.innerHeight - top)) + 'px');
+      });
+    };
+    fitHero();
+    window.addEventListener('resize', fitHero);
+  }
+
+  /* Parallax (site.css «Parallax»): grosse Einzelbilder bewegen sich in ihrem Rahmen langsamer als die Seite,
+     die Box im Hero (mit «Animation») etwas schneller. Gemessen wird, wie weit ein Element von der
+     Bildschirmmitte entfernt ist (-1 oben draussen, 0 Mitte, 1 unten draussen). Auf dem Handy halb so stark. */
+  var parFrames = document.querySelectorAll('.parallax');
+  var parBoxes = document.querySelectorAll('.hero-block--parallax');
+  if ((parFrames.length || parBoxes.length) && document.body.classList.contains('anim') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var narrow = window.matchMedia('(max-width: 800px)');
+    var parPos = function (rect) {
+      var p = (rect.top + rect.height / 2 - window.innerHeight / 2) / ((window.innerHeight + rect.height) / 2);
+      return Math.max(-1, Math.min(1, p));
+    };
+    var parallax = function () {
+      var k = narrow.matches ? 0.5 : 1;
+      parFrames.forEach(function (frame) {
+        var rect = frame.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return; // nicht im Bild
+        // höchstens so weit, wie die Vergrösserung (--par-zoom in site.css) oben und unten Platz lässt
+        var room = ((parseFloat(getComputedStyle(frame).getPropertyValue('--par-zoom')) || 1.15) - 1) / 2 * 0.95;
+        frame.style.setProperty('--par', (-parPos(rect) * rect.height * room * k).toFixed(1) + 'px');
+      });
+      parBoxes.forEach(function (hero) {
+        var rect = hero.getBoundingClientRect();
+        if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+        hero.style.setProperty('--par-box', (parPos(rect) * 80 * k).toFixed(1) + 'px');
+      });
+    };
+    var parTick = false;
+    window.addEventListener('scroll', function () {
+      if (!parTick) { parTick = true; requestAnimationFrame(function () { parTick = false; parallax(); }); }
+    }, { passive: true });
+    window.addEventListener('resize', parallax);
+    window.addEventListener('load', parallax);
+    parallax();
   }
 
   /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */
@@ -290,7 +306,7 @@
     var firstView = 0; // Blöcke, die beim Laden schon sichtbar sind, blenden kurz nacheinander ein
     targets.forEach(function (t) {
       if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
-      if (document.body.classList.contains('is-home') && t.classList.contains('block--hero')) return; // Startseite: eigene Hero-Animation
+      if (t.querySelector('.hero-block--parallax')) return; // Hero mit eigener Animation
       if (t.getBoundingClientRect().top < window.innerHeight) {
         t.style.setProperty('--reveal-delay', (firstView * 0.12) + 's');
         firstView++;

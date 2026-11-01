@@ -705,10 +705,11 @@
       create: function () {
         return {
           media_id: 0, title: { de: '', en: '' }, subtitle: { de: '', en: '' },
-          button_label: { de: '', en: '' }, button_url: '', box: 'accent', side: 'left'
+          button_label: { de: '', en: '' }, button_url: '', box: 'accent', side: 'left', slide: true
         };
       },
       form: function (d) {
+        if (d.slide === undefined) d.slide = true; // ältere Blöcke: Animation war schon an
         return [
           mediaField(d, 'media_id', 'image', 'Bild'),
           richField(d, 'title', 'Titel (einzelne Wörter mit I kursiv)', 'z. B. Design mit Haltung',
@@ -723,6 +724,7 @@
             selectField(d, 'box', 'Farbe der Box', [['accent', 'Akzent'], ['dark', 'Dunkel (Textfarbe)'], ['surface', 'Fläche']]),
             selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']])
           ]),
+          checkField(d, 'slide', 'Animation: Bild und Box gleiten beim Laden von links und rechts herein, beim Scrollen Parallax (die Box schwebt vor dem Bild)'),
           el('p', { class: 'hint', text: 'Farben kommen aus dem Corporate Design Manual. Auf dem Handy steht die Box unter dem Bild.' })
         ];
       },

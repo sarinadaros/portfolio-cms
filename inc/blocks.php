@@ -153,6 +153,7 @@ function normalize_block(string $type, array $d): array
                 'button_url' => clean_url($d['button_url'] ?? ''),
                 'box' => pick($d['box'] ?? '', ['accent', 'dark', 'surface'], 'accent'),
                 'side' => pick($d['side'] ?? '', ['left', 'right'], 'left'),
+                'slide' => (bool) ($d['slide'] ?? true), // Animation: Hereingleiten beim Laden, Parallax beim Scrollen
             ];
 
         case 'intro':
@@ -489,7 +490,7 @@ function render_block(array $block): string
             $sizes = $width === 'full' ? '100vw' : '(max-width: 1400px) 100vw, 1400px';
             $tall = ($d['height'] ?? 'auto') === 'screen' ? ' media--screen' : '';
             $frame = ($d['frame'] ?? ($tall !== '' ? 'line' : 'none')) === 'line' ? ' media--frame' : '';
-            $inner = '<figure class="media' . $tall . $frame . '">' . img_tag($image, $sizes) . figcaption($d) . '</figure>';
+            $inner = '<figure class="media' . $tall . $frame . '">' . parallax_wrap(img_tag($image, $sizes)) . figcaption($d) . '</figure>';
             break;
 
         case 'image_text':
@@ -499,7 +500,7 @@ function render_block(array $block): string
                 return '';
             }
             $inner = '<div class="image-text image-text--' . e($d['side'] ?? 'left') . '">'
-                . '<figure class="media' . (($d['frame'] ?? 'none') === 'line' ? ' media--frame' : '') . '">' . img_tag($image, '(max-width: 800px) 100vw, 50vw') . '</figure>'
+                . '<figure class="media' . (($d['frame'] ?? 'none') === 'line' ? ' media--frame' : '') . '">' . ($image ? parallax_wrap(img_tag($image, '(max-width: 800px) 100vw, 50vw')) : '') . '</figure>'
                 . '<div class="prose' . field_style($d, 'text_style') . '">' . $html . '</div>'
                 . '</div>';
             $width = 'wide';
@@ -643,6 +644,12 @@ function render_block(array $block): string
 }
 
 /** Bildunterschrift aus dem Feld «caption», leer wenn keine */
+/** Rahmen fürs Parallax: das Bild bewegt sich darin beim Scrollen langsamer als die Seite (site.js, site.css «Parallax») */
+function parallax_wrap(string $img): string
+{
+    return $img === '' ? '' : '<div class="parallax">' . $img . '</div>';
+}
+
 function figcaption(array $d): string
 {
     $caption = inline_html(tr($d['caption'] ?? []));
@@ -852,8 +859,9 @@ function render_hero(array $d): string
         $box .= '<a class="button button--primary hero-block__button" href="' . e($d['button_url']) . '">' . e($button) . '</a>';
     }
 
-    return '<div class="hero-block hero-block--image-' . e($d['side'] ?? 'left') . '">'
-        . ($image ? '<figure class="hero-block__media">' . img_tag($image, '(max-width: 800px) 100vw, 60vw', '', 'hero-block__img', false) . '</figure>' : '')
+    $slide = ($d['slide'] ?? true) ? ' hero-block--parallax' : ''; // ältere Blöcke ohne Wert: an
+    return '<div class="hero-block hero-block--image-' . e($d['side'] ?? 'left') . $slide . '">'
+        . ($image ? '<figure class="hero-block__media' . ($slide !== '' ? ' parallax' : '') . '">' . img_tag($image, '(max-width: 800px) 100vw, 60vw', '', 'hero-block__img', false) . '</figure>' : '')
         . ($box !== '' ? '<div class="hero-block__box bg-' . e($d['box'] ?? 'accent') . '">' . $box . '</div>' : '')
         . '</div>';
 }
