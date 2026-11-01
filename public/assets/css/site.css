@@ -2373,6 +2373,18 @@ a.tool:hover .tool__name {
   transform: none;
 }
 
+/* Bevor site.js die Blöcke vorbereitet hat, sind sie schon unsichtbar, damit nichts kurz aufblitzt und wieder
+   verschwindet. early.js setzt «js» im <head>, site.js danach «reveal-ready». Hero und Collage haben eigene
+   Animationen. Sicherheitsnetz: Klappt etwas nicht, ist nach 3 Sekunden alles sichtbar. */
+.js:not(.reveal-ready) .anim :is(.entry-head, .blocks > .block, .block-row > .block, .entry-meta, .site-footer):not(.no-anim):not(:has(.hero-block--parallax, [data-collage])) {
+  opacity: 0;
+  animation: reveal-safety 0s 3s forwards;
+}
+
+@keyframes reveal-safety {
+  to { opacity: 1; }
+}
+
 /* Bild + Text: statt einzublenden gleiten Bild und Text als Bänder herein, sobald der Block erscheint
    (wie der Hero): das Bild von seiner Seite, der Text leicht danach von der anderen. «translate», damit
    es sich nicht mit dem Parallax des Bildes in die Quere kommt. */

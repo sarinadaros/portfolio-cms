@@ -64,6 +64,7 @@ $introHeart = $isHome && setting('animations') ? media_get((int) setting('favico
 <script type="application/ld+json"><?= json_encode(structured_data($entry), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
 <?php endif; ?>
 <?php if ($favicon): ?><link rel="icon" href="<?= e(media_src($favicon, 800)) ?>"><?php endif; ?>
+<script src="<?= e(asset('assets/js/early.js')) ?>"></script>
 <link rel="stylesheet" href="<?= e(asset('assets/css/site.css')) ?>">
 <?php require ROOT . '/inc/views/design.php'; ?>
 </head>

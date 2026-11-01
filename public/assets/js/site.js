@@ -296,18 +296,35 @@
   var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (document.body.classList.contains('anim') && !reduceMotion && 'IntersectionObserver' in window) {
     var targets = document.querySelectorAll('.entry-head, .blocks > .block:not(.no-anim), .block-row > .block:not(.no-anim), .entry-meta, .site-footer');
+    // Beim Laden erscheinen nur Blöcke in der oberen Bildschirmhälfte. Alles darunter wartet aufs erste Scrollen,
+    // auch wenn es schon knapp zu sehen ist (z. B. «Was ich mache» auf «Über mich»).
+    // Seiten, die gar nicht scrollen, zeigen alles gleich.
+    var scrolledOnce = window.scrollY > 0 || document.documentElement.scrollHeight <= window.innerHeight + 2;
+    var waiting = [];
+    var showBlock = function (t) {
+      t.classList.add('is-in');
+      revealIo.unobserve(t); // nur einmal einblenden
+    };
     var revealIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (!en.isIntersecting) return;
-        en.target.classList.add('is-in');
-        revealIo.unobserve(en.target); // nur einmal einblenden
+        if (!scrolledOnce && !en.target.hasAttribute('data-first-view')) { waiting.push(en.target); return; }
+        showBlock(en.target);
       });
     }, { rootMargin: '0px 0px -8% 0px' });
-    var firstView = 0; // Blöcke, die beim Laden schon sichtbar sind, blenden kurz nacheinander ein
+    var firstScrollReveal = function () {
+      scrolledOnce = true;
+      waiting.forEach(function (t, i) { t.style.setProperty('--reveal-delay', (i * 0.12) + 's'); showBlock(t); });
+      waiting = [];
+      window.removeEventListener('scroll', firstScrollReveal);
+    };
+    if (!scrolledOnce) window.addEventListener('scroll', firstScrollReveal, { passive: true });
+    var firstView = 0; // Blöcke in der oberen Hälfte blenden beim Laden kurz nacheinander ein
     targets.forEach(function (t) {
       if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
       if (t.querySelector('.hero-block--parallax')) return; // Hero mit eigener Animation
-      if (t.getBoundingClientRect().top < window.innerHeight) {
+      if (t.getBoundingClientRect().top < window.innerHeight * 0.5) {
+        t.setAttribute('data-first-view', '');
         t.style.setProperty('--reveal-delay', (firstView * 0.12) + 's');
         firstView++;
       } else if (t.parentNode.classList.contains('block-row')) {
@@ -318,6 +335,8 @@
       revealIo.observe(t);
     });
   }
+  // Ab hier steuern «reveal» und «is-in» das Einblenden (site.css versteckt die Blöcke vorher schon)
+  document.documentElement.classList.add('reveal-ready');
 
   /*
    * Linien zeichnen sich beim Scrollen: Die Länge folgt der Position auf dem Bildschirm.
