@@ -317,8 +317,15 @@
     var scrolledOnce = window.scrollY > 0 || document.documentElement.scrollHeight <= window.innerHeight + 2;
     var waiting = [];
     var showBlock = function (t) {
-      t.classList.add('is-in');
       revealIo.unobserve(t); // nur einmal einblenden
+      // Bilder erst fertig laden lassen, sonst gleitet eine leere Fläche herein und das Foto springt nach
+      // (wirkt wie Stocken, v. a. auf dem Handy). Höchstens 0,8 Sekunden warten.
+      var imgs = Array.prototype.filter.call(t.querySelectorAll('img'), function (img) { return !img.complete; });
+      if (!imgs.length || !('decode' in imgs[0])) { t.classList.add('is-in'); return; }
+      imgs.forEach(function (img) { img.loading = 'eager'; });
+      var go = function () { t.classList.add('is-in'); };
+      var timer = setTimeout(go, 800);
+      Promise.all(imgs.map(function (img) { return img.decode().catch(function () {}); })).then(function () { clearTimeout(timer); go(); });
     };
     var revealIo = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {

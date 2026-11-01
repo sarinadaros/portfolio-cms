@@ -1479,8 +1479,9 @@ figcaption,
   overflow-x: clip; /* Kante, hinter der die Bänder hervorkommen */
 }
 
+/* Start eine ganze Bildschirmbreite daneben: sicher ganz draussen, auch mit Seitenrand (Handy) */
 @keyframes hero-band {
-  from { translate: calc(105% * var(--from, -1)) 0; }
+  from { translate: calc(100vw * var(--from, -1)) 0; }
   to { translate: none; }
 }
 
@@ -1526,6 +1527,50 @@ figcaption,
 .hero-block--image-right .hero-block__box {
   margin-left: var(--gutter);
   margin-right: -25%;
+}
+
+/* Handy: Bild in voller Breite (Hochformat 4:5), die Box darunter überlappt es leicht, mit Rand zum Bildschirm.
+   Grössere Schrift, und die Box schwebt hier nicht (kein Parallax), damit alles kompakt beisammen bleibt. */
+@media (max-width: 800px) {
+  .hero-block,
+  .hero-block--image-right {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-block__media,
+  .hero-block--image-right .hero-block__media {
+    order: 0;
+    border: 0;
+  }
+
+  .hero-block__img {
+    aspect-ratio: 4 / 5;
+    max-height: 70svh;
+  }
+
+  .hero-block__box,
+  .hero-block--image-right .hero-block__box {
+    margin: -3rem var(--gutter) 0;
+    padding: var(--space-m) var(--space-s);
+  }
+
+  .hero-block__title {
+    font-size: min(var(--h1-size), 10vw);
+  }
+
+  .hero-block__subtitle {
+    margin-top: var(--space-s);
+    font-size: var(--body-size);
+  }
+
+  .hero-block__button {
+    margin-top: var(--space-m);
+    font-size: var(--body-size);
+  }
+
+  .anim .hero-block--parallax .hero-block__box {
+    transform: none;
+  }
 }
 
 /* Block «Testimonial»: Kasten mit feiner Linie in der Textfarbe, mittig auf der Seite.
@@ -2428,7 +2473,7 @@ a.tool:hover .tool__name {
 
 .anim .block--image_text.reveal .image-text > * {
   --from: -1;
-  translate: calc(105% * var(--from)) 0; /* wartet draussen, bis der Block erscheint */
+  translate: calc(100vw * var(--from)) 0; /* wartet ganz draussen, bis der Block erscheint */
 }
 
 .anim .block--image_text.reveal .image-text > .prose { --from: 1; }
