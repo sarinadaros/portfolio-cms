@@ -234,8 +234,7 @@
     });
   });
 
-  /* Startseite: Herz-Intro bei jedem Laden, Titel Wort für Wort,
-     Bild öffnet sich wie ein Vorhang beim Scrollen */
+  /* Startseite: Herz-Intro bei jedem Laden, Titel Wort für Wort */
   if (document.body.classList.contains('is-home') && document.body.classList.contains('anim')) {
     var intro = document.querySelector('[data-home-intro]');
     if (!intro) {
@@ -248,11 +247,7 @@
         document.body.classList.add('intro-seen');
       });
     }
-    // Rahmen der Box: Anteil der Breite, damit beide Striche gleich schnell laufen
-    document.querySelectorAll('.hero-block__box').forEach(function (box) {
-      box.style.setProperty('--split', (box.offsetWidth / Math.max(1, box.offsetWidth + box.offsetHeight)).toFixed(3));
-    });
-    // Titel in Wörter teilen (Formatierung wie kursiv bleibt erhalten)
+    // Titel in Wörter teilen (Formatierung wie kursiv bleibt erhalten); inneres span gleitet hinter der Maske hoch
     document.querySelectorAll('.hero-block__title').forEach(function (title) {
       var n = 0;
       var walk = function (node) {
@@ -265,7 +260,10 @@
               var w = document.createElement('span');
               w.className = 'hero-word';
               w.style.setProperty('--w', n++);
-              w.textContent = part;
+              var inner = document.createElement('span');
+              inner.className = 'hero-word__in';
+              inner.textContent = part;
+              w.appendChild(inner);
               frag.appendChild(w);
             });
             child.replaceWith(frag);
@@ -276,19 +274,6 @@
       };
       walk(title);
     });
-    // Vorhang: auf den ersten gut 40 % der Fensterhöhe Scrollen öffnet sich das Bild ganz
-    var heroImgs = document.querySelectorAll('.hero-block__img');
-    if (heroImgs.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      var curtain = function () {
-        var p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.4)));
-        heroImgs.forEach(function (img) { img.style.setProperty('--curtain', (1 - p).toFixed(3)); });
-      };
-      var curtainTick = false;
-      window.addEventListener('scroll', function () {
-        if (!curtainTick) { curtainTick = true; requestAnimationFrame(function () { curtainTick = false; curtain(); }); }
-      }, { passive: true });
-      curtain();
-    }
   }
 
   /* Animationen beim Scrollen: Blöcke blenden sanft ein, Linien zeichnen sich (nur mit Einstellung, ohne «Bewegung reduzieren») */

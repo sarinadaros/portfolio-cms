@@ -1334,11 +1334,9 @@ figcaption,
   color: var(--text);
 }
 
-/* Startseite: Herz-Intro beim ersten Besuch, dann Hero
-   1. Leere Seite, das Herz erscheint in der Mitte und schlägt einmal, dann blendet die Fläche aus (reines CSS,
-      läuft auch ohne Skript ab). site.js entfernt das Intro sofort, wenn es in diesem Besuch schon lief.
-   2. Die Box gleitet herein, der Titel erscheint Wort für Wort, zum Schluss Unterzeile und Button.
-   3. Das Bild ist zuerst ein kleineres Fenster und öffnet sich wie ein Vorhang beim Scrollen (site.js setzt --curtain). */
+/* Startseite: Herz-Intro bei jedem Laden, dann Hero
+   1. Leere Seite, das Herz erscheint in der Mitte und schlägt einmal (reines CSS, läuft auch ohne Skript ab).
+   2. Das Intro blendet aus, die Box gleitet von unten herein, der Titel gleitet Wort für Wort hoch. */
 .home-intro {
   position: fixed;
   inset: 0;
@@ -1385,64 +1383,49 @@ figcaption,
   --intro-delay: 0.15s; /* Intro übersprungen (Klick) oder ohne Favicon */
 }
 
-/* Box: zuerst zeichnet sich der Rahmen (zwei Striche treffen sich unten rechts, wie im Kontaktformular),
-   dann füllt sich die Fläche von unten nach oben, dann erscheint der Text. site.js setzt --split. */
+/* Box: gleitet leicht von unten herein und blendet ein, wenn das Intro ausblendet.
+   Die Wörter gleiten dabei von unten hinter einer Maske hoch. site.js teilt den Titel in Wörter. */
 .anim.is-home .hero-block__box {
-  isolation: isolate;
-  border-color: transparent;
-  background:
-    linear-gradient(var(--line), var(--line)) left top no-repeat,
-    linear-gradient(var(--line), var(--line)) right top no-repeat,
-    linear-gradient(var(--line), var(--line)) left top no-repeat,
-    linear-gradient(var(--line), var(--line)) left bottom no-repeat;
-  background-origin: border-box;
-  background-size:
-    calc(clamp(0, var(--draw) / var(--split, 0.6), 1) * 100%) 1px,
-    1px calc(clamp(0, (var(--draw) - var(--split, 0.6)) / (1 - var(--split, 0.6)), 1) * 100%),
-    1px calc(clamp(0, var(--draw) / (1 - var(--split, 0.6)), 1) * 100%),
-    calc(clamp(0, (var(--draw) - (1 - var(--split, 0.6))) / var(--split, 0.6), 1) * 100%) 1px;
-  animation: contact-draw 1s cubic-bezier(0.45, 0, 0.2, 1) var(--intro-delay) both;
+  animation: home-box-rise 1s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--intro-delay) + 0.15s) both;
 }
 
-.anim.is-home .hero-block__box::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--block-bg);
-  transform-origin: bottom;
-  animation: home-box-fill 0.8s cubic-bezier(0.45, 0, 0.2, 1) calc(var(--intro-delay) + 0.75s) both;
+@keyframes home-box-rise {
+  from { opacity: 0; transform: translateY(1.5rem); }
+  to { opacity: 1; transform: none; }
 }
 
-@keyframes home-box-fill {
-  from { transform: scaleY(0); }
-  to { transform: none; }
-}
-
+/* Maske: etwas Innenabstand, damit Kursiv und Unterlängen nicht abgeschnitten werden */
 .anim.is-home .hero-word {
   display: inline-block;
-  animation: home-word-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  animation-delay: calc(var(--intro-delay) + 1.3s + var(--w, 0) * 0.12s);
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.1em 0.12em;
+  margin: 0 -0.1em -0.12em;
+}
+
+.anim.is-home .hero-word__in {
+  display: inline-block;
+  animation: home-word-up 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--intro-delay) + 0.7s + var(--w, 0) * 0.07s);
+}
+
+@keyframes home-word-up {
+  from { transform: translateY(110%); }
+  to { transform: none; }
 }
 
 .anim.is-home .hero-block__subtitle,
 .anim.is-home .hero-block__button {
-  animation: home-word-in 0.8s ease both;
-  animation-delay: calc(var(--intro-delay) + 1.8s);
-}
-
-.anim.is-home .hero-block__img {
-  clip-path: inset(calc(var(--curtain, 1) * 10%) calc(var(--curtain, 1) * 14%));
+  animation: home-word-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--intro-delay) + 1.05s);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .home-intro { display: none; }
   .anim.is-home .hero-block__box,
-  .anim.is-home .hero-block__box::before,
-  .anim.is-home .hero-word,
+  .anim.is-home .hero-word__in,
   .anim.is-home .hero-block__subtitle,
   .anim.is-home .hero-block__button { animation: none; }
-  .anim.is-home .hero-block__img { clip-path: none; }
 }
 
 /* Bild rechts: Box links, ragt nach rechts über das Bild */

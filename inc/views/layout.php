@@ -20,7 +20,7 @@ if (setting('animations')) {
 if (setting('header_sticky')) {
     $bodyClass .= ' header-sticky';
 }
-// Startseite: Herz-Intro bei jedem Laden und Vorhang beim Scrollen (site.css «Startseite», site.js)
+// Startseite: Herz-Intro bei jedem Laden (site.css «Startseite», site.js)
 $isHome = $view === 'page' && ($entry['slug'] ?? '') === 'home';
 if ($isHome) {
     $bodyClass .= ' is-home';
