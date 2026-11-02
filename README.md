@@ -5,7 +5,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR.
 
 **Fragestellung:** Wie kann ich ein eigenes, möglichst einfaches CMS entwickeln, mit dem ich mein Portfolio ohne WordPress selbst pflege?
 
-- **Online:** *(ergänzen: Adresse der Subdomain)*
+- **Online:** [sarinadaros.ch](https://sarinadaros.ch)
 - **Abgabe:** Freitag, 08.01.2027, 23:59 Uhr (GitHub-Repository und Projektdokumentation)
 
 ## Projektidee
@@ -94,7 +94,7 @@ Bilder liegen in `docs/screenshots/`.
 | Grundgerüst: PHP, SQLite, Login, Blöcke | 28.10.2026 | erledigt |
 | Corporate Design Manual, Header, Footer | Oktober 2026 | erledigt |
 | Animationen, Spaltenwechsel, Filter | November 2026 | erledigt |
-| Online auf Infomaniak (Subdomain) | *(ergänzen)* | offen |
+| Online auf Infomaniak (sarinadaros.ch) | 02.11.2026 | erledigt |
 | Coaching-Feedback | bis 04.12.2026 | offen |
 | Prüfungen: Validierung, PHP 8.1, Sicherheit, Barrierefreiheit, Handy | *(ergänzen)* | offen |
 | Dokumentation fertig, Repository öffentlich | bis 08.01.2027 | offen |
@@ -186,26 +186,22 @@ Server stoppen, `data/cms.sqlite` sowie die Dateien in `public/uploads/` lösche
 
 ## Online stellen (Infomaniak)
 
-0. Vorher eine **Sicherung** machen: `data/cms.sqlite` und `public/uploads/` an einen sicheren Ort kopieren.
-1. Im Infomaniak-Manager eine **Subdomain** anlegen, z. B. `neu.sarinadaros.ch`, und **SSL** (Let's Encrypt) aktivieren. PHP-Version 8.1 oder höher wählen.
-2. Den ganzen Projektordner per **SFTP** (z. B. Cyberduck/FileZilla) hochladen, z. B. nach `/sites/neu.sarinadaros.ch/`.
-   Im Infomaniak-Manager den **Zielordner** der Subdomain auf den Unterordner `public` setzen
-   (also `/sites/neu.sarinadaros.ch/public`). So sind `inc/`, `data/` und `config.php` nicht per Adresse erreichbar.
-   Inhalte von lokal mitnehmen: `data/cms.sqlite` und den Ordner `public/uploads/` ebenfalls hochladen.
-   Bei späteren Updates `data/` und `public/uploads/` **nicht** überschreiben.
-   Nicht hochladen: `.git/`, `.vscode/`, `config.local.php` (auf dem Server bei Bedarf eine eigene anlegen).
-3. Die Ordner `data/` und `public/uploads/` brauchen Schreibrechte (meist schon so).
-4. Im Admin unter **Einstellungen → Adresse der Website** `https://neu.sarinadaros.ch` eintragen.
-5. «Immer HTTPS» ist in `.htaccess` schon eingeschaltet – deshalb muss SSL (Schritt 1) aktiv sein.
-6. Testen: Login (Benutzername und E-Mail), **Passwort vergessen** (die E-Mail mit dem Link kommt nur, wenn Schritt 4 erledigt ist), Hochladen, Kontaktformular, alle Seiten, Handy.
-7. **Einstellungen → Suchmaschinen:** «vor Google verstecken» bleibt eingeschaltet, solange die Seite auf der Subdomain läuft (sonst findet Google sie doppelt neben der alten WordPress-Seite).
+Die Website läuft auf **sarinadaros.ch** (Infomaniak Webhosting, PHP 8.4). So wurde sie am 02.11.2026 online gestellt:
 
-### Wechsel auf sarinadaros.ch
+0. **Sicherung:** `data/cms.sqlite` und `public/uploads/` kopiert. Die alte WordPress-Seite bleibt im Ordner `sites/sarinadaros.ch` liegen (Rückfallebene).
+1. **Hochladen per SFTP** (FileZilla, Port 22) in einen neuen Ordner `sites/sarina-cms`: `data/`, `inc/`, `public/`, `config.php`, `.htaccess`. Nicht hochladen: `.git/`, `.vscode/`, `config.local.php`, `router.php`.
+2. **Infomaniak → Website → Erweitert → Speicherort der Website:** `/sites/sarina-cms/public`. So sind nur die Dateien in `public/` per Adresse erreichbar.
+3. **PHP-Version 8.4**, `allow_url_fopen` aus, nur die Endung `.php` als PHP ausführen (weniger Angriffsfläche).
+4. **Vorher testen** über die Vorschau-URL von Infomaniak (Wartungsmodus dafür ausgeschaltet; die Domain zeigte zu diesem Zeitpunkt noch auf die alte Seite).
+5. **DNS-Zone:** Die Einträge, die auf GitHub Pages zeigten (vier A-Einträge, CNAME `www`), ersetzt durch A `185.125.27.103`, AAAA `2001:1600:0:aaaa::80:3d` und CNAME `www → sarinadaros.ch`. E-Mail-Einträge (MX, SPF, DKIM, DMARC) unverändert.
+6. **SSL-Zertifikat** (Let's Encrypt) für `sarinadaros.ch` und `www.sarinadaros.ch`, verlängert sich automatisch. `.htaccess` leitet auf HTTPS und auf die Adresse ohne `www` weiter.
+7. **Im Online-Admin:** *Einstellungen → Adresse der Website* auf `https://sarinadaros.ch`. Getestet: Login, Passwort vergessen (E-Mail), Kontaktformular, alle Seiten, Handy.
+8. **Später:** «vor Google verstecken» ausschalten, sobald Impressum und Datenschutz fertig sind.
 
-1. Im Infomaniak-Manager die Hauptdomain auf den Ordner `public` der neuen Website zeigen lassen. Vorher die alte WordPress-Seite sichern.
-2. **Einstellungen → Adresse der Website** auf `https://sarinadaros.ch` ändern.
-3. **Einstellungen → Suchmaschinen:** «vor Google verstecken» ausschalten.
-4. Optional: alte WordPress-Adressen per Weiterleitung in `.htaccess` auf die neuen Projekte umleiten.
+### Updates
+
+- **Code** (Design, Animationen, Funktionen): lokal ändern und testen, committen, dann nur die geänderten Dateien per SFTP nach `sites/sarina-cms/` hochladen.
+- **Inhalte** (Texte, Bilder, Projekte): nur noch im Online-Admin. `data/` und `public/uploads/` nie vom Mac auf den Server hochladen, sonst werden Online-Inhalte überschrieben.
 
 ## Sicherheit
 

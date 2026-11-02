@@ -13,6 +13,10 @@ DirectoryIndex index.php
   RewriteCond %{HTTP:X-Forwarded-Proto} !=https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
+  # www.… auf die Adresse ohne www weiterleiten (eine Adresse für Google)
+  RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
   # Interne Dateien sperren (Code, Datenbank und Config liegen ausserhalb von public/)
   RewriteRule \.(md|sqlite|sqlite3|db|sql|log|bak|ini|json|lock|sh)$ - [NC,F,L]
   RewriteRule (^|/)\. - [F,L]
