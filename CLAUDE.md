@@ -5,8 +5,9 @@ Projektregeln für Claude Code. Bitte vor jeder Arbeit lesen.
 ## Worum es geht
 
 Eigenes, schlankes CMS für mein Portfolio (sarinadaros.ch), ohne WordPress.
-Projekt im Modul Interaktive Medien 5 an der FHGR. Abgabe: 09.01.2027
-(öffentliches GitHub-Repository mit Code und README, Projekt online auf einer Subdomain).
+Projekt im Modul Interaktive Medien 5 an der FHGR. Abgabe: 08.01.2027, 23:59
+(öffentliches GitHub-Repository mit Code und README, Projekt online). Online seit 02.11.2026 auf https://sarinadaros.ch
+(Infomaniak, Ordner `sites/sarina-cms`, Speicherort der Website `/sites/sarina-cms/public`).
 
 Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf einem Mac.
 
@@ -22,7 +23,7 @@ Ich (Sarina) bin Designerin, keine Programmiererin. Ich arbeite in VS Code auf e
 
 ## Technik (nicht ändern ohne Rückfrage)
 
-- **PHP 8.1 kompatibel.** Lokal läuft PHP 8.4, der Server (Infomaniak) aber 8.1. Keine Funktionen aus PHP 8.2+ verwenden (z. B. keine `readonly`-Klassen, keine DNF-Typen, kein `json_validate()`, keine typisierten Klassenkonstanten).
+- **PHP 8.4.** Lokal und auf dem Server (Infomaniak) läuft PHP 8.4. Keine Funktionen aus PHP 8.5+ verwenden. Vor einem Wechsel der PHP-Version zuerst lokal testen, dann erst auf dem Server umstellen.
 - **Kein Framework, keine Build-Tools, kein npm** im Projekt. Reines PHP, HTML, CSS und Vanilla JavaScript.
 - **Datenbank:** SQLite in `data/cms.sqlite`, Zugriff über `db()` und `q()` in `inc/db.php`.
 - **Datenbank-Änderungen nur über Migrationen** in `inc/db.php`: neuen Schritt unten anhängen (nächste Nummer), bestehende Schritte nie ändern. Bestehende Inhalte müssen erhalten bleiben.
@@ -80,6 +81,13 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 - Server läuft in VS Code über **Terminal → Run Task… → CMS starten** (http://localhost:8000, Admin: /admin/).
 - Nach PHP-Änderungen: `php -l datei.php` für jede geänderte Datei.
 - Sag mir, welche Seite ich im Browser neu laden und was ich anschauen soll (auch in der Handy-Ansicht, wenn das Layout betroffen ist).
+
+## Online-Seite (Infomaniak)
+
+- **Inhalte** bearbeitet Sarina nur noch im Online-Admin. Die lokale Datenbank ist nur zum Testen.
+- **Code-Änderungen:** Nach jeder Änderung sagen, welche Dateien per FileZilla (SFTP) in welchen Ordner unter `sites/sarina-cms/` hochgeladen werden müssen.
+- `data/` und `public/uploads/` **nie** vom Mac auf den Server hochladen (würde Online-Inhalte überschreiben).
+- Neue Migrationen in `inc/db.php` laufen online beim ersten Aufruf: vorher mit einer Kopie der Online-Datenbank testen und Sarina vorher eine Sicherung machen lassen.
 
 ## Git und GitHub
 
