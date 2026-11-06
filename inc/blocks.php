@@ -293,8 +293,10 @@ function normalize_block(string $type, array $d): array
                 'heading' => clean_tr($d['heading'] ?? '', true),
                 'heading_size' => $headingSize(),
                 'items' => $items,
-                'per_row' => max(3, min(10, (int) ($d['per_row'] ?? 6))),
+                'per_row' => max(2, min(10, (int) ($d['per_row'] ?? 6))),
                 'display' => pick($d['display'] ?? '', ['carousel', 'grid'], 'carousel'),
+                // Namen unter den Logos anzeigen (ältere Blöcke ohne diese Einstellung: ja)
+                'show_names' => (bool) ($d['show_names'] ?? true),
             ];
 
         case 'contact':
@@ -992,6 +994,7 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
 
 /**
  * Tools: Logo (einfarbig in der Textfarbe, per CSS-Maske) und Name darunter.
+ * Name = eingetragener Name, sonst der Alt-Text des Bildes. Im Admin abschaltbar («Namen unter den Logos anzeigen»).
  * Als laufendes Band (wie das Projekt-Karussell) oder als Raster. Logos werden nie zugeschnitten.
  */
 function render_tools(array $d): string
@@ -1003,8 +1006,11 @@ function render_tools(array $d): string
             continue;
         }
         $name = plain_text(tr($item['caption'] ?? []));
-        $logo = '<span class="tool__logo" style="--logo:url(\'' . e(media_src($image, 800)) . '\')" role="img" aria-label="' . e($name !== '' ? $name : tr($image['alt'])) . '"></span>';
-        $label = $name !== '' ? '<span class="tool__name">' . e($name) . '</span>' : '';
+        if ($name === '') {
+            $name = plain_text(tr($image['alt']));
+        }
+        $logo = '<span class="tool__logo" style="--logo:url(\'' . e(media_src($image, 800)) . '\')" role="img" aria-label="' . e($name) . '"></span>';
+        $label = $name !== '' && ($d['show_names'] ?? true) ? '<span class="tool__name">' . e($name) . '</span>' : '';
         $tiles[] = ($item['url'] ?? '') !== ''
             ? '<a class="tool" href="' . e($item['url']) . '" target="_blank" rel="noopener noreferrer">' . $logo . $label . '</a>'
             : '<div class="tool">' . $logo . $label . '</div>';
@@ -1017,7 +1023,7 @@ function render_tools(array $d): string
     if ($heading !== '') {
         $html .= heading_html($heading, (string) ($d['heading_size'] ?? 'l'));
     }
-    $perRow = max(3, min(10, (int) ($d['per_row'] ?? 6)));
+    $perRow = max(2, min(10, (int) ($d['per_row'] ?? 6)));
     if (($d['display'] ?? 'carousel') === 'carousel' && count($tiles) > 1) {
         $slides = implode('', array_map(fn ($t) => '<div class="slider__slide">' . $t . '</div>', $tiles));
         return $html . slider_markup($slides, count($tiles), t('tools'), ' slider--multi slider--projects slider--tools', ' data-slider-loop style="--per-row:' . $perRow . '"');

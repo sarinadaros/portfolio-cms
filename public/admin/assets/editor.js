@@ -296,7 +296,7 @@
       var sel = window.getSelection();
       if (!sel || !sel.rangeCount || !area.contains(sel.anchorNode)) return;
       var a = linkAtSelection();
-      if (sel.isCollapsed && !a) return; // nichts markiert
+      if (sel.isCollapsed && !a) { hideBubble(); return; } // nichts markiert: Leiste ausblenden
       savedRange = sel.getRangeAt(0).cloneRange();
       urlInput.value = a ? a.getAttribute('href') : '';
       removeBtn.hidden = !a;
@@ -366,6 +366,13 @@
     });
     urlInput.addEventListener('blur', function () {
       setTimeout(function () { if (!bubble.contains(document.activeElement) && document.activeElement !== area) hideBubble(); }, 150);
+    });
+    // Klick irgendwo ausserhalb der Leiste: Leiste ausblenden (markierte Wörter zeigen sie danach wieder)
+    document.addEventListener('mousedown', function (e) {
+      if (!bubble.hidden && !bubble.contains(e.target)) hideBubble();
+    });
+    area.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !bubble.hidden) hideBubble();
     });
 
     return { bubble: bubble, open: function () { showBubble(true); } };
@@ -973,10 +980,11 @@
     },
     tools: {
       label: 'Tools', desc: 'Logos und Namen deiner Tools, als laufendes Band',
-      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', items: [], per_row: 6, display: 'carousel' }; },
+      create: function () { return { heading: { de: '', en: '' }, heading_size: 'l', items: [], per_row: 6, display: 'carousel', show_names: true }; },
       form: function (d) {
         if (!d.per_row) d.per_row = 6;
         if (!d.display) d.display = 'carousel';
+        if (d.show_names === undefined) d.show_names = true;
         if (!d.heading_size) d.heading_size = 'l';
         return [
           inlineField(d, 'heading', 'Überschrift (optional)', 'z. B. Meine Tools', false,
@@ -984,9 +992,10 @@
           galleryField(d, { caption: 'Name des Tools' }),
           el('div', { class: 'opts' }, [
             selectField(d, 'display', 'Darstellung', [['carousel', 'Laufendes Band'], ['grid', 'Raster (alle sichtbar)']]),
-            selectField(d, 'per_row', 'Tools gleichzeitig sichtbar', [[4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [10, '10']])
+            selectField(d, 'per_row', 'Tools gleichzeitig sichtbar', [[2, '2'], [3, '3'], [4, '4'], [5, '5'], [6, '6'], [7, '7'], [8, '8'], [10, '10']])
           ]),
-          el('p', { class: 'hint', text: 'Logos am besten als SVG oder PNG mit durchsichtigem Hintergrund: Sie werden einfarbig in deiner Textfarbe angezeigt. Unter jedem Logo den Namen eintragen; Link optional (z. B. zur Website des Tools).' })
+          checkField(d, 'show_names', 'Namen unter den Logos anzeigen', refreshSummary),
+          el('p', { class: 'hint', text: 'Logos am besten als SVG oder PNG mit durchsichtigem Hintergrund: Sie werden einfarbig in deiner Textfarbe angezeigt. Unter jedem Logo den Namen eintragen (leer = Alt-Text des Bildes); Link optional (z. B. zur Website des Tools).' })
         ];
       },
       summary: function (d) { return (d.items || []).length + ' Tools'; }

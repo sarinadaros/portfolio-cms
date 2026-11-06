@@ -731,9 +731,10 @@ figcaption,
 /* Projektinfos als Band unter dem Titel: Bezeichnung über dem Wert, nebeneinander, ohne Linien.
    Schrift aus dem gewählten Textstil (Standard Caption).
    Auf dem Handy untereinander (siehe Mobile-Breite in design.php). */
-/* Nächstes Projekt am Ende jeder Projektseite: kleine Zeile, darunter der Titel gross mit Pfeil, zwischen zwei Linien.
-   Mit Animationen zeichnen sich die Linien, sobald der Bereich zu sehen ist: oben von links, unten von rechts
-   (site.js setzt «is-drawn»). Beim Darüberfahren rückt der Pfeil nach rechts. */
+/* Nächstes Projekt am Ende jeder Projektseite: kleine Zeile, darunter der Titel gross mit Pfeil, Linie nur unten
+   (eine Linie darüber setzt Sarina bei Bedarf selbst mit dem Block «Trennlinie»).
+   Mit Animationen zeichnet sich die Linie von rechts, sobald der Bereich zu sehen ist (site.js setzt «is-drawn»).
+   Beim Darüberfahren rückt der Pfeil nach rechts. */
 .next-project {
   max-width: calc(var(--content-width) + 2 * var(--gutter)); /* gleich breit wie «breite» Blöcke */
   margin: calc(var(--space-l) * 1.25) auto 0;
@@ -743,7 +744,6 @@ figcaption,
 .next-project__link {
   display: block;
   padding-block: var(--space-m);
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   color: var(--text);
   text-decoration: none;
@@ -751,9 +751,7 @@ figcaption,
 
 .js .anim .next-project__link {
   border-color: transparent;
-  background:
-    linear-gradient(var(--line), var(--line)) left top / calc(var(--draw) * 100%) 1px no-repeat,
-    linear-gradient(var(--line), var(--line)) right bottom / calc(var(--draw) * 100%) 1px no-repeat;
+  background: linear-gradient(var(--line), var(--line)) right bottom / calc(var(--draw) * 100%) 1px no-repeat;
   background-origin: border-box;
 }
 
@@ -2253,7 +2251,7 @@ a.tool:hover .tool__name {
   background-color: transparent;
 }
 
-/* Tools als Raster: so viele pro Zeile wie gewählt (Tablet höchstens 4, Handy 3) */
+/* Tools als Raster: so viele pro Zeile wie gewählt, 2 bis 10 (Tablet höchstens 4, Handy höchstens 3) */
 .tools-grid {
   display: grid;
   grid-template-columns: repeat(var(--per-row, 6), minmax(0, 1fr));
@@ -2275,7 +2273,7 @@ a.tool:hover .tool__name {
 }
 
 @media (max-width: 760px) {
-  .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tools-grid { grid-template-columns: repeat(min(var(--per-row, 6), 3), minmax(0, 1fr)); }
   .slider--multi.slider--tools .slider__slide { flex-basis: calc((100% - 2 * var(--gap)) / 3); }
 }
 
