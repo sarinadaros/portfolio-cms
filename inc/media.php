@@ -137,7 +137,10 @@ function img_tag(?array $m, string $sizes = '100vw', string $altOverride = '', s
     foreach ($m['variants'] as $v) {
         $srcset[] = upload_url($v['file']) . ' ' . $v['w'] . 'w';
     }
-    if ($m['width']) {
+    // Original nur anbieten, wenn es keine Version in der grössten Breite gibt (sonst lädt ein grosser
+    // Bildschirm unnötig die Originaldatei, die viele MB gross sein kann)
+    $largest = $m['variants'] ? max(array_column($m['variants'], 'w')) : 0;
+    if ($m['width'] && $largest < max($GLOBALS['config']['image_sizes'])) {
         $srcset[] = $m['url'] . ' ' . (int) $m['width'] . 'w';
     }
     $attrs = [

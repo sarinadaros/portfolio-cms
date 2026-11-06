@@ -1,0 +1,6 @@
+# Regeln für Suchmaschinen. Als echte Datei nötig, weil Infomaniak sonst eine eigene Standarddatei ausliefert.
+# Ob eine Seite bei Google erscheint, steuert weiterhin die Einstellung «vor Google verstecken» im Admin.
+User-agent: *
+Disallow: /admin/
+
+Sitemap: https://sarinadaros.ch/sitemap.xml
