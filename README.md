@@ -41,10 +41,22 @@ Das CMS hat zwei Teile:
 
 ## 3. Screenshots
 
-> *Wie das fertige Ergebnis aussieht. Bilder aus dem Prozess (Moodboard, Probleme) stehen in der [Prozess-Dokumentation](docs/prozess.md).*
+> *Wie Website und Admin aussehen. Weitere Bilder (Moodboard, Probleme, vorher/nachher) stehen in der [Prozess-Dokumentation](docs/prozess.md#5-probleme-und-lösungen-mit-bildern).*
 
-| Website | Admin |
+**Website: Projektseite**
+
+| Desktop | Handy |
 |---|---|
+| ![Projektseite mit Aufklapp-Abschnitten, Desktop](docs/screenshots/version%20auflistung%20alt.png) | ![Projektseite mit Aufklapp-Abschnitten, Handy](docs/screenshots/ansicht%20auflistung%20mobile.png) |
+
+**Admin**
+
+| Editor: Werkzeugleiste jedes Blocks | Mediathek mit Ordnern | Corporate Design Manual: Farben |
+|---|---|---|
+| ![Werkzeugleiste der Blöcke im Editor](docs/screenshots/navigation%20bauelemente.png) | ![Ordner in der Mediathek](docs/screenshots/ordner%20admin%20sidebar.png) | ![Farben im Corporate Design Manual mit Kontrast-Prüfung](docs/screenshots/manuel%20alt.png) |
+| Einstellungen, verschieben, duplizieren, zuklappen, löschen | Bilder nach Projekt sortiert | jede Farbe mit Kontrast zum Hintergrund |
+
+---|---|
 | ![Startseite](docs/screenshots/home.png) | ![Editor mit Blöcken](docs/screenshots/admin-editor.png) |
 | ![Projekte mit Spaltenwechsel](docs/screenshots/projekte.png) | ![Corporate Design Manual](docs/screenshots/admin-manual.png) |
 | ![Projektseite](docs/screenshots/projekt.png) | ![Mediathek](docs/screenshots/admin-mediathek.png) |
