@@ -1993,15 +1993,55 @@ figcaption,
   color: var(--text);
 }
 
-.divider-icon.has-filter .project-filter,
-.divider-icon.has-filter .project-count {
+/* Infozeile auf der Trennlinie: links «Animation anhalten», rechts «11 Projekte · Filter» */
+.divider-icon.has-filter .project-meta,
+.divider-icon.has-filter .collage-pause {
   position: absolute;
   bottom: calc(50% + 0.6rem); /* knapp über der Linie */
   margin: 0;
 }
 
-.divider-icon.has-filter .project-filter { right: 0; }
-.divider-icon.has-filter .project-count { left: 0; }
+.divider-icon.has-filter .project-meta { right: 0; }
+.divider-icon.has-filter .collage-pause { left: 0; }
+
+.project-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6em;
+}
+
+.project-meta .project-count,
+.project-meta .project-filter { margin: 0; }
+
+.project-meta .project-count + .project-filter::before {
+  content: "·";
+  margin-right: 0.6em;
+}
+
+/* Knopf «Animation anhalten / abspielen»: gleich klein und schlicht wie der Filter, Symbol vor dem Text */
+.collage-pause {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: var(--space-s);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--body-font);
+  font-size: var(--caption-size, 0.85rem);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.collage-pause svg {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.collage-pause:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
 /* Eigener Text auf der Linie: links ein kurzer Text, rechts ein Link (gleich klein wie Anzahl und Filter) */
 .divider-text {
@@ -2042,17 +2082,17 @@ figcaption,
   min-height: 0;
 }
 
-.divider-icon--plain.has-filter .project-filter,
-.divider-icon--plain.has-filter .project-count {
+.divider-icon--plain.has-filter .project-meta,
+.divider-icon--plain.has-filter .collage-pause {
   bottom: 0.6rem;
 }
 
-/* Handy: Filter unter der Linie, mittig, damit er nicht mit dem Herz zusammenstösst */
+/* Handy: Infozeile unter der Linie, damit sie nicht mit dem Herz zusammenstösst (rechts Anzahl und Filter) */
 @media (max-width: 760px) {
-  .divider-icon.has-filter .project-filter,
-  .divider-icon.has-filter .project-count {
+  .divider-icon.has-filter .project-meta,
+  .divider-icon.has-filter .collage-pause {
     bottom: auto;
-    top: calc(50% + 0.6rem); /* Handy: unter der Linie, links Anzahl, rechts Filter */
+    top: calc(50% + 0.6rem);
   }
 }
 

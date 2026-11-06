@@ -984,7 +984,8 @@ function render_project_collage(array $projects, int $cols, bool $filter = false
                 . '</div>';
         }
     }
-    $html .= '<div class="collage" data-collage style="--cols:' . $cols . '">';
+    // data-pause / data-play: Beschriftung des Knopfs «Animation anhalten», den site.js links auf die Trennlinie setzt
+    $html .= '<div class="collage" data-collage data-pause="' . e(t('anim_pause')) . '" data-play="' . e(t('anim_play')) . '" style="--cols:' . $cols . '">';
     foreach ($columns as $i => $col) {
         // --n = Höhe der Spalte in Kacheln (Querformat 4:3)
         $html .= '<div class="collage__col" style="--i:' . $i . ';--n:' . $rows . '"><div class="collage__track">' . $col . '</div></div>';

@@ -201,6 +201,8 @@ function t(string $key): string
         'collage_cta' => ['de' => 'Dein Projekt?', 'en' => 'Your project?'],
         'next_project' => ['de' => 'Nächstes Projekt', 'en' => 'Next project'],
         'collage_cta_link' => ['de' => 'Schreib mir', 'en' => 'Get in touch'],
+        'anim_pause' => ['de' => 'Animation anhalten', 'en' => 'Pause animation'],
+        'anim_play' => ['de' => 'Animation abspielen', 'en' => 'Play animation'],
         'back_projects' => ['de' => 'Alle Projekte', 'en' => 'All projects'],
         'menu' => ['de' => 'Menü', 'en' => 'Menu'],
         'gallery' => ['de' => 'Bildergalerie', 'en' => 'Image gallery'],

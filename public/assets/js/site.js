@@ -479,14 +479,16 @@
     var onFilter = function (f) { // ruhige Collage: nicht passende Kacheln ausblenden
       seqAll.forEach(function (tile) { tile.style.display = matches(tile, f) ? '' : 'none'; });
     };
-    // Anzahl Projekte und Filter als Infozeile auf die Trennlinie davor setzen: links Anzahl, Mitte Herz, rechts Filter
+    // Anzahl Projekte und Filter als Infozeile auf die Trennlinie davor setzen:
+    // links «Animation anhalten» (weiter unten, nur wenn die Spur läuft), Mitte Herz, rechts «11 Projekte · Filter»
     var section = collage.closest('.block');
     var countEl = section && section.querySelector('[data-project-count]');
     var bar = section && section.querySelector('[data-project-filter]');
     var prev = section && section.previousElementSibling;
+    var holder = null;
     // nur wenn bei der Trennlinie «Anzahl und Filter» gewählt ist
     if (prev && prev.classList.contains('block--divider') && prev.querySelector('[data-divider-filter]')) {
-      var holder = prev.querySelector('.divider-icon');
+      holder = prev.querySelector('.divider-icon');
       if (!holder) { // Trennlinie ohne Herz: Linie einpacken, damit die Infozeile darüber stehen kann
         var hr = prev.querySelector('.divider');
         holder = document.createElement('div');
@@ -494,8 +496,11 @@
         hr.parentNode.insertBefore(holder, hr);
         holder.appendChild(hr);
       }
-      if (countEl) holder.appendChild(countEl);
-      if (bar) holder.appendChild(bar);
+      var meta = document.createElement('div'); // rechts: Anzahl und Filter nebeneinander
+      meta.className = 'project-meta';
+      if (countEl) meta.appendChild(countEl);
+      if (bar) meta.appendChild(bar);
+      holder.appendChild(meta);
       holder.classList.add('has-filter');
     }
     // Anzahl beim Filtern mitzählen («Dein Projekt?» zählt nicht)
@@ -709,6 +714,28 @@
     // Richtung der Spur in einer Spalte: gerade Spalten laufen auf der Spur nach unten, ungerade nach oben
     var laneDir = function (lane) { return lane % 2 === 0 ? 1 : -1; };
 
+    /* Knopf «Animation anhalten / abspielen»: links auf der Trennlinie (sonst direkt über der Collage).
+       Angehalten bleibt die Spur stehen; ein Schritt, der gerade läuft, gleitet noch zu Ende (Kacheln ganz sichtbar). */
+    var paused = false;
+    var pauseBtn = document.createElement('button');
+    pauseBtn.type = 'button';
+    pauseBtn.className = 'collage-pause';
+    var ICON_PAUSE = '<path d="M3 1v10M9 1v10" stroke="currentColor" stroke-width="1.4"/>';
+    var ICON_PLAY = '<path d="M3 1l7 5-7 5z" fill="currentColor"/>';
+    var setPaused = function (yes) {
+      paused = yes;
+      pauseBtn.setAttribute('aria-pressed', yes ? 'true' : 'false');
+      pauseBtn.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true">' + (yes ? ICON_PLAY : ICON_PAUSE) + '</svg>';
+      var text = document.createElement('span');
+      text.textContent = yes ? collage.dataset.play : collage.dataset.pause;
+      pauseBtn.appendChild(text);
+      rest = 0;
+    };
+    setPaused(false);
+    pauseBtn.addEventListener('click', function () { setPaused(!paused); });
+    if (holder) holder.appendChild(pauseBtn);
+    else collage.parentNode.insertBefore(pauseBtn, collage);
+
     var last = 0;
     var frame = function (now) {
       var dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
@@ -722,7 +749,7 @@
         if (k >= 1) { offset = tween.to; tween = null; rest = 0; }
       } else {
         // Von selbst: nach der Pause einen Schritt weiter (wartet, solange man die Maus über der Collage bewegt)
-        rest += dt;
+        if (!paused) rest += dt;
         if (rest > PAUSE) goTo(target + 1, STEP);
       }
       seq.forEach(function (t, i) {
