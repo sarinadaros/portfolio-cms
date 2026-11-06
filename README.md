@@ -2,6 +2,8 @@
 
 Projekt im Modul Interaktive Medien 5 an der FHGR · **Online:** [sarinadaros.ch](https://sarinadaros.ch) · **Prozess-Dokumentation:** [docs/prozess.md](docs/prozess.md)
 
+**Inhalt:** [Kurzbeschreibung](#kurzbeschreibung) · [Projektidee](#projektidee) · [Screenshots](#screenshots) · [Setup](#setup) · [Learnings](#learnings) · [Schwierigkeiten](#schwierigkeiten) · [Ressourcen](#ressourcen)
+
 ## Kurzbeschreibung
 
 Ein eigenes, schlankes Content-Management-System für mein Portfolio, ohne WordPress.
