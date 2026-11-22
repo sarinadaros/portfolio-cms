@@ -2477,10 +2477,13 @@ dialog::backdrop {
   color: var(--a-muted);
 }
 
-/* Ordner in der Liste: Symbol links bündig mit den Vorschaubildern (gleiche 40-px-Box, senkrecht mittig) */
-.media-list__kind--folder {
-  place-items: center start;
-  background: none;
+/* Ordner in der Liste: Symbol ganz links, bündig mit dem Auswahl-Kästchen (Zelle über zwei Spalten) */
+.media-list td.media-list__foldercell {
+  height: calc(40px + 0.7rem); /* gleich hoch wie Zeilen mit Vorschaubild (Bild + Innenabstand) */
+}
+
+.media-list__foldercell .folder-icon {
+  margin-top: 3px; /* Platz für die Lasche oben */
 }
 
 .media-list .linkbtn {

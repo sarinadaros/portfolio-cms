@@ -314,7 +314,8 @@
       return el('col', { style: (widths[i] || c[1]) ? 'width:' + (widths[i] || c[1]) + 'px' : '' });
     }));
     var head = el('tr', {}, cols.map(function (c, i) {
-      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? [all] : [el('span', { text: c[0] })]);
+      // «Alle auswählen» nur, wenn es Dateien zum Auswählen gibt (nicht in der Ordner-Übersicht)
+      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? (state.items.length ? [all] : []) : [el('span', { text: c[0] })]);
       if (i >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], i, c[1]));
       return th;
     }));
@@ -322,7 +323,8 @@
     var body = el('tbody');
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
-        el('td'), el('td', {}, [el('span', { class: 'media-list__kind media-list__kind--folder' }, [el('span', { class: 'folder-icon folder-icon--small' })])]),
+        // Ordner-Symbol ganz links (über die Spalten Auswahl und Vorschau), bündig mit dem Kästchen im Kopf
+        el('td', { colspan: '2', class: 'media-list__foldercell' }, [el('span', { class: 'folder-icon folder-icon--small' })]),
         el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
       folderOpeners(row, f);
