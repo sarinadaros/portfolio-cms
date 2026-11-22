@@ -309,14 +309,18 @@
       renderGrid();
     });
     // Spalten: Kopf, Standardbreite in Pixeln (0 = nimmt den restlichen Platz). Breiten ziehbar, siehe colResize()
-    var cols = [['', 46], ['', 60], ['Name', 220], ['Art', 90], ['Grösse', 90], ['Datum', 110], ['Alt-Text', 90], ['Verwendet in', 0]];
+    // Dritter Wert: Nummer zum Speichern der Breite. Nur Ordner (keine Dateien): ohne die leere Spalte für Vorschaubilder.
+    var hasFiles = state.items.length > 0;
+    var cols = [['', 46, 0], ['', 60, 1], ['Name', 220, 2], ['Art', 90, 3], ['Grösse', 90, 4], ['Datum', 110, 5], ['Alt-Text', 90, 6], ['Verwendet in', 0, 7]]
+      .filter(function (c) { return hasFiles || c[2] !== 1; });
     var widths = colWidths();
-    var colgroup = el('colgroup', {}, cols.map(function (c, i) {
-      return el('col', { style: (widths[i] || c[1]) ? 'width:' + (widths[i] || c[1]) + 'px' : '' });
+    var colgroup = el('colgroup', {}, cols.map(function (c) {
+      var w = widths[c[2]] || c[1];
+      return el('col', { style: w ? 'width:' + w + 'px' : '' });
     }));
     var head = el('tr', {}, cols.map(function (c, i) {
-      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? [all] : [el('span', { text: c[0] })]);
-      if (i >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], i, c[1]));
+      var th = el('th', { class: c[2] === 0 ? 'media-list__check' : '' }, c[2] === 0 ? [all] : [el('span', { text: c[0] })]);
+      if (c[2] >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], c[2], c[1]));
       return th;
     }));
     var table = el('table', {}, [colgroup, el('thead', {}, [head])]);
@@ -324,7 +328,7 @@
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
         // Ordner-Symbol in der ersten Spalte, mittig unter dem Kästchen «Alle auswählen»
-        el('td', { class: 'media-list__foldercell' }, [el('span', { class: 'folder-icon folder-icon--small' })]), el('td'),
+        el('td', { class: 'media-list__foldercell' }, [el('span', { class: 'folder-icon folder-icon--small' })]), hasFiles ? el('td') : null,
         el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
       folderOpeners(row, f);
