@@ -2295,6 +2295,8 @@ dialog::backdrop {
 
 .tile--folder .tile__img {
   background: var(--a-panel);
+  place-items: center start; /* Ordner-Symbol links bündig mit dem Namen darunter, senkrecht mittig */
+  padding-left: 0.5rem;
 }
 
 .tile--folder.is-drop,
@@ -2475,8 +2477,9 @@ dialog::backdrop {
   color: var(--a-muted);
 }
 
-/* Ordner in der Liste: Symbol mittig in derselben 40-px-Box wie die Vorschaubilder */
+/* Ordner in der Liste: Symbol links bündig mit den Vorschaubildern (gleiche 40-px-Box, senkrecht mittig) */
 .media-list__kind--folder {
+  place-items: center start;
   background: none;
 }
 
