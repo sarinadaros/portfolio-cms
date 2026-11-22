@@ -303,19 +303,19 @@
     grid.className = 'media-list';
     var all = el('input', { type: 'checkbox', 'aria-label': 'Alle auswählen' });
     all.checked = state.items.length > 0 && state.selected.length === state.items.length;
+    all.disabled = !state.items.length; // ausgegraut, wenn es nichts auszuwählen gibt (z. B. nur Ordner)
     all.addEventListener('change', function () {
       state.selected = all.checked ? state.items.map(function (i) { return String(i.id); }) : [];
       renderGrid();
     });
     // Spalten: Kopf, Standardbreite in Pixeln (0 = nimmt den restlichen Platz). Breiten ziehbar, siehe colResize()
-    var cols = [['', 40], ['', 60], ['Name', 220], ['Art', 90], ['Grösse', 90], ['Datum', 110], ['Alt-Text', 90], ['Verwendet in', 0]];
+    var cols = [['', 46], ['', 60], ['Name', 220], ['Art', 90], ['Grösse', 90], ['Datum', 110], ['Alt-Text', 90], ['Verwendet in', 0]];
     var widths = colWidths();
     var colgroup = el('colgroup', {}, cols.map(function (c, i) {
       return el('col', { style: (widths[i] || c[1]) ? 'width:' + (widths[i] || c[1]) + 'px' : '' });
     }));
     var head = el('tr', {}, cols.map(function (c, i) {
-      // «Alle auswählen» nur, wenn es Dateien zum Auswählen gibt (nicht in der Ordner-Übersicht)
-      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? (state.items.length ? [all] : []) : [el('span', { text: c[0] })]);
+      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? [all] : [el('span', { text: c[0] })]);
       if (i >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], i, c[1]));
       return th;
     }));
@@ -323,8 +323,8 @@
     var body = el('tbody');
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
-        // Ordner-Symbol ganz links (über die Spalten Auswahl und Vorschau), bündig mit dem Kästchen im Kopf
-        el('td', { colspan: '2', class: 'media-list__foldercell' }, [el('span', { class: 'folder-icon folder-icon--small' })]),
+        // Ordner-Symbol in der ersten Spalte, mittig unter dem Kästchen «Alle auswählen»
+        el('td', { class: 'media-list__foldercell' }, [el('span', { class: 'folder-icon folder-icon--small' })]), el('td'),
         el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
       folderOpeners(row, f);
