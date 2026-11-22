@@ -115,7 +115,7 @@
     }
     crumbs.appendChild(el('button', { type: 'button', class: 'crumbs__link', text: 'Alle Ordner', onclick: function () { openFolder('root'); } }));
     crumbs.appendChild(el('span', { class: 'crumbs__sep', text: '›' }));
-    crumbs.appendChild(el('strong', { text: folderName(state.folder) }));
+    crumbs.appendChild(el('strong', { text: folderName(state.folder), 'data-folder-name': '' }));
   }
 
   /* Ansicht wechseln: Bilder oder Liste (merkt sich der Browser) */
@@ -307,12 +307,18 @@
       state.selected = all.checked ? state.items.map(function (i) { return String(i.id); }) : [];
       renderGrid();
     });
-    var table = el('table', {}, [
-      el('thead', {}, [el('tr', {}, [
-        el('th', { class: 'media-list__check' }, [all]), el('th', { text: '' }), el('th', { text: 'Name' }),
-        el('th', { text: 'Art' }), el('th', { text: 'Grösse' }), el('th', { text: 'Datum' }), el('th', { text: 'Alt-Text' }), el('th', { text: 'Verwendet in' })
-      ])])
-    ]);
+    // Spalten: Kopf, Standardbreite in Pixeln (0 = nimmt den restlichen Platz). Breiten ziehbar, siehe colResize()
+    var cols = [['', 40], ['', 60], ['Name', 220], ['Art', 90], ['Grösse', 90], ['Datum', 110], ['Alt-Text', 90], ['Verwendet in', 0]];
+    var widths = colWidths();
+    var colgroup = el('colgroup', {}, cols.map(function (c, i) {
+      return el('col', { style: (widths[i] || c[1]) ? 'width:' + (widths[i] || c[1]) + 'px' : '' });
+    }));
+    var head = el('tr', {}, cols.map(function (c, i) {
+      var th = el('th', { class: i === 0 ? 'media-list__check' : '' }, i === 0 ? [all] : [el('span', { text: c[0] })]);
+      if (i >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], i, c[1]));
+      return th;
+    }));
+    var table = el('table', {}, [colgroup, el('thead', {}, [head])]);
     var body = el('tbody');
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
@@ -329,7 +335,7 @@
       [
         el('td', { class: 'media-list__check' }, [box]),
         el('td', {}, [item.thumb ? el('img', { class: 'media-list__thumb', src: item.thumb, alt: '', loading: 'lazy' }) : el('span', { class: 'media-list__kind', text: item.name.split('.').pop() })]),
-        el('td', {}, [el('button', { type: 'button', class: 'linkbtn', text: item.name, title: 'Details öffnen', onclick: function () { openDetail(item); } })]),
+        el('td', {}, [el('button', { type: 'button', class: 'linkbtn', text: item.name, title: item.name + ' (Details öffnen)', onclick: function () { openDetail(item); } })]),
         el('td', { text: kindNames[item.kind] || item.kind }),
         el('td', { text: item.size }),
         el('td', { text: item.created }),
@@ -341,6 +347,48 @@
     });
     table.appendChild(body);
     grid.appendChild(table);
+  }
+
+  /*
+   * Listenansicht: Spalten breiter oder schmaler ziehen (Rand rechts im Spaltenkopf). Die Spalte «Verwendet in»
+   * nimmt den Rest. Breiten bleiben in diesem Browser gespeichert; Doppelklick auf den Rand = Standardbreite.
+   */
+  function colWidths() {
+    try { return JSON.parse(localStorage.getItem('cms_media_cols') || '{}') || {}; } catch (e) { return {}; }
+  }
+  function colResize(col, index, standard) {
+    var handle = el('span', { class: 'col-resize', title: 'Ziehen, um die Breite zu ändern (Doppelklick: Standard)', 'aria-hidden': 'true' });
+    var store = function (w) {
+      var all = colWidths();
+      if (w) all[index] = w; else delete all[index];
+      try { localStorage.setItem('cms_media_cols', JSON.stringify(all)); } catch (e) { /* egal */ }
+    };
+    handle.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var startX = e.clientX, startW = col.getBoundingClientRect().width || standard;
+      var width = startW;
+      document.body.classList.add('is-resizing');
+      handle.classList.add('is-active');
+      var move = function (ev) {
+        width = Math.round(Math.max(50, Math.min(600, startW + ev.clientX - startX)));
+        col.style.width = width + 'px';
+      };
+      var up = function () {
+        document.body.classList.remove('is-resizing');
+        handle.classList.remove('is-active');
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        store(width);
+      };
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    });
+    handle.addEventListener('dblclick', function () {
+      col.style.width = standard + 'px';
+      store(0);
+    });
+    return handle;
   }
 
   /* Detailfenster */
@@ -681,12 +729,28 @@
       openFolder(String(res.id));
     }).catch(function (err) { CMS.toast(err.message, 'error'); });
   });
+  // Umbenennen direkt über den Medien: der Name wird zum Textfeld (Enter speichert, Esc bricht ab)
   $('[data-folder-rename]').addEventListener('click', function () {
     var f = state.folders.filter(function (x) { return String(x.id) === state.folder; })[0];
-    if (!f) return;
-    var name = prompt('Neuer Name für den Ordner:', f.name);
-    if (!name || !name.trim()) return;
-    CMS.api('folder_rename', { id: f.id, name: name.trim() }).then(load).catch(function (err) { CMS.toast(err.message, 'error'); });
+    var current = crumbs.querySelector('[data-folder-name]');
+    if (!f || !current) return;
+    var input = el('input', { type: 'text', class: 'crumbs__input', maxlength: '60', value: f.name, 'aria-label': 'Neuer Name für den Ordner' });
+    var done = false;
+    var finish = function (saveIt) {
+      if (done) return;
+      done = true;
+      var name = input.value.trim();
+      if (!saveIt || !name || name === f.name) { renderHead(); return; }
+      CMS.api('folder_rename', { id: f.id, name: name }).then(load).catch(function (err) { CMS.toast(err.message, 'error'); renderHead(); });
+    };
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener('blur', function () { finish(true); });
+    current.replaceWith(input);
+    input.focus();
+    input.select();
   });
   $('[data-folder-delete]').addEventListener('click', function (e) {
     var f = state.folders.filter(function (x) { return String(x.id) === state.folder; })[0];

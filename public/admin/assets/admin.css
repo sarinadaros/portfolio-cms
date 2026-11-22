@@ -1757,6 +1757,29 @@ dialog::backdrop {
   font-weight: 600;
 }
 
+.library__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  min-height: 2.25rem;
+  margin-bottom: 0.8rem;
+}
+
+.library__bar .crumbs {
+  margin-bottom: 0;
+}
+
+.library__bar [hidden] {
+  display: none;
+}
+
+.crumbs__input {
+  width: 16rem;
+  font: inherit;
+  font-weight: 600;
+}
+
 .crumbs__count {
   color: var(--a-muted);
   font-size: 0.9rem;
@@ -2316,8 +2339,13 @@ dialog::backdrop {
 .crop__handle--sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
 .crop__handle--se { right: -7px; bottom: -7px; cursor: nwse-resize; }
 
-/* Listenansicht */
+/* Listenansicht: feste Spaltenbreiten (ziehbar), zu lange Namen enden mit «…»; zu breit = seitlich scrollen */
+.media-list {
+  overflow-x: auto;
+}
+
 .media-list table {
+  table-layout: fixed; /* Breiten aus <colgroup>; sind sie zusammen breiter, wird die Tabelle breiter */
   width: 100%;
   border-collapse: collapse;
   font-size: 0.88rem;
@@ -2340,6 +2368,54 @@ dialog::backdrop {
   padding: 0.35rem 0.6rem;
   border-bottom: 1px solid var(--a-line);
   vertical-align: middle;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-list td.media-list__used {
+  overflow: visible;
+  white-space: normal; /* Ausklapp-Liste «3 Orte» nicht abschneiden */
+}
+
+.media-list td .linkbtn {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media-list th {
+  position: relative;
+}
+
+/* Ziehrand rechts im Spaltenkopf (gleiche Linie wie bei der Seitenleiste) */
+.col-resize {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  z-index: 1;
+}
+
+.col-resize::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  bottom: 20%;
+  left: 3px;
+  width: 2px;
+  background: var(--a-line-strong);
+  opacity: 0.6;
+}
+
+.col-resize:hover::after,
+.col-resize.is-active::after {
+  background: var(--a-accent);
+  opacity: 1;
 }
 
 .media-list tr:last-child td {

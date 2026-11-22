@@ -91,8 +91,9 @@ function admin_sidebar(string $active): void
             . '<span class="dot dot--' . e($e['status']) . '" title="' . ($e['status'] === 'published' ? 'Veröffentlicht' : 'Entwurf') . '"></span>'
             . '<span class="sidebar__label">' . e($title) . '</span></a></li>';
     };
-    // Gruppe «Seiten» / «Projekte» auf- und zuklappen (Zustand merkt sich admin.js)
-    $toggle = fn (string $key, string $label) => '<button type="button" class="sidebar__toggle" aria-expanded="true" aria-controls="sidebar-' . $key . '" data-group-toggle="' . $key . '">'
+    // Gruppe «Seiten» / «Projekte» auf- und zuklappen (Zustand merkt sich admin.js).
+    // $open = Standard, solange noch nichts gespeichert ist («Projekte» startet zugeklappt).
+    $toggle = fn (string $key, string $label, bool $open = true) => '<button type="button" class="sidebar__toggle" aria-expanded="' . ($open ? 'true' : 'false') . '" aria-controls="sidebar-' . $key . '" data-group-toggle="' . $key . '">'
         . '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>' . e($label) . '</button>';
     $link = fn (string $key, string $href, string $label) => '<a href="' . e(url($href)) . '"' . ($active === $key ? ' aria-current="page"' : '') . '>' . e($label) . '</a>';
     ?>
@@ -116,7 +117,7 @@ function admin_sidebar(string $active): void
 
     <div class="sidebar__group">
       <div class="sidebar__group-head">
-        <?= $toggle('projects', 'Projekte') ?>
+        <?= $toggle('projects', 'Projekte', false) ?>
         <?php // «+ Neu» klappt die Vorlagen auf; ein Klick legt das Projekt an und öffnet den Editor ?>
         <details class="sidebar__new" data-close-outside>
           <summary class="sidebar__add" title="Neues Projekt">+ Neu</summary>
@@ -131,7 +132,7 @@ function admin_sidebar(string $active): void
           </form>
         </details>
       </div>
-      <div id="sidebar-projects">
+      <div id="sidebar-projects" hidden>
         <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
         <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>
       </div>

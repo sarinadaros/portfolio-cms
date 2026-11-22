@@ -6,13 +6,12 @@ require_login();
 admin_head('Mediathek', 'media');
 ?>
 <div class="library" data-library>
-  <?php // Umschalter: «Ordner» zeigt alle Ordner als Kacheln (ein Klick öffnet), «Alle Medien» alle Dateien. Daneben der Pfad. ?>
+  <?php // Umschalter: «Ordner» zeigt alle Ordner als Kacheln (ein Klick öffnet), «Alle Medien» alle Dateien ?>
   <div class="library__head">
     <span class="mode-switch" role="group" aria-label="Ansicht der Mediathek">
       <button type="button" data-mode="folders">Ordner</button>
       <button type="button" data-mode="all">Alle Medien</button>
     </span>
-    <nav class="crumbs" aria-label="Pfad" data-crumbs></nav>
   </div>
 
   <?php // Werkzeuge: links «Finden», rechts «Aktionen» ?>
@@ -43,10 +42,6 @@ admin_head('Mediathek', 'media');
         <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required aria-label="Name des neuen Ordners">
         <button class="btn btn--small" type="submit">Anlegen</button>
       </form>
-      <span data-folder-tools hidden class="row">
-        <button type="button" class="btn btn--small btn--ghost" data-folder-rename>Ordner umbenennen</button>
-        <button type="button" class="btn btn--small btn--ghost btn--danger" data-folder-delete>Ordner löschen</button>
-      </span>
       <span class="view-switch" role="group" aria-label="Ansicht">
         <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
         <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
@@ -71,6 +66,14 @@ admin_head('Mediathek', 'media');
   <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
 
   <section>
+    <?php // Direkt über den Medien: Pfad «Alle Ordner › Name» mit Umbenennen und Löschen (bzw. Anzahl) ?>
+    <div class="library__bar">
+      <nav class="crumbs" aria-label="Pfad" data-crumbs></nav>
+      <span data-folder-tools hidden class="row">
+        <button type="button" class="btn btn--small btn--ghost" data-folder-rename>Umbenennen</button>
+        <button type="button" class="btn btn--small btn--ghost btn--danger" data-folder-delete>Ordner löschen</button>
+      </span>
+    </div>
     <div class="uploads-progress" data-progress></div>
     <div class="grid" data-grid></div>
     <p class="hint">Oranger Punkt = Alt-Text fehlt. Mehrere Dateien verschieben oder löschen: Kästchen anklicken (mit Shift einen ganzen Bereich), dann oben einen Ordner wählen. Verschieben geht auch durch Ziehen auf einen Ordner.</p>
