@@ -948,4 +948,25 @@
       startX = null;
     });
   }
+
+  /* Handy und Tablet (ohne Maus): Projektkacheln wie zwei Klicks. Erstes Antippen zeigt den Titel
+     in der Akzentfarbe (Klasse «is-tapped», sieht aus wie das Darüberfahren), zweites Antippen öffnet das Projekt.
+     Antippen woanders blendet den Titel wieder aus. Die Kachel «Dein Projekt?» öffnet sofort. */
+  if (window.matchMedia('(hover: none)').matches) {
+    var tapped = null;
+    document.addEventListener('click', function (e) {
+      var tile = e.target.closest('.collage__item:not(.collage__item--cta), .gallery__item--link');
+      if (tile && tile !== tapped) {
+        e.preventDefault();
+        if (tapped) tapped.classList.remove('is-tapped');
+        tapped = tile;
+        tile.classList.add('is-tapped');
+        return;
+      }
+      if (!tile && tapped) {
+        tapped.classList.remove('is-tapped');
+        tapped = null;
+      }
+    });
+  }
 })();

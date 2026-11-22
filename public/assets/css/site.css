@@ -1067,6 +1067,7 @@ figcaption,
 }
 
 .gallery__item--link:hover .gallery__label,
+.gallery__item--link.is-tapped .gallery__label,
 .gallery__item--link:focus-visible .gallery__label {
   opacity: 1;
 }
@@ -1339,7 +1340,8 @@ figcaption,
   opacity: 1;
 }
 
-.gallery--titles-below .gallery__item--link:hover .gallery__label {
+.gallery--titles-below .gallery__item--link:hover .gallery__label,
+.gallery--titles-below .gallery__item--link.is-tapped .gallery__label {
   color: var(--link);
 }
 
@@ -2144,6 +2146,7 @@ figcaption,
 
 /* Beim Darüberfahren rund 1.25-mal so hoch (dezent, bleibt leicht quer), die anderen derselben Spalte geben den Platz ab */
 .collage__item:hover,
+.collage__item.is-tapped,
 .collage__item:focus-visible {
   flex-grow: calc(var(--g, 1) * 1.25);
 }
@@ -2237,11 +2240,13 @@ figcaption,
 
 
 .collage__item:hover .collage__media::after,
+.collage__item.is-tapped .collage__media::after,
 .collage__item:focus-visible .collage__media::after {
   opacity: 1;
 }
 
 .collage__item:hover .collage__label,
+.collage__item.is-tapped .collage__label,
 .collage__item:focus-visible .collage__label {
   color: var(--bg); /* sonst nimmt der Link beim Darüberfahren die Farbe «Link» an – gleich wie die Fläche */
   opacity: 1;
