@@ -757,18 +757,31 @@ input[type="color"] {
   padding: 0;
 }
 
-.list__row {
+/* Alle Zeilen einer Liste teilen sich dieselben Spalten (subgrid): «Online», Datum und ✕ stehen genau untereinander,
+   auch wenn Titel und Kategorien unterschiedlich lang sind */
+.list[data-sortable] {
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto;
+  column-gap: 0.9rem;
+}
+
+.list[data-sortable="page"] {
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+}
+
+.list__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 0.9rem;
   padding: 0.55rem 0.4rem;
   border-top: 1px solid var(--a-line);
   background: var(--a-panel);
 }
 
-.list[data-sortable="page"] .list__row {
-  grid-template-columns: auto minmax(0, 1fr) auto auto auto auto;
+.list__row .badge {
+  justify-self: start;
+  white-space: nowrap;
 }
 
 .list__row:first-child {
@@ -2462,6 +2475,11 @@ dialog::backdrop {
   color: var(--a-muted);
 }
 
+/* Ordner in der Liste: Symbol mittig in derselben 40-px-Box wie die Vorschaubilder */
+.media-list__kind--folder {
+  background: none;
+}
+
 .media-list .linkbtn {
   text-align: left;
   overflow-wrap: anywhere; /* lange Dateinamen brechen um statt abgeschnitten zu werden */
@@ -2716,8 +2734,8 @@ dialog::backdrop {
     display: none;
   }
 
-  .list__row,
-  .list[data-sortable="page"] .list__row {
+  .list[data-sortable],
+  .list[data-sortable="page"] {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
 

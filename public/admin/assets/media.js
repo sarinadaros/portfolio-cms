@@ -322,7 +322,7 @@
     var body = el('tbody');
     folders.forEach(function (f) {
       var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
-        el('td'), el('td', {}, [el('span', { class: 'folder-icon folder-icon--small' })]),
+        el('td'), el('td', {}, [el('span', { class: 'media-list__kind media-list__kind--folder' }, [el('span', { class: 'folder-icon folder-icon--small' })])]),
         el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
       folderOpeners(row, f);
