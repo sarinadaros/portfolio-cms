@@ -1726,11 +1726,40 @@ dialog::backdrop {
 /* Mediathek */
 
 .library {
-  display: grid;
-  /* Ordnerliste so breit wie der längste Ordnername (mindestens 9 rem), Rest für die Dateien */
-  grid-template-columns: var(--lib-side, minmax(9rem, max-content)) minmax(0, 1fr); /* Breite links ziehbar (admin.js) */
-  gap: 1.25rem;
-  align-items: start;
+  display: block; /* einspaltig: oben Umschalter und Werkzeuge, darunter die Dateien */
+}
+
+/* Umschalter «Ordner | Alle Medien» (gleiche Form wie der Umschalter Bilder / Liste, aber mit Text) */
+.mode-switch {
+  display: inline-flex;
+  border: 1px solid var(--a-line-strong);
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.mode-switch button {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.4rem 0.9rem;
+  border: 0;
+  background: none;
+  color: var(--a-muted);
+  cursor: pointer;
+}
+
+.mode-switch button + button {
+  border-left: 1px solid var(--a-line-strong);
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--a-accent-soft);
+  color: var(--a-accent);
+  font-weight: 600;
+}
+
+.crumbs__count {
+  color: var(--a-muted);
+  font-size: 0.9rem;
 }
 
 .folders {
@@ -1770,9 +1799,10 @@ dialog::backdrop {
 
 .library__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin-bottom: 0.8rem;
+  gap: 0.6rem 1.25rem;
+  margin-bottom: 1.25rem;
 }
 
 .library__head .crumbs {
@@ -1935,9 +1965,21 @@ dialog::backdrop {
 .lib-toolbar {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  justify-content: space-between; /* links «Finden», rechts «Aktionen» */
+  gap: 0.8rem 2rem;
   align-items: center;
   margin-bottom: 1rem;
+}
+
+.lib-toolbar__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.lib-toolbar__group [hidden] {
+  display: none;
 }
 
 .lib-toolbar input[type="search"] {
@@ -2224,6 +2266,55 @@ dialog::backdrop {
   outline: 2px dashed var(--a-accent);
   outline-offset: -2px;
 }
+
+/* Zuschneiden (Mediathek): Bild mit verschiebbarem Rahmen, ausserhalb abgedunkelt */
+.crop__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.crop__size {
+  margin: 0;
+}
+
+.crop__stage {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+  overflow: hidden;
+  touch-action: none; /* Ziehen mit dem Finger verschiebt den Rahmen, nicht die Seite */
+  user-select: none;
+}
+
+.crop__stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 65vh;
+}
+
+.crop__box {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  outline: 1px solid #fff;
+  cursor: move;
+}
+
+.crop__handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #fff;
+  border: 1px solid var(--a-accent);
+}
+
+.crop__handle--nw { left: -7px; top: -7px; cursor: nwse-resize; }
+.crop__handle--ne { right: -7px; top: -7px; cursor: nesw-resize; }
+.crop__handle--sw { left: -7px; bottom: -7px; cursor: nesw-resize; }
+.crop__handle--se { right: -7px; bottom: -7px; cursor: nwse-resize; }
 
 /* Listenansicht */
 .media-list table {

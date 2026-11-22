@@ -220,6 +220,8 @@ function t(string $key): string
         'client' => ['de' => 'Kunde', 'en' => 'Client'],
         'categories' => ['de' => 'Kategorie', 'en' => 'Category'],
         'play_video' => ['de' => 'Video abspielen', 'en' => 'Play video'],
+        'sound_on' => ['de' => 'Ton einschalten', 'en' => 'Turn sound on'],
+        'sound_off' => ['de' => 'Ton ausschalten', 'en' => 'Turn sound off'],
         'to_project' => ['de' => 'Zum Projekt', 'en' => 'View project'],
         'contact' => ['de' => 'Kontakt', 'en' => 'Contact'],
         'contact_name' => ['de' => 'Name', 'en' => 'Name'],

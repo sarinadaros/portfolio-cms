@@ -913,6 +913,52 @@ figcaption,
   margin-top: 0.75rem;
 }
 
+/* Loop-Video mit Ton-Knopf unten rechts (Lautsprecher: durchgestrichen = ohne Ton, mit Wellen = Ton an) */
+.video-sound {
+  position: relative;
+}
+
+.video-sound__btn {
+  position: absolute;
+  right: var(--space-s);
+  bottom: var(--space-s);
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.2s ease;
+}
+
+.video-sound__btn:hover,
+.video-sound__btn:focus-visible {
+  opacity: 1;
+}
+
+.video-sound__btn[hidden] {
+  display: none;
+}
+
+.video-sound__btn svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.video-sound__btn .video-sound__on,
+.video-sound__btn[aria-pressed="true"] .video-sound__off {
+  display: none;
+}
+
+.video-sound__btn[aria-pressed="true"] .video-sound__on {
+  display: inline;
+}
+
 .w-full .media figcaption {
   padding-inline: var(--gutter);
 }

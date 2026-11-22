@@ -1199,7 +1199,19 @@ function render_video(array $d): string
     if ($poster) {
         $attrs .= ' poster="' . e(media_src($poster, 1600)) . '"';
     }
-    return '<figure class="media"><video src="' . e($src) . '"' . $attrs . '></video>' . figcaption($d) . '</figure>';
+    $video = '<video src="' . e($src) . '"' . $attrs . '></video>';
+    if (!empty($d['loop'])) {
+        // Loop startet ohne Ton (Browser erlauben automatisches Abspielen nur so). Knopf unten rechts schaltet
+        // den Ton ein und aus (site.js). Ohne JavaScript bleibt er versteckt.
+        $video = '<div class="video-sound">' . $video
+            . '<button type="button" class="video-sound__btn" data-video-sound hidden aria-pressed="false"'
+            . ' data-on="' . e(t('sound_on')) . '" data-off="' . e(t('sound_off')) . '" aria-label="' . e(t('sound_on')) . '">'
+            . '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>'
+            . '<path class="video-sound__off" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6"/>'
+            . '<path class="video-sound__on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>'
+            . '</button></div>';
+    }
+    return '<figure class="media">' . $video . figcaption($d) . '</figure>';
 }
 
 /** Neuer, leerer Einleitungs-Block (steht bei neuen Seiten und Projekten automatisch zuoberst) */

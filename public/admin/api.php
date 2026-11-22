@@ -10,7 +10,7 @@ $action = (string) ($_GET['action'] ?? '');
 $isPost = $_SERVER['REQUEST_METHOD'] === 'POST';
 if ($isPost) {
     csrf_check();
-} elseif (!in_array($action, ['media_list', 'media_usage', 'search'], true)) {
+} elseif (!in_array($action, ['media_list', 'media_usage', 'search', 'media_original'], true)) {
     // Alles, was etwas verändert, nur per POST (mit CSRF-Prüfung)
     json_out(['error' => 'Nur per POST erlaubt.'], 405);
 }
@@ -159,6 +159,31 @@ try {
                 }
             }
             json_out(['groups' => $out]);
+
+        case 'media_crop':
+            $m = media_crop((int) ($_POST['id'] ?? 0), (int) ($_POST['x'] ?? 0), (int) ($_POST['y'] ?? 0), (int) ($_POST['w'] ?? 0), (int) ($_POST['h'] ?? 0));
+            json_out(['item' => media_for_js($m)]);
+
+        case 'media_crop_reset':
+            $m = media_crop_reset((int) ($_POST['id'] ?? 0));
+            json_out(['item' => media_for_js($m)]);
+
+        case 'media_original':
+            // Original eines Bildes (zugeschnitten: das aufbewahrte, sonst die Datei selbst), zum Zuschneiden
+            // und für «Original herunterladen». Nur angemeldet (Prüfung oben).
+            $m = media_get((int) ($_GET['id'] ?? 0));
+            if (!$m) {
+                json_out(['error' => 'Datei nicht gefunden.'], 404);
+            }
+            $path = media_original_path($m) ?? upload_path($m['filename']);
+            header('Content-Type: ' . $m['mime']);
+            header('X-Content-Type-Options: nosniff');
+            header('Cache-Control: private, no-store');
+            if (!empty($_GET['download'])) {
+                header('Content-Disposition: attachment; filename="' . str_replace(['"', '\\', "\r", "\n"], '', $m['original_name']) . '"');
+            }
+            readfile($path);
+            exit;
 
         case 'media_usage':
             json_out(['usage' => media_usage((int) ($_GET['id'] ?? 0))]);

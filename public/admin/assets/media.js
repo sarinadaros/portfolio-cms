@@ -4,41 +4,40 @@
   var CMS = window.CMS;
   var el = CMS.el;
   var lib = document.querySelector('[data-library]');
-
-  /* Ordnerliste links zu- und aufklappen; der Zustand bleibt in diesem Browser gespeichert */
-  var sideToggle = document.querySelector('[data-library-toggle]');
-  if (sideToggle && lib) {
-    var setSide = function (open) {
-      lib.classList.toggle('is-collapsed', !open);
-      document.getElementById('library-folders').hidden = !open;
-      sideToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-    };
-    try { if (localStorage.getItem('cms_media_side') === 'closed') setSide(false); } catch (e) { /* offen lassen */ }
-    sideToggle.addEventListener('click', function () {
-      var open = lib.classList.contains('is-collapsed');
-      setSide(open);
-      try { localStorage.setItem('cms_media_side', open ? 'open' : 'closed'); } catch (e) { /* egal */ }
-    });
-  }
   if (!lib) return;
 
-  // folder: 'none' = Hauptebene «Mediathek» (Ordner als Kacheln + Dateien ohne Ordner), 'all' = alle Dateien, sonst Ordner-Nummer
-  var state = { folder: 'none', kind: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
-  // Sortierung merkt sich der Browser (Standard: neueste zuerst)
-  try { state.sort = localStorage.getItem('cms_media_sort') || 'new'; } catch (e) { /* Standard */ }
+  /*
+   * Zwei Ansichten (Umschalter oben, merkt sich der Browser):
+   * mode 'folders' = Ordner als Kacheln; folder 'root' = Übersicht, 'none' = Dateien ohne Ordner, sonst Ordner-Nummer
+   * mode 'all'     = alle Dateien auf einmal
+   * status: Filter 'all', 'noalt' (Alt-Text fehlt) oder 'unused' (nicht verwendet)
+   */
+  var state = { mode: 'folders', folder: 'root', kind: 'all', status: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
+  try {
+    state.sort = localStorage.getItem('cms_media_sort') || 'new';
+    state.mode = localStorage.getItem('cms_media_mode') === 'all' ? 'all' : 'folders';
+  } catch (e) { /* Standard */ }
   var view = 'grid';
   try { view = localStorage.getItem('cms_media_view') === 'list' ? 'list' : 'grid'; } catch (e) { /* ohne Speicher: Bilder */ }
   var $ = function (sel) { return lib.querySelector(sel); };
-  var foldersBox = $('[data-folders]');
   var grid = $('[data-grid]');
   var crumbs = $('[data-crumbs]');
   var fileInput = $('[data-file]');
   var progress = $('[data-progress]');
   var dropzone = $('[data-dropzone]');
 
+  // Wird gerade gesucht oder gefiltert? Dann zeigt auch die Ordner-Übersicht passende Dateien aus allen Ordnern.
+  var searching = function () { return state.q !== '' || state.status !== 'all'; };
+  var atRoot = function () { return state.mode === 'folders' && state.folder === 'root'; };
+
   function load() {
-    return CMS.api('media_list', { folder: state.folder, kind: state.kind, q: state.q, sort: state.sort }, 'GET').then(function (res) {
-      state.items = res.items;
+    var folder = state.mode === 'all' || (atRoot() && searching()) ? 'all' : (state.folder === 'root' ? 'none' : state.folder);
+    return CMS.api('media_list', { folder: folder, kind: state.kind, q: state.q, sort: state.sort }, 'GET').then(function (res) {
+      // In der Ordner-Übersicht (ohne Suche) nur Ordner, keine Dateien
+      var items = atRoot() && !searching() ? [] : res.items;
+      if (state.status === 'noalt') items = items.filter(function (i) { return i.kind === 'image' && !i.alt.de; });
+      if (state.status === 'unused') items = items.filter(function (i) { return !(i.usage || []).length; });
+      state.items = items;
       // Ordner wie die Dateien sortieren: nach dem Datum, an dem zuletzt etwas hineingeladen wurde
       // (leere Ordner nach Erstellung), oder Name A–Z
       var stamp = function (f) { return (f.added || '') + '|' + String(f.id).padStart(8, '0'); };
@@ -49,19 +48,31 @@
       state.total = res.total;
       state.unfiled = res.unfiled;
       res.items.forEach(function (i) { CMS.media[i.id] = i; });
-      renderFolders();
+      renderHead();
       renderGrid();
     }).catch(function (err) { CMS.toast(err.message, 'error'); });
   }
 
   function openFolder(value) {
+    state.mode = 'folders';
     state.folder = value;
     state.selected = [];
     state.last = null;
     load();
   }
 
-  // Dateien auf einen Ordner ziehen = verschieben (Ordner links, Ordner-Kachel, Ordner-Zeile)
+  // Umschalter «Ordner | Alle Medien»
+  lib.querySelectorAll('[data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.mode = b.getAttribute('data-mode');
+      state.folder = 'root';
+      state.selected = [];
+      try { localStorage.setItem('cms_media_mode', state.mode); } catch (e) { /* egal */ }
+      load();
+    });
+  });
+
+  // Dateien auf einen Ordner ziehen = verschieben (Ordner-Kachel, Ordner-Zeile)
   function dropTarget(node, value, name) {
     node.addEventListener('dragover', function (e) {
       if (Array.prototype.indexOf.call(e.dataTransfer.types, 'application/x-media') === -1) return;
@@ -78,41 +89,33 @@
     });
   }
 
-  function folderButton(value, name, count) {
-    // Eine kleine Textzeile pro Ordner: Name (zu lange Namen enden mit «…», ganzer Name beim Darüberfahren), Anzahl
-    var b = el('button', { type: 'button', class: state.folder === value ? 'is-active' : '', 'data-folder': value, title: name }, [
-      el('span', { class: 'folders__name', text: name }),
-      el('span', { class: 'folders__count', text: String(count) })
-    ]);
-    b.addEventListener('click', function () { openFolder(value); });
-    if (value !== 'all') dropTarget(b, value, name);
-    return b;
-  }
-
   function folderName(value) {
+    if (value === 'none') return 'Ohne Ordner';
     var f = state.folders.filter(function (x) { return String(x.id) === value; })[0];
     return f ? f.name : '';
   }
 
-  function renderFolders() {
-    foldersBox.innerHTML = '';
-    foldersBox.appendChild(folderButton('none', 'Mediathek', state.unfiled));
-    foldersBox.appendChild(folderButton('all', 'Alle Dateien', state.total));
-    if (state.folders.length) foldersBox.appendChild(el('div', { class: 'folders__head', text: 'Ordner' }));
-    state.folders.forEach(function (f) {
-      foldersBox.appendChild(folderButton(String(f.id), f.name, f.count));
+  // Umschalter, Pfad («Ordner › Name») und passende Knöpfe
+  function renderHead() {
+    lib.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-mode') === state.mode ? 'true' : 'false');
     });
-    $('[data-folder-tools]').hidden = !/^\d+$/.test(state.folder);
+    $('[data-folder-tools]').hidden = !(state.mode === 'folders' && /^\d+$/.test(state.folder));
+    $('[data-folder-new]').hidden = !atRoot();
+    if (!atRoot()) $('[data-folder-form]').hidden = true;
 
-    // Pfad wie im Finder: «Mediathek › Ordner»
     crumbs.innerHTML = '';
-    var home = el('button', { type: 'button', class: 'crumbs__link', text: 'Mediathek', onclick: function () { openFolder('none'); } });
-    dropTarget(home, 'none', 'Mediathek');
-    crumbs.appendChild(home);
-    if (state.folder !== 'none') {
-      crumbs.appendChild(el('span', { class: 'crumbs__sep', text: '›' }));
-      crumbs.appendChild(el('strong', { text: state.folder === 'all' ? 'Alle Dateien' : folderName(state.folder) }));
+    if (state.mode === 'all') {
+      crumbs.appendChild(el('span', { class: 'crumbs__count', text: count(state.total) }));
+      return;
     }
+    if (state.folder === 'root') {
+      crumbs.appendChild(el('span', { class: 'crumbs__count', text: state.folders.length + ' Ordner' }));
+      return;
+    }
+    crumbs.appendChild(el('button', { type: 'button', class: 'crumbs__link', text: 'Alle Ordner', onclick: function () { openFolder('root'); } }));
+    crumbs.appendChild(el('span', { class: 'crumbs__sep', text: '›' }));
+    crumbs.appendChild(el('strong', { text: folderName(state.folder) }));
   }
 
   /* Ansicht wechseln: Bilder oder Liste (merkt sich der Browser) */
@@ -143,14 +146,14 @@
     $('[data-select-count]').textContent = n + (n === 1 ? ' Datei ausgewählt' : ' Dateien ausgewählt');
     moveSelect.innerHTML = '';
     moveSelect.appendChild(el('option', { value: '', text: 'Verschieben nach …' }));
-    moveSelect.appendChild(el('option', { value: 'none', text: 'Mediathek (ohne Ordner)' }));
+    moveSelect.appendChild(el('option', { value: 'none', text: 'Ohne Ordner' }));
     state.folders.forEach(function (f) { moveSelect.appendChild(el('option', { value: String(f.id), text: f.name })); });
   }
 
   moveSelect.addEventListener('change', function () {
     var value = moveSelect.value;
     if (!value) return;
-    var name = value === 'none' ? 'Mediathek' : moveSelect.options[moveSelect.selectedIndex].text;
+    var name = value === 'none' ? 'Ohne Ordner' : moveSelect.options[moveSelect.selectedIndex].text;
     moveTo(state.selected.slice(), value === 'none' ? '' : value, name);
   });
   $('[data-select-all]').addEventListener('click', function () {
@@ -218,13 +221,17 @@
     });
   }
 
-  // Ordner auf der Hauptebene: Doppelklick öffnet (mit der Tastatur: Enter)
+  // Ordner-Kachel oder -Zeile: ein Klick öffnet (mit der Tastatur: Enter)
   function folderOpeners(node, f) {
-    node.addEventListener('dblclick', function () { openFolder(String(f.id)); });
+    node.addEventListener('click', function () { openFolder(String(f.id)); });
     node.addEventListener('keydown', function (e) { if (e.key === 'Enter') openFolder(String(f.id)); });
     dropTarget(node, String(f.id), f.name);
   }
-  var showFolders = function () { return state.folder === 'none' && !state.q; };
+  // In der Ordner-Übersicht: alle Ordner und zuletzt «Ohne Ordner» (Dateien, die in keinem Ordner sind)
+  var showFolders = function () {
+    if (!atRoot() || searching()) return [];
+    return state.folders.concat(state.unfiled ? [{ id: 'none', name: 'Ohne Ordner', count: state.unfiled }] : []);
+  };
   var count = function (n) { return n + (n === 1 ? ' Datei' : ' Dateien'); };
 
   function renderGrid() {
@@ -236,10 +243,10 @@
     var visible = state.items.map(function (i) { return String(i.id); });
     state.selected = state.selected.filter(function (id) { return visible.indexOf(id) !== -1; });
     renderSelectBar();
-    var folders = showFolders() ? state.folders : [];
+    var folders = showFolders();
     if (!state.items.length && !folders.length) {
       grid.className = 'grid';
-      grid.appendChild(el('p', { class: 'empty', text: state.q ? 'Nichts gefunden.' : 'Hier ist noch nichts.' }));
+      grid.appendChild(el('p', { class: 'empty', text: searching() ? 'Nichts gefunden.' : 'Hier ist noch nichts.' }));
       return;
     }
     if (view === 'list') renderList(folders); else renderTiles(folders);
@@ -248,7 +255,7 @@
   function renderTiles(folders) {
     grid.className = 'grid';
     folders.forEach(function (f) {
-      var t = el('button', { type: 'button', class: 'tile tile--folder', title: 'Doppelklick öffnet den Ordner' }, [
+      var t = el('button', { type: 'button', class: 'tile tile--folder', title: 'Ordner öffnen' }, [
         el('span', { class: 'tile__img' }, [el('span', { class: 'folder-icon' })]),
         el('span', { class: 'tile__name', text: f.name + ' · ' + count(f.count) })
       ]);
@@ -308,7 +315,7 @@
     ]);
     var body = el('tbody');
     folders.forEach(function (f) {
-      var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Doppelklick öffnet den Ordner' }, [
+      var row = el('tr', { class: 'media-list__folder', tabindex: '0', title: 'Ordner öffnen' }, [
         el('td'), el('td', {}, [el('span', { class: 'folder-icon folder-icon--small' })]),
         el('td', {}, [el('strong', { text: f.name })]), el('td', { text: 'Ordner' }), el('td', { text: count(f.count) }), el('td'), el('td'), el('td')
       ]);
@@ -378,7 +385,7 @@
     }
 
     var folderSelect = el('select');
-    folderSelect.appendChild(el('option', { value: '', text: 'Mediathek (ohne Ordner)' }));
+    folderSelect.appendChild(el('option', { value: '', text: 'Ohne Ordner' }));
     state.folders.forEach(function (f) { folderSelect.appendChild(el('option', { value: String(f.id), text: f.name })); });
     folderSelect.value = item.folder_id ? String(item.folder_id) : '';
     folderSelect.addEventListener('change', function () {
@@ -423,8 +430,21 @@
             });
           } }),
           el('span', { style: 'flex:1' }),
-          // Originaldatei unverändert herunterladen (gleiche Qualität wie beim Hochladen), mit dem ursprünglichen Namen
-          el('a', { class: 'btn', href: item.url, download: item.name || '', text: 'Original herunterladen' }),
+          // Zugeschnitten: zurück zum Original (gleiche Datei, überall auf der Website)
+          item.cropped ? el('button', { type: 'button', class: 'btn btn--ghost', text: 'Auf Original zurücksetzen', onclick: function (e) {
+            CMS.confirmInline(e.currentTarget, 'Zuschnitt verwerfen und das Original wiederherstellen?', function () {
+              CMS.api('media_crop_reset', { id: item.id }).then(function (res) {
+                CMS.toast('Original wiederhergestellt');
+                reopen(res.item);
+              }).catch(function (err) { CMS.toast(err.message, 'error'); });
+            });
+          } }) : null,
+          item.croppable ? el('button', { type: 'button', class: 'btn', text: 'Zuschneiden', onclick: function () {
+            openCrop(item, reopen);
+          } }) : null,
+          // Originaldatei unverändert herunterladen (gleiche Qualität wie beim Hochladen, bei zugeschnittenen
+          // Bildern das aufbewahrte Original), mit dem ursprünglichen Namen
+          el('a', { class: 'btn', href: item.kind === 'image' ? originalUrl(item, true) : item.url, download: item.name || '', text: 'Original herunterladen' }),
           el('button', { type: 'button', class: 'btn btn--primary', text: 'Fertig', onclick: function () { dialog.close(); } })
         ])
       ])
@@ -432,6 +452,12 @@
     dialog.addEventListener('close', function () { dialog.remove(); load(); });
     document.body.appendChild(dialog);
     dialog.showModal();
+    // Nach Zuschneiden oder Zurücksetzen: Fenster mit dem neuen Bild neu öffnen
+    var reopen = function (fresh) {
+      CMS.media[fresh.id] = fresh;
+      dialog.close();
+      openDetail(fresh);
+    };
 
     CMS.api('media_usage', { id: item.id }, 'GET').then(function (res) {
       usage.setAttribute('data-count', String(res.usage.length));
@@ -443,6 +469,150 @@
       usage.appendChild(document.createTextNode('Verwendet in: '));
       usage.appendChild(usageField(res.usage));
     });
+  }
+
+  /* Adresse des Originals (nur angemeldet, über api.php); ?t= damit der Browser nach Änderungen neu lädt */
+  function originalUrl(item, download) {
+    return CMS.base + '/admin/api.php?action=media_original&id=' + item.id + (download ? '&download=1' : '') + '&t=' + Date.now();
+  }
+
+  /*
+   * Zuschneiden: Rahmen auf dem Original verschieben (in den Rahmen klicken und ziehen) oder an den Ecken
+   * grösser und kleiner ziehen. Format frei oder fest. Der Rahmen wird in Anteilen des Bildes gerechnet
+   * (0 bis 1), beim Speichern in Pixel des Originals umgerechnet.
+   */
+  function openCrop(item, done) {
+    var img = el('img', { src: originalUrl(item, false), alt: '', draggable: false });
+    var box = el('div', { class: 'crop__box' }, ['nw', 'ne', 'sw', 'se'].map(function (c) {
+      return el('span', { class: 'crop__handle crop__handle--' + c, 'data-corner': c });
+    }));
+    var stage = el('div', { class: 'crop__stage' }, [img, box]);
+    var sizeNote = el('span', { class: 'hint crop__size' });
+    var r = { x: 0, y: 0, w: 1, h: 1 }; // Rahmen in Anteilen
+    var ratio = 0; // 0 = frei, sonst Breite / Höhe
+    var natW = 0, natH = 0;
+
+    var draw = function () {
+      box.style.left = (r.x * 100) + '%';
+      box.style.top = (r.y * 100) + '%';
+      box.style.width = (r.w * 100) + '%';
+      box.style.height = (r.h * 100) + '%';
+      sizeNote.textContent = Math.round(r.w * natW) + ' × ' + Math.round(r.h * natH) + ' px';
+    };
+    // Festes Format: möglichst grosser Rahmen in der Mitte des bisherigen
+    var applyRatio = function () {
+      if (!ratio || !natW) return;
+      var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      var w = r.w, h = w * natW / natH / ratio;
+      if (h > r.h) { h = r.h; w = h * natH / natW * ratio; }
+      if (h > 1) { h = 1; w = natH / natW * ratio; }
+      if (w > 1) { w = 1; h = natW / natH / ratio; }
+      r = { x: Math.min(Math.max(0, cx - w / 2), 1 - w), y: Math.min(Math.max(0, cy - h / 2), 1 - h), w: w, h: h };
+      draw();
+    };
+
+    var ratios = [['Frei', 0], ['1:1', 1], ['4:5', 4 / 5], ['3:2', 3 / 2], ['16:9', 16 / 9]];
+    var ratioBtns = ratios.map(function (rt) {
+      var b = el('button', { type: 'button', text: rt[0], 'aria-pressed': rt[1] === 0 ? 'true' : 'false' });
+      b.addEventListener('click', function () {
+        ratio = rt[1];
+        ratioBtns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        applyRatio();
+      });
+      return b;
+    });
+    var reset = el('button', { type: 'button', class: 'btn btn--small btn--ghost', text: 'Ganzes Bild', onclick: function () {
+      r = { x: 0, y: 0, w: 1, h: 1 };
+      applyRatio();
+      draw();
+    } });
+
+    img.addEventListener('load', function () {
+      natW = img.naturalWidth;
+      natH = img.naturalHeight;
+      draw();
+    });
+
+    // Ziehen mit Maus, Stift oder Finger
+    var drag = null;
+    stage.addEventListener('pointerdown', function (e) {
+      if (!natW || !e.target.closest('.crop__box')) return;
+      e.preventDefault();
+      stage.setPointerCapture(e.pointerId);
+      drag = { corner: e.target.getAttribute('data-corner'), sx: e.clientX, sy: e.clientY, start: { x: r.x, y: r.y, w: r.w, h: r.h } };
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!drag) return;
+      var rect = img.getBoundingClientRect();
+      var dx = (e.clientX - drag.sx) / rect.width, dy = (e.clientY - drag.sy) / rect.height;
+      var s = drag.start, min = 0.03;
+      if (!drag.corner) {
+        r.x = Math.min(Math.max(0, s.x + dx), 1 - s.w);
+        r.y = Math.min(Math.max(0, s.y + dy), 1 - s.h);
+      } else {
+        // Die gegenüberliegende Ecke bleibt stehen
+        var left = drag.corner.indexOf('w') !== -1, top = drag.corner.indexOf('n') !== -1;
+        var fx = left ? s.x + s.w : s.x, fy = top ? s.y + s.h : s.y;
+        var w = Math.max(min, left ? s.w - dx : s.w + dx);
+        var h = Math.max(min, top ? s.h - dy : s.h + dy);
+        w = Math.min(w, left ? fx : 1 - fx);
+        h = Math.min(h, top ? fy : 1 - fy);
+        if (ratio) {
+          // Höhe folgt der Breite; passt sie nicht, folgt die Breite der Höhe
+          var hr = w * natW / natH / ratio;
+          if (hr > (top ? fy : 1 - fy)) { hr = top ? fy : 1 - fy; w = hr * natH / natW * ratio; }
+          h = hr;
+        }
+        r = { x: left ? fx - w : fx, y: top ? fy - h : fy, w: w, h: h };
+      }
+      draw();
+    });
+    var stop = function () { drag = null; };
+    stage.addEventListener('pointerup', stop);
+    stage.addEventListener('pointercancel', stop);
+
+    var saveBtn = el('button', { type: 'button', class: 'btn btn--primary', text: 'Zuschnitt speichern' });
+    saveBtn.addEventListener('click', function () {
+      if (!natW) return;
+      saveBtn.disabled = true;
+      CMS.api('media_crop', {
+        id: item.id,
+        x: Math.round(r.x * natW), y: Math.round(r.y * natH), w: Math.round(r.w * natW), h: Math.round(r.h * natH)
+      }).then(function (res) {
+        CMS.toast('Zugeschnitten');
+        dlg.close();
+        done(res.item);
+      }).catch(function (err) {
+        saveBtn.disabled = false;
+        CMS.toast(err.message, 'error');
+      });
+    });
+
+    var dlg = el('dialog', { class: 'crop-dialog' }, [
+      el('div', { class: 'dlg' }, [
+        el('div', { class: 'dlg__head' }, [
+          el('h2', { text: 'Zuschneiden: ' + item.name }),
+          el('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Schliessen', text: '✕', onclick: function () { dlg.close(); } })
+        ]),
+        el('div', { class: 'dlg__body' }, [
+          el('div', { class: 'crop__tools' }, [
+            el('span', { class: 'mode-switch', role: 'group', 'aria-label': 'Format' }, ratioBtns),
+            reset,
+            sizeNote
+          ]),
+          stage,
+          el('p', { class: 'hint', text: 'Rahmen verschieben: hineinklicken und ziehen. Grösse: an einer Ecke ziehen. Das Bild ändert sich überall, wo es verwendet wird. Das Original bleibt aufbewahrt («Auf Original zurücksetzen»).' })
+        ]),
+        el('div', { class: 'dlg__foot' }, [
+          el('span', { style: 'flex:1' }),
+          el('button', { type: 'button', class: 'btn', text: 'Abbrechen', onclick: function () { dlg.close(); } }),
+          saveBtn
+        ])
+      ])
+    ]);
+    dlg.addEventListener('close', function () { dlg.remove(); });
+    document.body.appendChild(dlg);
+    dlg.showModal();
   }
 
   /* Hochladen */
@@ -478,7 +648,7 @@
   var startQuery = new URLSearchParams(window.location.search).get('q');
   if (startQuery) {
     state.q = startQuery;
-    state.folder = 'all';
+    state.mode = 'all';
     $('[data-search]').value = startQuery;
   }
   $('[data-search]').addEventListener('input', function (e) {
@@ -486,6 +656,7 @@
     timer = setTimeout(function () { state.q = e.target.value; load(); }, 250);
   });
   $('[data-kind]').addEventListener('change', function (e) { state.kind = e.target.value; load(); });
+  $('[data-status]').addEventListener('change', function (e) { state.status = e.target.value; load(); });
   var sortSelect = $('[data-sort]');
   sortSelect.value = state.sort;
   if (sortSelect.value !== state.sort) { state.sort = 'new'; sortSelect.value = 'new'; }
@@ -507,8 +678,7 @@
     CMS.api('folder_create', { name: input.value }).then(function (res) {
       input.value = '';
       folderForm.hidden = true;
-      state.folder = String(res.id);
-      load();
+      openFolder(String(res.id));
     }).catch(function (err) { CMS.toast(err.message, 'error'); });
   });
   $('[data-folder-rename]').addEventListener('click', function () {
@@ -522,7 +692,7 @@
     var f = state.folders.filter(function (x) { return String(x.id) === state.folder; })[0];
     if (!f) return;
     CMS.confirmInline(e.currentTarget, 'Ordner «' + f.name + '» löschen? Die Dateien bleiben in der Mediathek (ohne Ordner).', function () {
-      CMS.api('folder_delete', { id: f.id }).then(function () { state.folder = 'none'; load(); });
+      CMS.api('folder_delete', { id: f.id }).then(function () { openFolder('root'); });
     });
   });
 

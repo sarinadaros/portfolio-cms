@@ -11,6 +11,11 @@ if (preg_match('~/\.|^/admin/_|\.(md|sqlite|sqlite3|db|sql|log|bak|ini|json|lock
     http_response_code(403);
     exit('Kein Zugriff');
 }
+// Originale zugeschnittener Bilder: nur über das Admin (wie uploads/originals/.htaccess auf dem Server)
+if (str_starts_with($path, '/uploads/originals/')) {
+    http_response_code(403);
+    exit('Kein Zugriff');
+}
 // In uploads/ wird nie PHP ausgeführt
 if (str_starts_with($path, '/uploads/') && preg_match('~\.(php\d?|phps|pht|phtm|phtml|phar|pl|py|cgi|sh|shtml|asp|aspx|jsp|htm|html|js)$~i', $path)) {
     http_response_code(403);

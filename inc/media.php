@@ -340,10 +340,10 @@ function make_variants(string $path, string $mime, int $width): array
     return $made;
 }
 
-/** Datei samt verkleinerten Kopien löschen */
+/** Datei samt verkleinerten Kopien (und dem Original eines zugeschnittenen Bildes) löschen */
 function media_delete(int $id): void
 {
-    $m = media_get($id);
+    $m = media_fresh($id);
     if (!$m) {
         return;
     }
@@ -351,7 +351,135 @@ function media_delete(int $id): void
     foreach ($m['variants'] as $v) {
         @unlink(upload_path($v['file']));
     }
+    if (($orig = media_original_path($m)) !== null) {
+        @unlink($orig);
+    }
     q('DELETE FROM media WHERE id = ?', [$id]);
+}
+
+/*
+ * Zuschneiden wie bei «Fotos» auf dem iPhone: Es bleibt dieselbe Datei in der Mediathek (gleiche Nummer,
+ * überall auf der Website gleich verwendet). Beim ersten Zuschneiden wird das Original versteckt in
+ * uploads/originals/ aufbewahrt (für niemanden per Adresse erreichbar). Zugeschnitten wird immer vom Original
+ * aus, «Zurücksetzen» holt es zurück.
+ */
+
+/** Eintrag frisch aus der Datenbank (ohne den Zwischenspeicher von media_get, der sich nach dem Zuschneiden ändert) */
+function media_fresh(int $id): ?array
+{
+    $row = q('SELECT * FROM media WHERE id = ?', [$id])->fetch();
+    return $row ? media_prepare($row) : null;
+}
+
+/** Bildformate, die zugeschnitten werden können (SVG, GIF und AVIF nicht) */
+function media_croppable(array $m): bool
+{
+    return $m['kind'] === 'image' && in_array($m['mime'], ['image/jpeg', 'image/png', 'image/webp'], true);
+}
+
+/** Ordner für die Originale; beim ersten Mal anlegen und für den Browser sperren */
+function media_originals_dir(): string
+{
+    $dir = upload_path('originals');
+    if (!is_dir($dir)) {
+        mkdir($dir, 0775, true);
+    }
+    if (!is_file($dir . '/.htaccess')) {
+        file_put_contents($dir . '/.htaccess', "# Originale zugeschnittener Bilder: nur über das Admin erreichbar\nRequire all denied\n");
+    }
+    return $dir;
+}
+
+/** Pfad zum aufbewahrten Original (Name = Nummer der Datei), oder null, wenn das Bild nie zugeschnitten wurde */
+function media_original_path(array $m): ?string
+{
+    $ext = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$m['mime']] ?? '';
+    $path = upload_path('originals/' . (int) $m['id'] . '.' . $ext);
+    return $ext !== '' && is_file($path) ? $path : null;
+}
+
+/** Neue Bilddatei an die Stelle der alten setzen: alte Datei und Kopien löschen, neue Kopien erstellen, Eintrag anpassen */
+function media_replace_file(array $m, string $tmp): array
+{
+    // Neuer Dateiname (gleicher Anfang, neue Zufallszeichen), damit Browser nicht das alte Bild aus dem Speicher zeigen
+    $base = preg_replace('~-[a-f0-9]{6}$~', '', pathinfo($m['filename'], PATHINFO_FILENAME));
+    $filename = $base . '-' . bin2hex(random_bytes(3)) . '.' . pathinfo($m['filename'], PATHINFO_EXTENSION);
+    if (!rename($tmp, upload_path($filename))) {
+        throw new RuntimeException('Das Bild konnte nicht gespeichert werden.');
+    }
+    @chmod(upload_path($filename), 0644);
+    @unlink(upload_path($m['filename']));
+    foreach ($m['variants'] as $v) {
+        @unlink(upload_path($v['file']));
+    }
+    [$width, $height] = getimagesize(upload_path($filename)) ?: [null, null];
+    $variants = $width ? make_variants(upload_path($filename), $m['mime'], (int) $width) : [];
+    q('UPDATE media SET filename = ?, size = ?, width = ?, height = ?, variants = ? WHERE id = ?', [
+        $filename, filesize(upload_path($filename)) ?: 0, $width, $height, to_json($variants), $m['id'],
+    ]);
+    return media_fresh((int) $m['id']);
+}
+
+/** Bild zuschneiden. $x, $y, $w, $h in Pixeln des Originals. */
+function media_crop(int $id, int $x, int $y, int $w, int $h): array
+{
+    $m = media_fresh($id);
+    if (!$m || !media_croppable($m)) {
+        throw new RuntimeException('Dieses Bild kann nicht zugeschnitten werden (nur JPG, PNG und WebP).');
+    }
+    $dir = media_originals_dir();
+    $orig = media_original_path($m);
+    if ($orig === null) {
+        // Erstes Zuschneiden: aktuelle Datei als Original aufbewahren
+        $orig = $dir . '/' . $m['id'] . '.' . ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'][$m['mime']];
+        if (!copy(upload_path($m['filename']), $orig)) {
+            throw new RuntimeException('Das Original konnte nicht aufbewahrt werden.');
+        }
+    }
+    @ini_set('memory_limit', '512M');
+    $load = ['image/jpeg' => 'imagecreatefromjpeg', 'image/png' => 'imagecreatefrompng', 'image/webp' => 'imagecreatefromwebp'][$m['mime']];
+    $src = @$load($orig);
+    if (!$src) {
+        throw new RuntimeException('Das Bild konnte nicht gelesen werden.');
+    }
+    // Rahmen auf das Bild begrenzen (mindestens 10 × 10 Pixel)
+    $ow = imagesx($src);
+    $oh = imagesy($src);
+    $x = max(0, min($x, $ow - 10));
+    $y = max(0, min($y, $oh - 10));
+    $w = max(10, min($w, $ow - $x));
+    $h = max(10, min($h, $oh - $y));
+
+    $dst = imagecreatetruecolor($w, $h);
+    if ($m['mime'] !== 'image/jpeg') {
+        imagealphablending($dst, false); // Transparenz bei PNG und WebP behalten
+        imagesavealpha($dst, true);
+    }
+    imagecopy($dst, $src, 0, 0, $x, $y, $w, $h);
+    $tmp = upload_path('originals/tmp-' . bin2hex(random_bytes(4)));
+    $ok = match ($m['mime']) {
+        'image/jpeg' => imagejpeg($dst, $tmp, 92),
+        'image/png' => imagepng($dst, $tmp, 6),
+        default => imagewebp($dst, $tmp, 92),
+    };
+    imagedestroy($src);
+    imagedestroy($dst);
+    if (!$ok) {
+        @unlink($tmp);
+        throw new RuntimeException('Das zugeschnittene Bild konnte nicht gespeichert werden.');
+    }
+    return media_replace_file($m, $tmp);
+}
+
+/** Zugeschnittenes Bild auf das Original zurücksetzen */
+function media_crop_reset(int $id): array
+{
+    $m = media_fresh($id);
+    $orig = $m ? media_original_path($m) : null;
+    if ($orig === null) {
+        throw new RuntimeException('Dieses Bild wurde nicht zugeschnitten.');
+    }
+    return media_replace_file($m, $orig); // das Original wird wieder zur Datei, der versteckte Ordner ist danach leer
 }
 
 /**
@@ -430,6 +558,8 @@ function media_for_js(array $m): array
         'size' => format_bytes((int) $m['size']),
         'folder_id' => $m['folder_id'],
         'created' => date('d.m.Y', strtotime($m['created_at'])),
+        'croppable' => media_croppable($m),
+        'cropped' => media_original_path($m) !== null, // zugeschnitten: Original ist aufbewahrt
     ];
 }
 

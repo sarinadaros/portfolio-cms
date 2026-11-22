@@ -23,8 +23,8 @@ Das CMS hat zwei Teile:
 
 | Teil | Für wen | Was es kann |
 |---|---|---|
-| **Website** | Besucherinnen und Besucher | Seiten und Projekte aus Blöcken (Hero, Text, Bild, Galerie, Video, Projekte, Kontaktformular u. a.), Projektübersicht als «Spaltenwechsel» mit Filter, «Nächstes Projekt», ruhige Animationen, für das Handy optimiert, keine Cookies |
-| **Admin** | ich | Login, Editor mit Blöcken und Vorschau, Corporate Design Manual (Farben, Schriften, Abstände an einem Ort), Mediathek mit Alt-Texten und automatisch verkleinerten Bildern, Backup |
+| **Website** | Besucherinnen und Besucher | Seiten und Projekte aus Blöcken (Hero, Text, Bild, Galerie, Video mit Ton-Knopf, Projekte, Kontaktformular u. a.), Projektübersicht als «Spaltenwechsel» mit Filter, «Nächstes Projekt», ruhige Animationen, für das Handy optimiert, keine Cookies |
+| **Admin** | ich | Login, Editor mit Blöcken und Vorschau, Corporate Design Manual (Farben, Schriften, Abstände an einem Ort), Mediathek mit Ordnern (Umschalter «Ordner / Alle Medien»), Filter «Alt-Text fehlt» und «Nicht verwendet», Bilder zuschneiden (mit «Auf Original zurücksetzen»), Alt-Texten und automatisch verkleinerten Bildern, Backup |
 
 ---
 

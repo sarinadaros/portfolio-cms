@@ -342,10 +342,12 @@
     };
     if (!scrolledOnce) window.addEventListener('scroll', firstScrollReveal, { passive: true });
     var firstView = 0; // Blöcke in der oberen Hälfte blenden beim Laden kurz nacheinander ein
+    // Auf dem Handy alles, was beim Laden schon zu sehen ist (sonst wirkt die Seite unter Titel und Banner leer)
+    var firstViewPart = window.matchMedia('(max-width: 800px)').matches ? 1 : 0.5;
     targets.forEach(function (t) {
       if (t.querySelector('[data-collage]')) return; // Collage hat eine eigene Animation (Spalten fliegen beim Laden als Bänder ein)
       if (t.querySelector('.hero-block--parallax')) return; // Hero mit eigener Animation
-      if (t.getBoundingClientRect().top < window.innerHeight * 0.5) {
+      if (t.getBoundingClientRect().top < window.innerHeight * firstViewPart) {
         t.setAttribute('data-first-view', '');
         t.style.setProperty('--reveal-delay', (firstView * 0.12) + 's');
         firstView++;
@@ -948,6 +950,24 @@
       startX = null;
     });
   }
+
+  /* Loop-Videos: Knopf unten rechts schaltet den Ton ein und aus. Über «document», damit es auch bei
+     Videos im Slider klappt, die site.js für die Endlos-Schleife kopiert. Ton an bei einem Video = alle anderen leise. */
+  document.querySelectorAll('[data-video-sound]').forEach(function (b) { b.hidden = false; });
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-video-sound]');
+    if (!btn) return;
+    var video = btn.parentNode.querySelector('video');
+    var on = video.muted;
+    document.querySelectorAll('[data-video-sound]').forEach(function (other) {
+      var v = other.parentNode.querySelector('video');
+      var yes = other === btn ? on : false;
+      v.muted = !yes;
+      other.setAttribute('aria-pressed', yes ? 'true' : 'false');
+      other.setAttribute('aria-label', yes ? other.dataset.off : other.dataset.on);
+    });
+    if (on) video.play().catch(function () {});
+  });
 
   /* Handy und Tablet (ohne Maus): Projektkacheln wie zwei Klicks. Erstes Antippen zeigt den Titel
      in der Akzentfarbe (Klasse «is-tapped», sieht aus wie das Darüberfahren), zweites Antippen öffnet das Projekt.

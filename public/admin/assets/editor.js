@@ -878,7 +878,7 @@
         addMore('', false); // immer ein leeres Feld am Ende
         parts.push(el('div', { class: 'field' }, [el('span', { class: 'field__label', text: 'Weitere Videos (optional): Link einfügen und Enter drücken' }), moreList]));
         if (d.source === 'upload' || d.source === 'link') {
-          parts.push(checkField(d, 'loop', 'Automatisch als Loop abspielen (ohne Ton, ohne Steuerung) – gut für kurze Clips'));
+          parts.push(checkField(d, 'loop', 'Automatisch als Loop abspielen (startet ohne Ton, Knopf unten rechts schaltet den Ton ein) – gut für kurze Clips'));
           parts.push(mediaField(d, 'poster_id', 'image', 'Vorschaubild (optional)', { alt: false }));
         } else {
           parts.push(el('p', { class: 'hint', text: 'YouTube wird ohne Tracking-Cookies (youtube-nocookie) eingebettet, Vimeo mit «Do not track».' }));
