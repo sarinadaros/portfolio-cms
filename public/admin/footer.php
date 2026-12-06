@@ -24,6 +24,8 @@ $jsData = [
     'textStyles' => type_style_options(),
     // Formatierung «Farbe» im Text: Farben aus dem Corporate Design Manual
     'textColors' => text_colors_for_js(),
+    // Footer hat nur wenige Blöcke: beim Öffnen alle aufgeklappt, damit man die Felder gleich sieht
+    'openBlocks' => true,
 ];
 
 // Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab
@@ -37,7 +39,14 @@ admin_head('Footer', 'footer', ['actions' => $actions]);
   <input type="hidden" name="blocks" value="" data-blocks-input>
 
   <div class="editor__main">
-    <p class="hint">Der Footer erscheint unten auf allen Seiten und Projekten. Tipp: Block «Links» für Social Media, E-Mail und Impressum, Block «Copyright» für «© Jahr Name».</p>
+    <?php // Titel mit ?-Hinweis, darunter ein sichtbarer Satz, wofür die Seite da ist ?>
+    <section class="panel footer-intro">
+      <div class="panel__head">
+        <h2>Inhalt des Footers</h2>
+        <p class="hint">Tipp: Block «Links» für Social Media, E-Mail und Impressum, Block «Copyright» für «© Jahr Name». Breite und Reihenfolge stellst du in jedem Block ein.</p>
+      </div>
+      <p class="footer-intro__text">Erscheint unten auf allen Seiten und Projekten.</p>
+    </section>
     <div class="blocks-editor" data-blocks-editor></div>
   </div>
 </form>

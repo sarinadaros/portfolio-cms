@@ -30,7 +30,8 @@
   // Beim Öffnen einer Seite sind alle vorhandenen Blöcke zugeklappt (Klick auf die Kopfzeile öffnet sie).
   // Neu hinzugefügte oder duplizierte Blöcke sind offen, damit man sie gleich ausfüllen kann.
   var collapsed = {};
-  blocks.forEach(function (b) { if (b && b.id) collapsed[b.id] = true; });
+  // Ausnahme: data.openBlocks (z. B. Footer) – dort starten alle Blöcke offen
+  if (!data.openBlocks) blocks.forEach(function (b) { if (b && b.id) collapsed[b.id] = true; });
   // Nach dem Speichern: die Blöcke, die vorher offen waren, wieder offen lassen und an dieselbe Stelle scrollen
   var keepKey = 'cms_keep_open:' + location.pathname + location.search;
   var keep = null;

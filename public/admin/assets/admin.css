@@ -4275,3 +4275,18 @@ input.input-quiet:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Footer-Seite: Titel und Satz über den Blöcken */
+.footer-intro {
+  padding-top: 0;
+}
+
+.footer-intro .panel__head {
+  margin-bottom: 0.3rem;
+}
+
+.footer-intro__text {
+  margin: 0;
+  color: var(--a-muted);
+  font-size: 0.9rem;
+}
