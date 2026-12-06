@@ -44,20 +44,18 @@ admin_head('Kategorien', 'categories');
 ?>
 <section class="panel narrow">
   <div class="panel__head">
-    <h2>Neue Kategorie</h2>
-  </div>
-  <form method="post" class="inline-form">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="create">
-    <input type="text" name="name_de" placeholder="z. B. Motion Design" required aria-label="Name">
-    <?php if ($en): ?><input type="text" name="name_en" placeholder="English (optional)" aria-label="Name Englisch"><?php endif; ?>
-    <button class="btn btn--primary" type="submit">Anlegen</button>
-  </form>
-</section>
-
-<section class="panel narrow">
-  <div class="panel__head">
-    <h2>Alle Kategorien</h2>
+    <h2>Kategorien <span class="count"><?= count(categories_all()) ?></span></h2>
+    <?php // «+ Neue Kategorie» rechts im Titel, gleich wie «+ Neue Seite» in der Übersicht; klappt ein kleines Feld auf ?>
+    <details class="sidebar__new" data-close-outside>
+      <summary class="btn btn--small">+ Neue Kategorie</summary>
+      <form method="post" class="new-pop">
+        <?= csrf_field() ?>
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="name_de" placeholder="z. B. Motion Design" required aria-label="Name">
+        <?php if ($en): ?><input type="text" name="name_en" placeholder="English (optional)" aria-label="Name Englisch"><?php endif; ?>
+        <button class="btn btn--primary btn--small" type="submit">Anlegen</button>
+      </form>
+    </details>
     <p class="hint">Alphabetisch sortiert. Im Projekt wählst du sie per Klick aus.</p>
   </div>
   <?php if (!categories_all()): ?>
@@ -73,9 +71,9 @@ admin_head('Kategorien', 'categories');
                 <?= csrf_field() ?>
                 <input type="hidden" name="action" value="update">
                 <input type="hidden" name="id" value="<?= $cat['id'] ?>">
-                <input type="text" name="name_de" value="<?= e($cat['name']['de'] ?? '') ?>" required aria-label="Name">
+                <input type="text" class="input-quiet" name="name_de" value="<?= e($cat['name']['de'] ?? '') ?>" required aria-label="Name">
                 <?php // Englisch ausgeschaltet: vorhandenen englischen Namen unsichtbar mitschicken, damit er nicht verloren geht ?>
-                <input type="<?= $en ? 'text' : 'hidden' ?>" name="name_en" value="<?= e($cat['name']['en'] ?? '') ?>" placeholder="English" aria-label="Name Englisch">
+                <input type="<?= $en ? 'text' : 'hidden' ?>" class="input-quiet" name="name_en" value="<?= e($cat['name']['en'] ?? '') ?>" placeholder="English" aria-label="Name Englisch">
               </form>
             </td>
             <td><?= $counts[$cat['id']] ?? 0 ?></td>

@@ -486,7 +486,9 @@
     var stored = null;
     try { stored = localStorage.getItem(key); } catch (e) { /* Standard: zu */ }
     var target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    set(alwaysOpen || stored === 'open' || (target !== null && panel.contains(target)), false);
+    // data-open am Bereich: startet offen, solange man ihn nicht selbst zugeklappt hat (z. B. Header und Footer in der Übersicht)
+    var openByDefault = stored === null && panel.hasAttribute('data-open');
+    set(alwaysOpen || stored === 'open' || openByDefault || (target !== null && panel.contains(target)), false);
 
     button.addEventListener('click', function () { set(body.hidden, !alwaysOpen); });
     // Auch ein Klick auf den freien Bereich des Kopfes klappt auf und zu (nicht auf Links oder Felder darin)
@@ -637,3 +639,11 @@
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(null); });
 })();
+
+/* «+ Neu …» mit Eingabefeld (z. B. neue Kategorie): beim Aufklappen gleich ins Feld springen */
+document.querySelectorAll('details.sidebar__new').forEach(function (d) {
+  d.addEventListener('toggle', function () {
+    var input = d.open ? d.querySelector('input[type="text"]') : null;
+    if (input) input.focus();
+  });
+});

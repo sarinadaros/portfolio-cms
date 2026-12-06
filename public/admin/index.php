@@ -44,7 +44,7 @@ admin_head('Übersicht', 'overview');
 <div class="overview">
   <?php // Header zuoberst (wie auf der Website), Footer zuunterst: kurze Zusammenfassung, bearbeitet wird auf der eigenen Seite ?>
   <?php $logoMedia = media_get((int) setting('logo_id'), 'image'); ?>
-  <section class="panel" id="header">
+  <section class="panel" id="header" data-open>
     <div class="panel__head">
       <h2>Header</h2>
       <a class="btn btn--small" href="<?= e(url('admin/menu.php')) ?>">Bearbeiten</a>
@@ -87,7 +87,7 @@ admin_head('Übersicht', 'overview');
   </section>
 
   <?php // Footer: kurze Zusammenfassung wie im Editor, bearbeitet wird auf der eigenen Seite ?>
-  <section class="panel" id="footer">
+  <section class="panel" id="footer" data-open>
     <div class="panel__head">
       <h2>Footer</h2>
       <a class="btn btn--small" href="<?= e(url('admin/footer.php')) ?>">Bearbeiten</a>

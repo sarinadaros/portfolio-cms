@@ -4173,3 +4173,57 @@ select.format-select:hover {
   color: var(--a-muted);
   font-size: 0.9rem;
 }
+
+/* «+ Neu …» rechts im Titel eines Bereichs (Übersicht, Kategorien) */
+.panel__head {
+  align-items: center;
+}
+
+.panel__head > .sidebar__new {
+  order: 2;
+  margin-left: auto;
+}
+
+.panel__head > .sidebar__new > summary {
+  list-style: none;
+}
+
+.panel__head > .sidebar__new > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Kleines Feld zum Anlegen (z. B. neue Kategorie), schwebt unter dem Knopf */
+.new-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.25rem);
+  z-index: 40;
+  width: 18rem;
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.6rem;
+  background: var(--a-panel);
+  border: 1px solid var(--a-line-strong);
+  border-radius: 6px;
+  box-shadow: var(--a-shadow);
+}
+
+.new-pop .btn {
+  justify-self: start;
+}
+
+/* Ruhiges Eingabefeld wie die Suche oben: Hintergrund wie die Seite, erst beim Hineinklicken heller (z. B. Kategorien) */
+input.input-quiet {
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  border: 1px solid var(--a-line);
+  border-radius: 6px;
+  background: var(--a-bg);
+  color: var(--a-text);
+}
+
+input.input-quiet:focus {
+  outline: 2px solid var(--a-accent);
+  outline-offset: -1px;
+  background: var(--a-panel);
+}

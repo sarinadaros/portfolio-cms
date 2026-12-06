@@ -21,24 +21,21 @@ admin_head('Vorlagen', 'templates');
 ?>
 <section class="panel narrow">
   <div class="panel__head">
-    <h2>Neue Vorlage</h2>
-    <p class="hint">Oder im Editor einer Seite: «Als Vorlage speichern».</p>
-  </div>
-  <form method="post" class="inline-form">
-    <?= csrf_field() ?>
-    <input type="text" name="name" placeholder="z. B. Projekt: Fotografie" required aria-label="Name">
-    <select name="type" aria-label="Für" style="width:auto">
-      <option value="project">für Projekte</option>
-      <option value="page">für Seiten</option>
-    </select>
-    <button class="btn btn--primary" type="submit">Anlegen und bearbeiten</button>
-  </form>
-</section>
-
-<section class="panel narrow">
-  <div class="panel__head">
-    <h2>Alle Vorlagen</h2>
-    <p class="hint">Beim Anlegen einer neuen Seite oder eines Projekts wählst du eine Vorlage. Änderungen an Vorlagen betreffen nur neue Einträge.</p>
+    <h2>Vorlagen <span class="count"><?= count($templates) ?></span></h2>
+    <?php // «+ Neue Vorlage» rechts im Titel, gleich wie bei den Kategorien; klappt ein kleines Feld auf ?>
+    <details class="sidebar__new" data-close-outside>
+      <summary class="btn btn--small">+ Neue Vorlage</summary>
+      <form method="post" class="new-pop">
+        <?= csrf_field() ?>
+        <input type="text" name="name" placeholder="z. B. Projekt: Fotografie" required aria-label="Name">
+        <select name="type" aria-label="Für">
+          <option value="project">für Projekte</option>
+          <option value="page">für Seiten</option>
+        </select>
+        <button class="btn btn--primary btn--small" type="submit">Anlegen und bearbeiten</button>
+      </form>
+    </details>
+    <p class="hint">Beim Anlegen einer neuen Seite oder eines Projekts wählst du eine Vorlage. Änderungen an Vorlagen betreffen nur neue Einträge. Neue Vorlage auch im Editor einer Seite: «Als Vorlage speichern».</p>
   </div>
   <?php if (!$templates): ?>
     <p class="empty">Noch keine Vorlagen.</p>

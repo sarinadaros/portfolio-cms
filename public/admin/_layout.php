@@ -115,10 +115,10 @@ function admin_sidebar(string $active): void
     </button>
     <div id="sidebar-overview" class="sidebar__sub sidebar__sub--overview"<?= $inOverview ? '' : ' hidden' ?>>
 
-    <?php // Seiten und Projekte führen zur Übersicht (dort Liste, Reihenfolge und «+ Neu»); Header und Footer eigene Seiten ?>
+    <?php // Reihenfolge wie auf der Website: Header, Seiten, Projekte, Footer. Seiten und Projekte führen zur Übersicht ?>
+    <?= $link('menu', 'admin/menu.php', 'Header') ?>
     <a href="<?= e(url('admin/')) ?>#seiten"<?= $currentType === 'page' ? ' aria-current="page"' : '' ?>>Seiten</a>
     <a href="<?= e(url('admin/')) ?>#projekte"<?= $currentType === 'project' ? ' aria-current="page"' : '' ?>>Projekte</a>
-    <?= $link('menu', 'admin/menu.php', 'Header') ?>
     <?= $link('footer', 'admin/footer.php', 'Footer') ?>
     </div><?php // Ende «Inhalte» ?>
 
