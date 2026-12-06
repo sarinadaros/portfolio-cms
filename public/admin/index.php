@@ -42,6 +42,16 @@ $row = function (array $e) use ($map, $cats, $inMenu): string {
 admin_head('Übersicht', 'overview');
 ?>
 <div class="overview">
+  <?php // Header zuoberst (wie auf der Website), Footer zuunterst: kurze Zusammenfassung, bearbeitet wird auf der eigenen Seite ?>
+  <?php $logoMedia = media_get((int) setting('logo_id'), 'image'); ?>
+  <section class="panel" id="header">
+    <div class="panel__head">
+      <h2>Header</h2>
+      <a class="btn btn--small" href="<?= e(url('admin/menu.php')) ?>">Bearbeiten</a>
+    </div>
+    <p class="overview__summary"><?= e($logoMedia ? 'Logo' : setting('site_title')) ?> · Menü: <?= e(implode(' · ', array_column(menu_links(), 'label')) ?: 'leer') ?></p>
+  </section>
+
   <section class="panel" id="seiten">
     <div class="panel__head">
       <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
@@ -74,6 +84,15 @@ admin_head('Übersicht', 'overview');
     <?php else: ?>
       <p class="empty">Noch keine Projekte. Oben rechts auf <strong>+ Neues Projekt</strong> klicken.</p>
     <?php endif; ?>
+  </section>
+
+  <?php // Footer: kurze Zusammenfassung wie im Editor, bearbeitet wird auf der eigenen Seite ?>
+  <section class="panel" id="footer">
+    <div class="panel__head">
+      <h2>Footer</h2>
+      <a class="btn btn--small" href="<?= e(url('admin/footer.php')) ?>">Bearbeiten</a>
+    </div>
+    <p class="overview__summary"><?= e(implode(' · ', array_map(fn ($b) => block_label($b['type']), footer_blocks())) ?: 'leer') ?></p>
   </section>
 </div>
 <?php admin_foot();

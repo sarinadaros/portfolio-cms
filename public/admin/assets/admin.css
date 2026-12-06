@@ -4125,46 +4125,6 @@ select.format-select:hover {
   height: 48px;
 }
 
-/* Sidebar «Inhalte»: Name führt zur Übersicht, Pfeil rechts klappt auf und zu */
-.sidebar__navrow {
-  display: flex;
-  align-items: center;
-  border-radius: 6px;
-}
-
-.sidebar__navrow:hover {
-  background: var(--a-bg);
-}
-
-.sidebar__nav .sidebar__navlink {
-  flex: 1;
-  background: none;
-}
-
-.sidebar__navrow.is-active .sidebar__navlink {
-  color: var(--a-accent);
-  font-weight: 600;
-}
-
-.sidebar__navarrow {
-  border: 0;
-  background: none;
-  padding: 0.38rem 0.55rem;
-  cursor: pointer;
-  color: var(--a-muted);
-}
-
-.sidebar__navarrow svg {
-  display: block;
-  width: 0.6rem;
-  height: 0.45rem;
-  transition: transform 0.2s ease;
-}
-
-.sidebar__navarrow[aria-expanded="false"] svg {
-  transform: rotate(-90deg);
-}
-
 /* «+ Neue Seite» und «+ Neues Projekt» in der Übersicht: rechts im Titel */
 .overview .panel__head {
   align-items: center;
@@ -4180,45 +4140,36 @@ select.format-select:hover {
   list-style: none;
 }
 
-/* Sidebar: veröffentlicht ohne Zeichen (Platz bleibt, Titel bündig), Entwurf mit leerem Kreis und «Entwurf» rechts */
-.sidebar__nav .dot--published {
-  visibility: hidden;
-}
-
-.sidebar__nav .dot:not(.dot--published) {
-  background: none;
-  border: 1px solid var(--a-muted);
-}
-
-.sidebar__draft {
-  margin-left: auto;
-  padding-left: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: var(--a-muted);
-  white-space: nowrap;
-}
-
-/* Sidebar «Seiten» und «Projekte»: Pfeil klappt auf und zu, der Name führt zur Übersicht */
-.sidebar__nav .sidebar__grouplink {
-  display: inline;
-  padding: 0;
-  color: inherit;
-  font-weight: inherit;
-  background: none;
-}
-
-.sidebar__nav .sidebar__grouplink:hover {
-  background: none;
-  color: var(--a-text);
-}
-
-.sidebar__group-head {
-  justify-content: flex-start;
-  gap: 0.4rem;
-}
-
 /* Sprung zu #seiten / #projekte: Titel nicht unter der Kopfzeile verstecken */
 .overview .panel {
   scroll-margin-top: 5rem;
+}
+
+/* Mediathek-Liste: Spaltentitel zum Sortieren (Pfeil zeigt die Richtung) */
+.col-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.col-sort:hover,
+.col-sort.is-active {
+  color: var(--a-text);
+}
+
+.col-sort__arrow {
+  font-size: 0.6rem;
+}
+
+/* Übersicht: Zusammenfassung bei Header und Footer */
+.overview__summary {
+  margin: 0;
+  color: var(--a-muted);
+  font-size: 0.9rem;
 }

@@ -558,6 +558,8 @@ function media_for_js(array $m): array
         'size' => format_bytes((int) $m['size']),
         'folder_id' => $m['folder_id'],
         'created' => date('d.m.Y', strtotime($m['created_at'])),
+        'bytes' => (int) $m['size'],        // zum Sortieren nach Grösse (Liste)
+        'created_at' => $m['created_at'],   // zum Sortieren nach Datum (Liste)
         'croppable' => media_croppable($m),
         'cropped' => media_original_path($m) !== null, // zugeschnitten: Original ist aufbewahrt
     ];

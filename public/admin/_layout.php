@@ -94,23 +94,8 @@ function admin_foot(array $scripts = []): void
 
 function admin_sidebar(string $active): void
 {
-    $pages = entries('page', false);
-    $projects = entries('project', false);
-    $currentId = (int) ($_GET['id'] ?? 0);
-    $item = function (array $e) use ($active, $currentId): string {
-        $is = $active === 'edit' && $currentId === $e['id'];
-        $title = tr($e['title'], 'de') ?: '(ohne Titel)';
-        return '<li><a href="' . e(url('admin/edit.php?id=' . $e['id'])) . '"' . ($is ? ' aria-current="page"' : '') . '>'
-            . '<span class="dot dot--' . e($e['status']) . '" title="' . ($e['status'] === 'published' ? 'Veröffentlicht' : 'Entwurf') . '"></span>'
-            . '<span class="sidebar__label">' . e($title) . '</span>'
-            . ($e['status'] === 'published' ? '' : '<span class="sidebar__draft">Entwurf</span>') . '</a></li>';
-    };
-    // Gruppe «Seiten» / «Projekte» auf- und zuklappen (Zustand merkt sich admin.js).
-    // $open = Standard, solange noch nichts gespeichert ist («Projekte» startet zugeklappt).
-    // Pfeil = auf- und zuklappen, Name = Link zum passenden Bereich der Übersicht (admin/#seiten, admin/#projekte)
-    $toggle = fn (string $key, string $label, bool $open = true, string $anchor = '') => '<button type="button" class="sidebar__toggle" aria-expanded="' . ($open ? 'true' : 'false') . '" aria-controls="sidebar-' . $key . '" data-group-toggle="' . $key . '" aria-label="' . e($label) . ' auf- oder zuklappen">'
-        . '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>'
-        . '<a class="sidebar__grouplink" href="' . e(url('admin/')) . '#' . e($anchor) . '">' . e($label) . '</a>';
+    // Beim Bearbeiten: «Seiten» bzw. «Projekte» in der Sidebar markieren
+    $currentType = $active === 'edit' ? (string) q('SELECT type FROM entries WHERE id = ?', [(int) ($_GET['id'] ?? 0)])->fetchColumn() : '';
     $link = fn (string $key, string $href, string $label) => '<a href="' . e(url($href)) . '"' . ($active === $key ? ' aria-current="page"' : '') . '>' . e($label) . '</a>';
     ?>
 <aside class="sidebar" data-sidebar>
@@ -119,38 +104,22 @@ function admin_sidebar(string $active): void
   </div>
   <nav class="sidebar__nav">
     <?php
-    // «Inhalte» führt zur Übersicht, der Pfeil klappt auf und zu. Darunter Seiten, Projekte, Header und Footer.
+    // «Inhalte» klappt auf und zu wie «Einstellungen». Darunter Seiten, Projekte, Header und Footer.
     // Die Übersichtsseite (Reihenfolge der Seiten und Projekte) erreicht man über den Namen der Website ganz oben
     // und nach dem Anmelden. Offen, wenn gerade eine dieser Seiten offen ist (sonst merkt sich admin.js den Zustand).
     $inOverview = in_array($active, ['overview', 'edit', 'menu', 'footer', 'new'], true);
     ?>
-    <?php // «Inhalte» führt zur Übersicht (wie der Name der Website oben), der Pfeil rechts klappt auf und zu ?>
-    <div class="sidebar__navrow<?= $inOverview ? ' is-active' : '' ?>">
-      <a class="sidebar__navlink" href="<?= e(url('admin/')) ?>"<?= $active === 'overview' ? ' aria-current="page"' : '' ?>>Inhalte</a>
-      <button type="button" class="sidebar__navarrow" aria-expanded="<?= $inOverview ? 'true' : 'false' ?>" aria-controls="sidebar-overview" data-group-toggle="overview" aria-label="Inhalte auf- oder zuklappen">
-        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-      </button>
-    </div>
+    <?php // «Inhalte» wie «Einstellungen»: die ganze Zeile klappt auf und zu ?>
+    <button type="button" class="sidebar__navtoggle<?= $inOverview ? ' is-active' : '' ?>" aria-expanded="<?= $inOverview ? 'true' : 'false' ?>" aria-controls="sidebar-overview" data-group-toggle="overview">
+      <span>Inhalte</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+    </button>
     <div id="sidebar-overview" class="sidebar__sub sidebar__sub--overview"<?= $inOverview ? '' : ' hidden' ?>>
 
-    <div class="sidebar__group">
-      <div class="sidebar__group-head"><?= $toggle('pages', 'Seiten', true, 'seiten') ?></div>
-      <div id="sidebar-pages"><ul><?php foreach ($pages as $p) echo $item($p); ?></ul></div>
-    </div>
-
-    <div class="sidebar__group">
-      <div class="sidebar__group-head"><?= $toggle('projects', 'Projekte', false, 'projekte') ?></div>
-      <div id="sidebar-projects" hidden>
-        <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
-        <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>
-      </div>
-    </div>
-
-    <?php // Header und Footer direkt nach den Inhalten ?>
-    <div class="sidebar__group">
-      <?= $link('menu', 'admin/menu.php', 'Header') ?>
-      <?= $link('footer', 'admin/footer.php', 'Footer') ?>
-    </div>
+    <?php // Seiten und Projekte führen zur Übersicht (dort Liste, Reihenfolge und «+ Neu»); Header und Footer eigene Seiten ?>
+    <a href="<?= e(url('admin/')) ?>#seiten"<?= $currentType === 'page' ? ' aria-current="page"' : '' ?>>Seiten</a>
+    <a href="<?= e(url('admin/')) ?>#projekte"<?= $currentType === 'project' ? ' aria-current="page"' : '' ?>>Projekte</a>
+    <?= $link('menu', 'admin/menu.php', 'Header') ?>
+    <?= $link('footer', 'admin/footer.php', 'Footer') ?>
     </div><?php // Ende «Inhalte» ?>
 
     <?php // Drei Abschnitte, getrennt durch Linien: Inhalte (oben) | Mediathek | Einstellungen und Papierkorb ?>

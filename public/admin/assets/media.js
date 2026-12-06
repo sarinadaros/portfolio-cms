@@ -13,9 +13,9 @@
    * status: Filter 'all', 'noalt' (Alt-Text fehlt) oder 'unused' (nicht verwendet)
    */
   var state = { mode: 'all', /* beim Öffnen immer «Alle Medien» */ folder: 'root', kind: 'all', status: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
-  try {
-    state.sort = localStorage.getItem('cms_media_sort') || 'new';
-  } catch (e) { /* Standard */ }
+  // Beim Öffnen immer «Neueste zuerst»: zuletzt hinzugefügte Dateien stehen oben
+  // Sortieren per Klick auf einen Spaltentitel der Liste: { key: 'name', dir: 1 } (1 = aufsteigend, -1 = absteigend)
+  var colSort = null; // beim Öffnen nicht nach Spalte sortiert (gilt bis zum Neuladen)
   var view = 'grid';
   try { view = localStorage.getItem('cms_media_view') === 'list' ? 'list' : 'grid'; } catch (e) { /* ohne Speicher: Bilder */ }
   var $ = function (sel) { return lib.querySelector(sel); };
@@ -37,6 +37,7 @@
       if (state.status === 'noalt') items = items.filter(function (i) { return i.kind === 'image' && !i.alt.de; });
       if (state.status === 'unused') items = items.filter(function (i) { return !(i.usage || []).length; });
       state.items = items;
+      sortItems();
       // Ordner wie die Dateien sortieren: nach dem Datum, an dem zuletzt etwas hineingeladen wurde
       // (leere Ordner nach Erstellung), oder Name A–Z
       var stamp = function (f) { return (f.added || '') + '|' + String(f.id).padStart(8, '0'); };
@@ -297,6 +298,35 @@
     ]);
   }
 
+  /* Sortieren nach Spalte (Liste): sortiert state.items, damit auch Shift-Auswahl der sichtbaren Reihenfolge folgt */
+  var sortValue = {
+    name: function (i) { return i.name.toLowerCase(); },
+    kind: function (i) { return kindNames[i.kind] || i.kind; },
+    size: function (i) { return i.bytes || 0; },
+    date: function (i) { return (i.created_at || '') + '|' + String(i.id).padStart(8, '0'); },
+    alt: function (i) { return i.kind !== 'image' ? 0 : (i.alt.de ? 2 : 1); },
+    used: function (i) { return (i.usage || []).length; }
+  };
+  function sortItems() {
+    if (!colSort || !sortValue[colSort.key]) return;
+    var get = sortValue[colSort.key];
+    state.items.sort(function (a, b) {
+      var x = get(a), y = get(b);
+      var r = typeof x === 'string' ? x.localeCompare(y, 'de', { numeric: true }) : x - y;
+      return r * colSort.dir;
+    });
+  }
+  function setColSort(value) {
+    colSort = value;
+  }
+  // Klick auf einen Spaltentitel: erst aufsteigend (Datum: neueste zuerst), nochmals = umgekehrt
+  function sortBy(key) {
+    var first = key === 'date' ? -1 : 1;
+    setColSort({ key: key, dir: colSort && colSort.key === key ? -colSort.dir : first });
+    sortItems();
+    renderGrid();
+  }
+
   function renderList(folders) {
     grid.className = 'media-list';
     var all = el('input', { type: 'checkbox', 'aria-label': 'Alle auswählen' });
@@ -309,7 +339,8 @@
     // Spalten: Kopf, Standardbreite in Pixeln (0 = nimmt den restlichen Platz). Breiten ziehbar, siehe colResize()
     // Dritter Wert: Nummer zum Speichern der Breite. Nur Ordner (keine Dateien): ohne die leere Spalte für Vorschaubilder.
     var hasFiles = state.items.length > 0;
-    var cols = [['', 46, 0], ['', 60, 1], ['Name', 220, 2], ['Art', 90, 3], ['Grösse', 90, 4], ['Datum', 110, 5], ['Alt-Text', 90, 6], ['Verwendet in', 0, 7]]
+    // Vierter Wert: Schlüssel zum Sortieren (Klick auf den Titel)
+    var cols = [['', 46, 0], ['', 60, 1], ['Name', 220, 2, 'name'], ['Art', 90, 3, 'kind'], ['Grösse', 90, 4, 'size'], ['Datum', 110, 5, 'date'], ['Alt-Text', 90, 6, 'alt'], ['Verwendet in', 0, 7, 'used']]
       .filter(function (c) { return hasFiles || c[2] !== 1; });
     var widths = colWidths();
     var colgroup = el('colgroup', {}, cols.map(function (c) {
@@ -317,7 +348,15 @@
       return el('col', { style: w ? 'width:' + w + 'px' : '' });
     }));
     var head = el('tr', {}, cols.map(function (c, i) {
-      var th = el('th', { class: c[2] === 0 ? 'media-list__check' : '' }, c[2] === 0 ? [all] : [el('span', { text: c[0] })]);
+      var label = el('span', { text: c[0] });
+      if (c[3]) {
+        var on = colSort && colSort.key === c[3];
+        label = el('button', { type: 'button', class: 'col-sort' + (on ? ' is-active' : ''), title: 'Sortieren (nochmals klicken = umgekehrt)', onclick: function () { sortBy(c[3]); } }, [
+          el('span', { text: c[0] }),
+          el('span', { class: 'col-sort__arrow', 'aria-hidden': 'true', text: on ? (colSort.dir === 1 ? '▲' : '▼') : '' })
+        ]);
+      }
+      var th = el('th', { class: c[2] === 0 ? 'media-list__check' : '', 'aria-sort': c[3] && colSort && colSort.key === c[3] ? (colSort.dir === 1 ? 'ascending' : 'descending') : null }, c[2] === 0 ? [all] : [label]);
       if (c[2] >= 2 && c[1]) th.appendChild(colResize(colgroup.children[i], c[2], c[1]));
       return th;
     }));
@@ -714,7 +753,7 @@
   if (sortSelect.value !== state.sort) { state.sort = 'new'; sortSelect.value = 'new'; }
   sortSelect.addEventListener('change', function (e) {
     state.sort = e.target.value;
-    try { localStorage.setItem('cms_media_sort', state.sort); } catch (err) { /* egal */ }
+    setColSort(null); // Auswahl «Sortierung» gilt wieder statt Spaltentitel
     load();
   });
 

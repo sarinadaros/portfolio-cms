@@ -250,7 +250,8 @@
     try { stored = localStorage.getItem(key); } catch (e) { /* ohne Speicher: Standard aus dem HTML */ }
     if (stored === 'closed') set(false);
     // Offen, wenn so gespeichert oder wenn gerade ein Eintrag dieser Gruppe bearbeitet wird
-    if (stored === 'open' || body.querySelector('[aria-current="page"]')) set(true);
+    // (oder die Gruppe selbst aktiv ist, z. B. «Inhalte» auf der Übersicht)
+    if (stored === 'open' || body.querySelector('[aria-current="page"]') || button.closest('.is-active')) set(true);
     button.addEventListener('click', function () {
       var open = body.hidden;
       set(open);
