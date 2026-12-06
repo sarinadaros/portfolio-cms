@@ -232,6 +232,7 @@ $styleFieldset = function (string $key, array $st, string $i) use ($fonts, $colo
       <?php endif; ?>
 
       <p class="type-style__preview" data-style-preview><?= e($st['name'] . ($hint !== '' ? ' – ' . $hint : '')) ?></p>
+      <span class="type-style__meta" data-style-meta></span>
       <p class="contrast" data-style-contrast></p>
 
       <div class="type-style__grid">
@@ -296,7 +297,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
     <?php // Liste der Farben: Name, Farbe, Rolle, Einsatz, Kontrast – alles Eingabefelder. Jede Zeile hat eine feste Aufgabe auf der Website (klein darunter). ?>
     <div class="color-roles" role="table" aria-label="Farben">
       <div class="color-roles__row color-roles__head" role="row">
-        <span role="columnheader"></span><span role="columnheader">Name</span><span role="columnheader">Farbe</span><span role="columnheader">Rolle</span><span role="columnheader">Einsatz</span><span role="columnheader">Kontrast</span><span role="columnheader" class="color-roles__action">Duplizieren</span><span role="columnheader" class="color-roles__action">Löschen</span>
+        <span role="columnheader"></span><span role="columnheader">Name</span><span role="columnheader">Farbe</span><span role="columnheader">Rolle</span><span role="columnheader">Einsatz</span><span role="columnheader">Kontrast</span><span role="columnheader" class="color-roles__action"><span class="sr-only">Duplizieren</span></span><span role="columnheader" class="color-roles__action"><span class="sr-only">Löschen</span></span>
       </div>
       <div data-color-list style="display: contents">
         <?php
@@ -339,7 +340,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 
   <section class="panel">
     <div class="panel__head"><h2>Abstände und Breiten</h2></div>
-    <div class="settings-grid">
+    <div class="settings-grid settings-grid--compact">
       <?= $spaceField('space_s', 'Abstand klein') ?>
       <?= $spaceField('space_m', 'Abstand mittel') ?>
       <?= $spaceField('space_l', 'Abstand gross (zwischen Blöcken)') ?>
@@ -365,7 +366,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 
   <section class="panel">
     <div class="panel__head"><h2>Logo und Favicon</h2></div>
-    <div class="settings-grid">
+    <div class="settings-grid settings-grid--compact">
       <?= admin_media_pick('logo_id', (int) $s['logo_id'], 'Logo (statt Text)', 'image', 'SVG, PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.') ?>
       <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Symbol im Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px, z. B. dein Logo-Zeichen ohne Schrift. SVG oder PNG.') ?>
     </div>

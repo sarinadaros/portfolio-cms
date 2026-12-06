@@ -86,6 +86,7 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
       <input type="url" name="site_url" value="<?= $v('site_url') ?>" placeholder="leer = automatisch (z. B. lokal)">
       <p class="hint">Erst eintragen, wenn die Seite online ist: zuerst z. B. <code>https://neu.sarinadaros.ch</code>, später <code>https://sarinadaros.ch</code>. Wird für Teilen-Vorschauen und die Sitemap gebraucht.</p>
     </label>
+    <p class="hint">E-Mail und Passwort änderst du im <a href="<?= e(url('admin/profile.php')) ?>">Profil</a>.</p>
   </section>
 
   <section class="panel">
@@ -115,19 +116,18 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
     <label class="check"><input type="checkbox" name="noindex" value="1" <?= $chk('noindex') ?>> Website vor Google verstecken (noindex)</label>
     <p class="hint">Eingeschaltet lassen, solange du testest oder die Seite nur auf der Subdomain läuft. Erst ausschalten, wenn sie offiziell live ist.</p>
   </section>
+
+  <?php // Backup steht mit in der Box; der Knopf gehört zum eigenen Formular «backup-form» unten (Formulare dürfen nicht ineinander) ?>
+  <section class="panel">
+    <div class="panel__head"><h2>Backup</h2></div>
+    <button class="btn" type="submit" form="backup-form">Datenbank herunterladen</button>
+    <p class="hint">Enthält alle Texte und Einstellungen. Bilder und Videos liegen im Ordner <code>public/uploads/</code> – diesen separat sichern.</p>
+  </section>
 </form>
 
-<p class="hint">E-Mail und Passwort änderst du im <a href="<?= e(url('admin/profile.php')) ?>">Profil</a>.</p>
-
-
-<section class="panel">
-  <div class="panel__head"><h2>Backup</h2></div>
-  <form method="post" class="row">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="backup">
-    <button class="btn" type="submit">Datenbank herunterladen</button>
-    <span class="hint" style="margin:0">Enthält alle Texte und Einstellungen. Bilder und Videos liegen im Ordner <code>public/uploads/</code> – diesen separat sichern.</span>
-  </form>
-</section>
+<form method="post" id="backup-form" hidden>
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="backup">
+</form>
 </div>
 <?php admin_foot(['picker.js', 'settings.js']);

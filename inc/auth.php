@@ -17,13 +17,48 @@ function current_user(): ?array
     if (!$id) {
         return $user = null;
     }
-    $row = q('SELECT id, email, username, name FROM users WHERE id = ?', [$id])->fetch();
+    $row = q('SELECT id, email, username, name, role FROM users WHERE id = ?', [$id])->fetch();
     return $user = ($row ?: null);
 }
 
 function is_logged_in(): bool
 {
     return session_status() === PHP_SESSION_ACTIVE && current_user() !== null;
+}
+
+/** Rollen: «admin» darf alles, «viewer» darf nur ansehen (z. B. für die Bewertung) */
+function user_roles(): array
+{
+    return ['admin' => 'Admin', 'viewer' => 'Nur ansehen'];
+}
+
+/** Ist die angemeldete Person nur zum Ansehen da? */
+function is_viewer(): bool
+{
+    return (current_user()['role'] ?? 'admin') === 'viewer';
+}
+
+/**
+ * Sperre für «Nur ansehen», auf dem Server (nicht nur ausgegraute Knöpfe): jede Anfrage, die etwas
+ * speichern würde (POST), wird abgelehnt. Erlaubt sind nur Abmelden, die Vorschau (speichert nichts)
+ * und das eigene Passwort im Profil. Wird von _init.php für jede Admin-Seite und die Schnittstelle aufgerufen.
+ */
+function block_viewer_changes(): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST' || session_status() !== PHP_SESSION_ACTIVE || !current_user() || !is_viewer()) {
+        return;
+    }
+    $script = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    if (in_array($script, ['logout.php', 'preview.php'], true)
+        || ($script === 'profile.php' && ($_POST['action'] ?? '') === 'password')) {
+        return;
+    }
+    $message = 'Nur Ansicht: Mit diesem Zugang kannst du nichts ändern.';
+    if ($script === 'api.php') {
+        json_out(['error' => $message], 403);
+    }
+    http_response_code(403);
+    exit($message);
 }
 
 /** Gibt es schon einen Admin-Zugang? (sonst zuerst setup.php) */

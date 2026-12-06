@@ -348,6 +348,11 @@ function migrate(PDO $pdo): void
                 )
             ');
         },
+        // 10: Rolle pro Nutzer: «admin» darf alles, «viewer» darf nur ansehen (und das eigene Passwort ändern).
+        //     Bestehende Konten bleiben Admin.
+        10 => function (PDO $pdo): void {
+            $pdo->exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'admin'");
+        },
     ];
 
     foreach ($steps as $number => $step) {

@@ -11,6 +11,10 @@
   /** Anfrage an admin/api.php */
   CMS.api = function (action, data, method) {
     method = method || (data ? 'POST' : 'GET');
+    // «Nur ansehen»: gar nicht erst senden (der Server würde es ohnehin ablehnen)
+    if (method === 'POST' && document.body.classList.contains('is-viewer')) {
+      return Promise.reject(new Error('Nur Ansicht: Mit diesem Zugang kannst du nichts ändern.'));
+    }
     var url = CMS.base + '/admin/api.php?action=' + encodeURIComponent(action);
     var opts = { method: method, headers: { 'X-CSRF-Token': CMS.csrf }, credentials: 'same-origin' };
     if (method === 'GET' && data) {
@@ -125,6 +129,11 @@
     anchor.insertAdjacentElement('afterend', bar);
     bar.querySelector('[data-cancel]').focus();
   };
+
+  /* Auswahl mit data-autosubmit (z. B. Rolle eines Nutzers): Ändern speichert sofort */
+  document.addEventListener('change', function (e) {
+    if (e.target.matches('select[data-autosubmit]') && e.target.form) e.target.form.submit();
+  });
 
   /* Knöpfe mit data-confirm (z. B. Papierkorb, Kategorie löschen): erst nach «Löschen» wirklich absenden */
   document.addEventListener('click', function (e) {
@@ -332,7 +341,7 @@
   });
 
   /*
-   * Suche im Admin (Seitenleiste oben): Treffer schon beim Tippen, nach Art gruppiert.
+   * Suche im Admin (Kopfzeile über dem Inhalt): Treffer schon beim Tippen, nach Art gruppiert.
    * Pfeiltasten wählen, Enter öffnet, Esc schliesst. Cmd + K (Mac) oder Strg + K springt ins Suchfeld.
    */
   var searchBox = document.querySelector('[data-admin-search]');
@@ -391,10 +400,234 @@
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        document.body.classList.add('sidebar-open'); // auf dem Handy die Seitenleiste öffnen
         input.focus();
         input.select();
       }
     });
   }
+})();
+
+/* «Nur ansehen»: Knöpfe zum Speichern, Hochladen und Löschen ausgrauen (gesperrt wird auf dem Server).
+   Ausnahmen: Abmelden und Formulare mit data-viewer-ok (eigenes Passwort). */
+(function () {
+  'use strict';
+  if (!document.body.classList.contains('is-viewer')) return;
+  var lock = function () {
+    document.querySelectorAll('button[type="submit"], button:not([type]), [data-save], [data-upload], .btn--danger').forEach(function (b) {
+      if (b.closest('[data-viewer-ok], .sidebar__foot')) return;
+      if (b.tagName === 'BUTTON' && b.form && b.form.method.toLowerCase() !== 'post' && !b.matches('[data-save], [data-upload], .btn--danger')) return;
+      b.disabled = true;
+      b.title = 'Nur Ansicht';
+    });
+  };
+  lock();
+  document.addEventListener('DOMContentLoaded', lock);
+})();
+
+/*
+ * Grosse Boxen (.panel) zum Aufklappen, auf allen Admin-Seiten mit mindestens zwei Boxen.
+ * Der Titel (und der kurze Hinweis darunter) bleibt immer sichtbar, der Inhalt klappt auf.
+ * Start: alles zu; was man auf- oder zuklappt, merkt sich der Browser pro Seite und Titel.
+ * Automatisch offen: Box, zu der ein Link mit # führt (z. B. profile.php#login), und Box mit einem
+ * Pflichtfeld, das beim Absenden fehlt.
+ */
+(function () {
+  'use strict';
+  var panels = Array.prototype.filter.call(document.querySelectorAll('.content .panel'), function (p) {
+    return p.querySelector(':scope > .panel__head h2');
+  });
+  if (panels.length < 2) return;
+
+  // Einstellungen (Allgemein, Manual, Vorlagen, Kategorien): Bereiche nebeneinanderliegender Boxen
+  // in eine gemeinsame Box legen, getrennt durch feine Linien
+  if (document.body.classList.contains('in-settings')) {
+    var stacked = [];
+    panels.forEach(function (panel) {
+      if (stacked.indexOf(panel) !== -1) return;
+      var run = [panel], next = panel.nextElementSibling;
+      while (next && panels.indexOf(next) !== -1) { run.push(next); next = next.nextElementSibling; }
+      if (run.length < 2) return;
+      var stack = document.createElement('div');
+      stack.className = 'panel-stack' + (panel.classList.contains('narrow') ? ' narrow' : '');
+      panel.parentNode.insertBefore(stack, panel);
+      run.forEach(function (p) { stack.appendChild(p); stacked.push(p); });
+    });
+  }
+
+  panels.forEach(function (panel, i) {
+    var head = panel.querySelector(':scope > .panel__head');
+    var h2 = head.querySelector('h2');
+    var body = document.createElement('div');
+    body.className = 'panel__body';
+    body.id = 'panel-body-' + i;
+    while (head.nextSibling) body.appendChild(head.nextSibling);
+    panel.appendChild(body);
+
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'panel__toggle';
+    button.setAttribute('aria-controls', body.id);
+    button.innerHTML = '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+    while (h2.firstChild) button.appendChild(h2.firstChild);
+    h2.appendChild(button);
+    panel.classList.add('panel--toggle');
+
+    var key = 'cms_panel_' + location.pathname + '_' + button.textContent.trim();
+    var set = function (open, remember) {
+      body.hidden = !open;
+      panel.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (remember) { try { localStorage.setItem(key, open ? 'open' : 'closed'); } catch (e) { /* egal */ } }
+    };
+    // Einstellungen: beim Öffnen der Seite immer alles offen, Zuklappen wird nicht gemerkt.
+    // Andere Seiten: Start zu, der Browser merkt sich, was offen ist.
+    var alwaysOpen = document.body.classList.contains('in-settings');
+    var stored = null;
+    try { stored = localStorage.getItem(key); } catch (e) { /* Standard: zu */ }
+    var target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    set(alwaysOpen || stored === 'open' || (target !== null && panel.contains(target)), false);
+
+    button.addEventListener('click', function () { set(body.hidden, !alwaysOpen); });
+    // Auch ein Klick auf den freien Bereich des Kopfes klappt auf und zu (nicht auf Links oder Felder darin)
+    head.addEventListener('click', function (e) {
+      if (e.target.closest('a, input, select, textarea, label, form, .panel__toggle, .hint-tip')) return;
+      set(body.hidden, !alwaysOpen);
+    });
+    // Fehlt beim Absenden ein Pflichtfeld in einer zugeklappten Box: Box öffnen, damit man es sieht
+    panel.addEventListener('invalid', function () { if (body.hidden) set(true, false); }, true);
+  });
+})();
+
+/*
+ * Graue Hinweistexte (p.hint) als kleines «?» neben dem Titel (Box, Kasten im Editor, Block, Fenster);
+ * mehrere Hinweise einer Box kommen zusammen in eine Sprechblase.
+ * Darüberfahren oder Klick zeigt den Text in einer Sprechblase (Links darin bleiben anklickbar).
+ * Bleiben als Text stehen: Statusangaben mit «hint--keep» und Warnungen («hint--warn»).
+ * Auch Hinweise, die später erscheinen (Editor, Mediathek), werden umgewandelt.
+ */
+(function () {
+  'use strict';
+  var count = 0;
+
+  // Wo kommt das «?» hin? Immer zum Titel: Box, Kasten rechts im Editor, Block im Editor oder Fenster.
+  // Ohne Titel bleibt es an der Stelle des Textes.
+  function titleFor(hint) {
+    var spots = [
+      ['.panel', ':scope > .panel__head h2'],
+      ['.side-box', ':scope > summary h2'],
+      ['.block-card', '.block-card__type'],
+      ['dialog', '.dlg__head h2']
+    ];
+    for (var i = 0; i < spots.length; i++) {
+      var box = hint.closest(spots[i][0]);
+      var title = box && box.querySelector(spots[i][1]);
+      if (title) return title;
+    }
+    return null;
+  }
+
+  function convert(hint) {
+    if (hint.matches('.hint--keep, .hint--warn') || hint.closest('.hint-pop') || !hint.textContent.trim()) return;
+    var part = document.createElement('span');
+    part.className = 'hint-pop__part';
+    while (hint.firstChild) part.appendChild(hint.firstChild);
+    var title = titleFor(hint);
+    // Hat der Titel schon ein «?»: Text dazulegen (mehrere Hinweise einer Box in einer Sprechblase)
+    var existing = title && title.querySelector(':scope > .hint-tip .hint-pop');
+    if (existing) {
+      existing.appendChild(part);
+      hint.remove();
+      return;
+    }
+    var id = 'hint-pop-' + (++count);
+    var pop = document.createElement('span');
+    pop.className = 'hint-pop';
+    pop.id = id;
+    pop.setAttribute('role', 'note');
+    pop.appendChild(part);
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'hint-tip__btn';
+    button.textContent = '?';
+    button.setAttribute('aria-label', 'Hinweis anzeigen');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', id);
+    var tip = document.createElement('span');
+    tip.className = 'hint-tip';
+    tip.appendChild(button);
+    tip.appendChild(pop);
+    if (title) {
+      title.appendChild(tip);
+      hint.remove();
+    } else {
+      hint.replaceWith(tip);
+    }
+  }
+
+  function scan(root) {
+    if (root.nodeType !== 1) return;
+    if (root.matches('p.hint')) convert(root);
+    root.querySelectorAll('p.hint').forEach(convert);
+  }
+
+  var content = document.querySelector('.content');
+  if (!content) return;
+  scan(content);
+  new MutationObserver(function (list) {
+    list.forEach(function (m) { m.addedNodes.forEach(scan); });
+  }).observe(document.body, { childList: true, subtree: true });
+
+  // Sprechblase am Fenster ausrichten (position: fixed): unter dem «?», nie über den Rand hinaus.
+  // So wird sie auch in Bereichen, die selbst scrollen (rechte Spalte im Editor), nicht abgeschnitten.
+  var place = function (tip) {
+    var pop = tip.querySelector('.hint-pop');
+    var r = tip.querySelector('.hint-tip__btn').getBoundingClientRect();
+    // Zum Messen kurz unsichtbar einblenden (beim ersten Darüberfahren ist sie noch ausgeblendet)
+    pop.style.left = '0px';
+    pop.style.top = '0px';
+    pop.style.visibility = 'hidden';
+    pop.style.display = 'block';
+    var w = pop.offsetWidth, h = pop.offsetHeight;
+    pop.style.display = '';
+    pop.style.visibility = '';
+    var left = Math.max(8, Math.min(r.left - 8, window.innerWidth - w - 8));
+    var top = r.bottom + 7;
+    if (top + h > window.innerHeight - 8 && r.top - h - 7 > 8) top = r.top - h - 7; // unten kein Platz: darüber
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  };
+  document.addEventListener('mouseover', function (e) {
+    var tip = e.target.closest('.hint-tip');
+    if (tip && !tip.contains(e.relatedTarget)) place(tip);
+  });
+  document.addEventListener('mouseout', function (e) {
+    var tip = e.target.closest('.hint-tip');
+    if (tip && !tip.contains(e.relatedTarget)) tip.classList.remove('is-dismissed');
+  });
+  // Beim Scrollen schliessen (die Sprechblase würde sonst stehen bleiben)
+  window.addEventListener('scroll', function () { close(null); }, true);
+
+  // Klick öffnet und schliesst (für Handy und Tastatur); Klick daneben oder Esc schliesst
+  var close = function (except) {
+    document.querySelectorAll('.hint-tip.is-open').forEach(function (t) {
+      if (t === except) return;
+      t.classList.remove('is-open');
+      t.querySelector('.hint-tip__btn').setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.hint-tip__btn');
+    if (!btn) { if (!e.target.closest('.hint-pop')) close(null); return; }
+    e.preventDefault(); // nicht ein Feld im Label anklicken
+    e.stopPropagation();
+    var tip = btn.parentNode;
+    close(tip);
+    var open = !tip.classList.contains('is-open');
+    tip.classList.toggle('is-open', open);
+    // Geschlossen per Klick: auch das Darüberfahren zeigt sie nicht mehr, bis die Maus das «?» verlassen hat
+    tip.classList.toggle('is-dismissed', !open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) place(tip);
+  }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(null); });
 })();

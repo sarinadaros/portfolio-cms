@@ -55,8 +55,8 @@
     if (ratio === null) { out.textContent = ''; return; }
     var ok = ratio >= min;
     var full = 'Kontrast zum Hintergrund ' + ratio.toFixed(1) + ' : 1' + (ok ? '' : ' – zu schwach, mindestens ' + min + ' : 1');
-    // In der Farbtabelle kurz neben dem Farbwert (Zeile bleibt gleich hoch), ganzer Satz beim Darüberfahren
-    out.textContent = out.closest('.color-roles') ? ratio.toFixed(1) + ' : 1' + (ok ? '' : ' zu schwach') : full;
+    // Kurz (Farbtabelle und Textstile bleiben einzeilig), ganzer Satz beim Darüberfahren
+    out.textContent = ratio.toFixed(1) + ' : 1' + (ok ? '' : ' zu schwach');
     out.title = full;
     out.classList.toggle('is-low', !ok);
   }
@@ -83,12 +83,18 @@
     var preview = fieldset.querySelector('[data-style-preview]');
     var prop = function (name) { return fieldset.querySelector('[data-prop="' + name + '"]').value; };
     preview.style.fontFamily = fonts[prop('font')] || '';
-    preview.style.fontSize = sizePx(fieldset.querySelector('[data-size-field]')) + 'px';
+    // Grösse als Variable: zugeklappt zeigt admin.css höchstens 40 px, aufgeklappt die echte Grösse
+    preview.style.setProperty('--preview-size', sizePx(fieldset.querySelector('[data-size-field]')) + 'px');
     preview.style.fontWeight = prop('weight');
     preview.style.lineHeight = prop('line_height') + '%';
     preview.style.letterSpacing = Number(prop('letter_spacing')) / 100 + 'em';
     preview.style.color = colorValue(prop('color'));
-    preview.style.background = colorValue('bg');
+
+    // Kurzangabe neben der Vorschau: Schrift · Grösse · Schnitt
+    var meta = fieldset.querySelector('[data-style-meta]');
+    var font = fieldset.querySelector('[data-prop="font"]');
+    var size = fieldset.querySelector('[data-size-field] input');
+    if (meta) meta.textContent = (font.selectedOptions[0] ? font.selectedOptions[0].textContent.replace(/\s*\(.*\)/, '') : '') + ' · ' + size.value + ' pt · ' + prop('weight');
 
     var nameField = fieldset.querySelector('[data-style-name]');
     if (nameField) preview.textContent = nameField.value || 'Neuer Stil';

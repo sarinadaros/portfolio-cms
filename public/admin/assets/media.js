@@ -447,7 +447,7 @@
     });
     fields.push(el('label', { class: 'field' }, [el('span', { class: 'field__label', text: 'Ordner' }), folderSelect]));
 
-    var usage = el('p', { class: 'hint', text: 'Verwendung wird geprüft …' });
+    var usage = el('p', { class: 'hint hint--keep', text: 'Verwendung wird geprüft …' });
     fields.push(usage);
 
     var urlInput = el('input', { type: 'text', readonly: true, value: location.origin + item.url, onclick: function (e) { e.target.select(); } });

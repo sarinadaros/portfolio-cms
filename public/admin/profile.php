@@ -1,7 +1,8 @@
 <?php
 /**
- * Profil: Angaben über dich (für Google: Name, Beruf, Ort, Profile)
- * und Login-Daten (E-Mail und Passwort ändern).
+ * Profil: Angaben über dich (für Google: Name, Beruf, Ort, Profile),
+ * Login-Daten (Benutzername, E-Mail, Passwort) und – nur für Admins – weitere Nutzer anlegen.
+ * «Nur ansehen» sieht hier nur das Ändern des eigenen Passworts.
  */
 require __DIR__ . '/_init.php';
 require_login();
@@ -12,6 +13,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $action = (string) ($_POST['action'] ?? '');
     $text = fn (string $k, int $max) => mb_substr(trim(strip_tags((string) ($_POST[$k] ?? ''))), 0, $max);
+
+    /* ---------- Nutzer verwalten (nur Admins; «Nur ansehen» wird schon in _init.php gesperrt) ---------- */
+    if (in_array($action, ['user_add', 'user_role', 'user_delete'], true)) {
+        if (is_viewer()) {
+            http_response_code(403);
+            exit('Kein Zugriff.');
+        }
+        $roles = user_roles();
+        $adminCount = fn () => (int) q("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
+
+        if ($action === 'user_add') {
+            // Neuen Zugang anlegen: mit dem eigenen Passwort bestätigen
+            $name = $text('name', 80);
+            $username = strtolower(trim((string) ($_POST['username'] ?? '')));
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $role = isset($roles[$_POST['role'] ?? '']) ? (string) $_POST['role'] : 'viewer';
+            $password = (string) ($_POST['password'] ?? '');
+            if (!password_verify((string) ($_POST['current_password'] ?? ''), $user['password_hash'])) {
+                flash('Dein aktuelles Passwort stimmt nicht.', 'error');
+            } elseif (!valid_username($username)) {
+                flash('Benutzername: 3 bis 40 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                flash('Bitte eine gültige E-Mail-Adresse eingeben.', 'error');
+            } elseif (mb_strlen($password) < 10) {
+                flash('Das Startpasswort braucht mindestens 10 Zeichen.', 'error');
+            } elseif ((int) q('SELECT COUNT(*) FROM users WHERE username = ? OR lower(email) = lower(?)', [$username, $email])->fetchColumn() > 0) {
+                flash('Benutzername oder E-Mail wird schon verwendet.', 'error');
+            } else {
+                q('INSERT INTO users (email, name, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+                    [$email, $name, $username, password_hash($password, PASSWORD_DEFAULT), $role, now()]);
+                flash('Nutzer «' . $username . '» angelegt (' . $roles[$role] . ').');
+            }
+        }
+
+        $target = q('SELECT id, username, role FROM users WHERE id = ?', [(int) ($_POST['user_id'] ?? 0)])->fetch();
+        if ($action === 'user_role' && $target) {
+            $role = isset($roles[$_POST['role'] ?? '']) ? (string) $_POST['role'] : $target['role'];
+            if ((int) $target['id'] === (int) $user['id']) {
+                flash('Deine eigene Rolle kannst du nicht ändern.', 'error');
+            } elseif ($target['role'] === 'admin' && $role !== 'admin' && $adminCount() <= 1) {
+                flash('Es braucht mindestens einen Admin.', 'error');
+            } else {
+                q('UPDATE users SET role = ? WHERE id = ?', [$role, $target['id']]);
+                flash('Rolle von «' . $target['username'] . '» geändert: ' . $roles[$role] . '.');
+            }
+        }
+        if ($action === 'user_delete' && $target) {
+            if ((int) $target['id'] === (int) $user['id']) {
+                flash('Dein eigenes Konto kannst du nicht löschen.', 'error');
+            } elseif ($target['role'] === 'admin' && $adminCount() <= 1) {
+                flash('Es braucht mindestens einen Admin.', 'error');
+            } else {
+                q('DELETE FROM users WHERE id = ?', [$target['id']]); // offene Sitzung dieser Person endet beim nächsten Klick
+                flash('Nutzer «' . $target['username'] . '» gelöscht.');
+            }
+        }
+        redirect(url('admin/profile.php#users'));
+    }
 
     if ($action === 'profile') {
         $links = [];
@@ -80,10 +139,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $profile = (array) setting('profile', []) + ['name' => '', 'job_title' => '', 'location' => '', 'links' => []];
 $links = array_pad((array) $profile['links'], max(3, count((array) $profile['links']) + 1), ['label' => '', 'url' => '']);
 
-$actions = '<button class="btn btn--primary" type="submit" form="profile-form" data-save>Speichern</button>';
+$viewer = is_viewer();
+$users = $viewer ? [] : q('SELECT id, name, username, email, role, created_at FROM users ORDER BY id')->fetchAll();
+$actions = $viewer ? '' : '<button class="btn btn--primary" type="submit" form="profile-form" data-save>Speichern</button>';
 admin_head('Profil', 'profile', ['actions' => $actions]);
 ?>
 <div class="settings">
+  <?php if (!$viewer): ?>
   <form method="post" id="profile-form" class="panel" data-unsaved>
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="profile">
@@ -114,10 +176,12 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
     <?php endforeach; ?>
     <p class="hint">Leere Zeilen werden ignoriert. Nach dem Speichern kommt eine neue leere Zeile dazu (höchstens 8).</p>
   </form>
+  <?php endif; ?>
 
   <section class="panel" id="login">
     <div class="panel__head"><h2>Login</h2><p class="hint">Angemeldet als <?= e($user['username'] ?: $user['email']) ?>. Anmelden kannst du mit Benutzername oder E-Mail; «Passwort vergessen» schickt den Link an die E-Mail.</p></div>
 
+    <?php if (!$viewer): ?>
     <form method="post" class="settings-grid">
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="username">
@@ -145,8 +209,10 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
       </label>
       <div class="field" style="align-self:end"><button class="btn" type="submit">E-Mail ändern</button></div>
     </form>
+    <?php endif; ?>
 
-    <form method="post" class="settings-grid">
+    <?php // Eigenes Passwort: dürfen alle ändern, auch «Nur ansehen» (data-viewer-ok: Knopf bleibt aktiv) ?>
+    <form method="post" class="settings-grid" data-viewer-ok>
       <?= csrf_field() ?>
       <input type="hidden" name="action" value="password">
       <label class="field">
@@ -164,5 +230,87 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
       <div class="field" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
     </form>
   </section>
+
+  <?php if (!$viewer): ?>
+  <?php // Weitere Nutzer: «Admin» darf alles, «Nur ansehen» sieht alles und kann nur das eigene Passwort ändern ?>
+  <section class="panel" id="users">
+    <div class="panel__head">
+      <h2>Nutzer</h2>
+      <p class="hint">«Admin» darf alles. «Nur ansehen» sieht das ganze Admin, kann aber nichts ändern, nur das eigene Passwort (z. B. für die Bewertung). Gib das Startpasswort persönlich weiter und lösche den Zugang, wenn er nicht mehr gebraucht wird.</p>
+    </div>
+    <table class="users-table">
+      <thead><tr><th>Name</th><th>Benutzername</th><th>E-Mail</th><th>Rolle</th><th><span class="sr-only">Löschen</span></th></tr></thead>
+      <tbody>
+      <?php foreach ($users as $u): $self = (int) $u['id'] === (int) $user['id']; ?>
+        <tr>
+          <td><?= e($u['name'] ?: '–') ?></td>
+          <td><?= e($u['username']) ?><?= $self ? ' <span class="hint">(du)</span>' : '' ?></td>
+          <td><?= e($u['email']) ?></td>
+          <td>
+            <?php if ($self): ?>
+              <?= e(user_roles()[$u['role']] ?? $u['role']) ?>
+            <?php else: ?>
+              <form method="post" class="users-table__role">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="user_role">
+                <input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+                <select name="role" aria-label="Rolle von <?= e($u['username']) ?>" data-autosubmit>
+                  <?php foreach (user_roles() as $key => $label): ?>
+                    <option value="<?= e($key) ?>"<?= $u['role'] === $key ? ' selected' : '' ?>><?= e($label) ?></option>
+                  <?php endforeach; ?>
+                </select>
+              </form>
+            <?php endif; ?>
+          </td>
+          <td>
+            <?php if (!$self): ?>
+              <form method="post">
+                <?= csrf_field() ?>
+                <input type="hidden" name="action" value="user_delete">
+                <input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+                <button type="submit" class="icon-btn icon-btn--danger" title="Nutzer löschen" aria-label="Nutzer <?= e($u['username']) ?> löschen" data-confirm="Nutzer «<?= e($u['username']) ?>» löschen? Die Person kann sich danach nicht mehr anmelden.">✕</button>
+              </form>
+            <?php endif; ?>
+          </td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table>
+
+    <h3 class="users-new__title">Neuen Nutzer anlegen</h3>
+    <form method="post" class="settings-grid">
+      <?= csrf_field() ?>
+      <input type="hidden" name="action" value="user_add">
+      <label class="field">
+        <span class="field__label">Name</span>
+        <input type="text" name="name" maxlength="80" placeholder="z. B. Vorname Nachname">
+      </label>
+      <label class="field">
+        <span class="field__label">Benutzername</span>
+        <input type="text" name="username" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="z. B. bewertung">
+      </label>
+      <label class="field">
+        <span class="field__label">E-Mail (für «Passwort vergessen»)</span>
+        <input type="email" name="email" required autocomplete="off">
+      </label>
+      <label class="field">
+        <span class="field__label">Rolle</span>
+        <select name="role">
+          <option value="viewer" selected>Nur ansehen</option>
+          <option value="admin">Admin</option>
+        </select>
+      </label>
+      <label class="field">
+        <span class="field__label">Startpasswort (mind. 10 Zeichen)</span>
+        <input type="text" name="password" minlength="10" required autocomplete="new-password" spellcheck="false">
+      </label>
+      <label class="field">
+        <span class="field__label">Dein aktuelles Passwort (zur Bestätigung)</span>
+        <input type="password" name="current_password" required autocomplete="current-password">
+      </label>
+      <div class="field" style="align-self:end"><button class="btn" type="submit">Nutzer anlegen</button></div>
+    </form>
+  </section>
+  <?php endif; ?>
 </div>
 <?php admin_foot();

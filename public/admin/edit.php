@@ -318,9 +318,9 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
               </details>
               <div class="cat-chips" data-cat-chips></div>
             <?php else: ?>
-              <p class="hint">Noch keine Kategorien.</p>
+              <p class="hint hint--keep">Noch keine Kategorien.</p>
             <?php endif; ?>
-            <p class="hint"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
+            <p class="hint hint--keep"><a href="<?= e(url('admin/categories.php')) ?>">Kategorien verwalten</a></p>
           </div>
         </div>
       </div>
@@ -353,13 +353,13 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <label><input type="radio" name="status" value="published" <?= $entry['status'] === 'published' ? 'checked' : '' ?>><span>Online</span></label>
         </div>
         <p class="hint">Entwürfe siehst nur du (eingeloggt).</p>
-        <p class="hint">Zuletzt gespeichert: <?= e(date('d.m.Y, H:i', strtotime($entry['updated_at']))) ?></p>
+        <p class="hint hint--keep">Zuletzt gespeichert: <?= e(date('d.m.Y, H:i', strtotime($entry['updated_at']))) ?></p>
       </details>
 
       <details class="side-box">
         <summary><h2>Adresse</h2></summary>
         <?php if ($isHome): ?>
-          <p class="hint">Startseite: <code>/</code></p>
+          <p class="hint hint--keep">Startseite: <code>/</code></p>
         <?php else: ?>
           <label class="slug-field">
             <span><?= e($type === 'project' ? '/projekt/' : '/') ?></span>
