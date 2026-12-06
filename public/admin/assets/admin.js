@@ -639,10 +639,19 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(null); });
 })();
 
-/* «+ Neu …» mit Eingabefeld (z. B. neue Kategorie): beim Aufklappen gleich ins Feld springen */
-document.querySelectorAll('details.sidebar__new').forEach(function (d) {
+/* Aufklappen mit Eingabefeld («+ Neue Kategorie», Login-Zeilen im Profil): gleich ins erste Feld springen.
+   Login-Zeilen: immer nur eine offen. «Abbrechen» (data-details-close) klappt wieder zu. */
+document.querySelectorAll('details.sidebar__new, details.login-row').forEach(function (d) {
   d.addEventListener('toggle', function () {
-    var input = d.open ? d.querySelector('input[type="text"]') : null;
+    if (!d.open) return;
+    var input = d.querySelector('input[type="text"], input[type="email"], input[type="password"]');
     if (input) input.focus();
+    if (d.classList.contains('login-row')) {
+      document.querySelectorAll('details.login-row[open]').forEach(function (other) { if (other !== d) other.open = false; });
+    }
   });
+});
+document.addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-details-close]');
+  if (btn && btn.closest('details')) btn.closest('details').open = false;
 });

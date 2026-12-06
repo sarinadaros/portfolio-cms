@@ -185,54 +185,67 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
   <section class="panel" id="login" data-open>
     <div class="panel__head"><h2>Login</h2></div>
 
-    <?php if (!$viewer): ?>
-    <form method="post" class="settings-grid">
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="username">
-      <label class="field">
-        <span class="field__label">Benutzername</span>
-        <input type="text" name="username" value="<?= e($user['username']) ?>" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="username">
-      </label>
-      <label class="field">
-        <span class="field__label">Aktuelles Passwort (zur Bestätigung)</span>
-        <input type="password" name="current_password" required autocomplete="current-password">
-      </label>
-      <div class="field" style="align-self:end"><button class="btn" type="submit">Benutzername ändern</button></div>
-    </form>
+    <?php
+    // Login als Liste: Benutzername, E-Mail, Passwort. «Bearbeiten» klappt nur diese Zeile auf,
+    // darunter einmal «Aktuelles Passwort» zur Bestätigung. «Nur ansehen» darf nur das eigene Passwort ändern.
+    $pwField = '<label class="field"><span class="field__label">Aktuelles Passwort (zur Bestätigung)</span>'
+        . '<input type="password" name="current_password" required autocomplete="current-password"></label>';
+    $buttons = fn (string $label) => '<div class="login-row__actions"><button class="btn btn--primary btn--small" type="submit">' . e($label) . '</button>'
+        . '<button class="linkbtn" type="button" data-details-close>Abbrechen</button></div>';
+    ?>
+    <div class="login-list">
+      <?php if ($viewer): ?>
+        <div class="login-row login-row--static"><span class="login-row__label">Benutzername</span><span class="login-row__value"><?= e($user['username']) ?></span></div>
+        <div class="login-row login-row--static"><span class="login-row__label">E-Mail</span><span class="login-row__value"><?= e($user['email']) ?></span></div>
+      <?php else: ?>
+        <details class="login-row">
+          <summary><span class="login-row__label">Benutzername</span><span class="login-row__value"><?= e($user['username']) ?></span><span class="login-row__edit">Bearbeiten</span></summary>
+          <form method="post" class="login-row__form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="username">
+            <label class="field">
+              <span class="field__label">Neuer Benutzername</span>
+              <input type="text" name="username" value="<?= e($user['username']) ?>" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="username">
+            </label>
+            <?= $pwField ?>
+            <?= $buttons('Benutzername speichern') ?>
+          </form>
+        </details>
 
-    <form method="post" class="settings-grid">
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="email">
-      <label class="field">
-        <span class="field__label">Neue E-Mail-Adresse</span>
-        <input type="email" name="email" value="<?= e($user['email']) ?>" required autocomplete="username">
-      </label>
-      <label class="field">
-        <span class="field__label">Aktuelles Passwort (zur Bestätigung)</span>
-        <input type="password" name="current_password" required autocomplete="current-password">
-      </label>
-      <div class="field" style="align-self:end"><button class="btn" type="submit">E-Mail ändern</button></div>
-    </form>
-    <?php endif; ?>
+        <details class="login-row">
+          <summary><span class="login-row__label">E-Mail</span><span class="login-row__value"><?= e($user['email']) ?></span><span class="login-row__edit">Bearbeiten</span></summary>
+          <form method="post" class="login-row__form">
+            <?= csrf_field() ?>
+            <input type="hidden" name="action" value="email">
+            <label class="field">
+              <span class="field__label">Neue E-Mail-Adresse</span>
+              <input type="email" name="email" value="<?= e($user['email']) ?>" required autocomplete="username">
+            </label>
+            <?= $pwField ?>
+            <?= $buttons('E-Mail speichern') ?>
+          </form>
+        </details>
+      <?php endif; ?>
 
-    <?php // Eigenes Passwort: dürfen alle ändern, auch «Nur ansehen» (data-viewer-ok: Knopf bleibt aktiv) ?>
-    <form method="post" class="settings-grid" data-viewer-ok>
-      <?= csrf_field() ?>
-      <input type="hidden" name="action" value="password">
-      <label class="field">
-        <span class="field__label">Aktuelles Passwort</span>
-        <input type="password" name="current_password" required autocomplete="current-password">
-      </label>
-      <label class="field">
-        <span class="field__label">Neues Passwort (mind. 10 Zeichen)</span>
-        <input type="password" name="new_password" minlength="10" required autocomplete="new-password">
-      </label>
-      <label class="field">
-        <span class="field__label">Neues Passwort wiederholen</span>
-        <input type="password" name="new_password2" minlength="10" required autocomplete="new-password">
-      </label>
-      <div class="field" style="align-self:end"><button class="btn" type="submit">Passwort ändern</button></div>
-    </form>
+      <?php // Eigenes Passwort: dürfen alle ändern, auch «Nur ansehen» (data-viewer-ok: Knopf bleibt aktiv) ?>
+      <details class="login-row">
+        <summary><span class="login-row__label">Passwort</span><span class="login-row__value">••••••••</span><span class="login-row__edit">Bearbeiten</span></summary>
+        <form method="post" class="login-row__form" data-viewer-ok>
+          <?= csrf_field() ?>
+          <input type="hidden" name="action" value="password">
+          <label class="field">
+            <span class="field__label">Neues Passwort (mind. 10 Zeichen)</span>
+            <input type="password" name="new_password" minlength="10" required autocomplete="new-password">
+          </label>
+          <label class="field">
+            <span class="field__label">Neues Passwort wiederholen</span>
+            <input type="password" name="new_password2" minlength="10" required autocomplete="new-password">
+          </label>
+          <?= $pwField ?>
+          <?= $buttons('Passwort speichern') ?>
+        </form>
+      </details>
+    </div>
   </section>
 
   <?php if (!$viewer): ?>

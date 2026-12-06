@@ -4403,3 +4403,85 @@ textarea:focus,
   width: 16px;
   margin-top: 2px;
 }
+
+/* Profil «Login»: Liste mit Benutzername, E-Mail, Passwort; «Bearbeiten» klappt eine Zeile auf */
+.login-list {
+  max-width: 44rem;
+}
+
+.login-row {
+  border-bottom: 1px solid var(--a-line);
+}
+
+.login-row > summary,
+.login-row--static {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.65rem 0;
+}
+
+.login-row > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.login-row > summary::-webkit-details-marker {
+  display: none;
+}
+
+.login-row__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--a-muted);
+}
+
+.login-row__value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-row__edit {
+  font-size: 0.85rem;
+  color: var(--a-muted);
+}
+
+.login-row > summary:hover .login-row__edit {
+  color: var(--a-text);
+  text-decoration: underline;
+}
+
+.login-row[open] .login-row__edit {
+  visibility: hidden; /* offen: «Abbrechen» unten statt «Bearbeiten» */
+}
+
+.login-row__form {
+  display: grid;
+  gap: 0;
+  max-width: 24rem;
+  margin-left: 10rem; /* bündig mit dem Wert in der Zeile darüber */
+  padding: 0 0 1rem;
+}
+
+.login-row__actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .login-row > summary,
+  .login-row--static {
+    grid-template-columns: 1fr auto;
+  }
+
+  .login-row__value {
+    grid-row: 2;
+  }
+
+  .login-row__form {
+    margin-left: 0;
+  }
+}
