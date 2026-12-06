@@ -7,8 +7,8 @@
   --a-line-strong: #cfccc5;
   --a-text: #1d1d1b;
   --a-muted: #75736e;
-  --a-accent: #2f5bea;
-  --a-accent-soft: #e8eefd;
+  --a-accent: #c56240; /* Terracotta (wie auf der Website) */
+  --a-accent-soft: #f7e8e2;
   --a-ok: #23855a;
   --a-ok-soft: #e3f3ea;
   --a-warn: #a86a00;
@@ -474,7 +474,7 @@ input[type="color"] {
   font-size: 0.85rem;
   border: 1px solid var(--a-line);
   border-radius: 6px;
-  background: var(--a-bg);
+  background: var(--a-field);
   color: var(--a-text);
 }
 
@@ -2193,7 +2193,7 @@ dialog::backdrop {
 .lib-toolbar {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between; /* links «Finden», rechts «Aktionen» */
+  justify-content: space-between; /* links «Aktionen» (Hochladen zuerst), rechts «Finden» */
   gap: 0.8rem 2rem;
   align-items: center;
   margin-bottom: 1rem;
@@ -4220,7 +4220,7 @@ input.input-quiet,
   font-size: 0.85rem;
   border: 1px solid var(--a-line);
   border-radius: 6px;
-  background: var(--a-bg);
+  background: var(--a-field);
   color: var(--a-text);
 }
 
@@ -4293,4 +4293,36 @@ input.input-quiet:focus,
   margin: 0;
   color: var(--a-muted);
   font-size: 0.9rem;
+}
+
+/* Alle Eingabefelder ruhig wie die Suche oben: Hintergrund wie die Seite, feine Linie,
+   erst beim Hineinklicken hell. Steht am Schluss, damit es die Grundregel oben ersetzt. */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="url"],
+input[type="number"],
+input[type="search"],
+select,
+textarea,
+.rte {
+  background: var(--a-field);
+  border-color: var(--a-line);
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="url"]:focus,
+input[type="number"]:focus,
+input[type="search"]:focus,
+select:focus,
+textarea:focus,
+.rte:focus-within {
+  background: var(--a-panel);
+}
+
+/* Farbe der Eingabefelder in Ruhe: ganz leicht heller als die Seite (beim Hineinklicken ganz hell) */
+:root {
+  --a-field: color-mix(in srgb, var(--a-bg) 45%, var(--a-panel));
 }

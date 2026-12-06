@@ -14,8 +14,21 @@ admin_head('Mediathek', 'media');
     </span>
   </div>
 
-  <?php // Werkzeuge: links «Finden», rechts «Aktionen» ?>
+  <?php // Werkzeuge: links «Aktionen» (Hochladen zuerst), rechts «Finden» ?>
   <div class="lib-toolbar">
+    <div class="lib-toolbar__group" role="group" aria-label="Aktionen">
+      <button type="button" class="btn btn--primary btn--small" data-upload>↑ Hochladen</button>
+      <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
+      <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
+      <form data-folder-form hidden class="inline-form">
+        <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required aria-label="Name des neuen Ordners">
+        <button class="btn btn--small" type="submit">Anlegen</button>
+      </form>
+      <span class="view-switch" role="group" aria-label="Ansicht">
+        <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
+        <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
+      </span>
+    </div>
     <div class="lib-toolbar__group" role="group" aria-label="Finden">
       <input type="search" placeholder="Suchen …" aria-label="Suchen" data-search>
       <select aria-label="Dateiart" data-kind>
@@ -35,19 +48,6 @@ admin_head('Mediathek', 'media');
         <option value="old">Älteste zuerst</option>
         <option value="name">Name A–Z</option>
       </select>
-    </div>
-    <div class="lib-toolbar__group" role="group" aria-label="Aktionen">
-      <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
-      <form data-folder-form hidden class="inline-form">
-        <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required aria-label="Name des neuen Ordners">
-        <button class="btn btn--small" type="submit">Anlegen</button>
-      </form>
-      <span class="view-switch" role="group" aria-label="Ansicht">
-        <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
-        <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
-      </span>
-      <button type="button" class="btn btn--primary btn--small" data-upload>↑ Hochladen</button>
-      <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
     </div>
   </div>
 

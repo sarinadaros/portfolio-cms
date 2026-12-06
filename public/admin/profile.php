@@ -146,7 +146,7 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
 ?>
 <div class="settings">
   <?php if (!$viewer): ?>
-  <form method="post" id="profile-form" class="panel" data-unsaved>
+  <form method="post" id="profile-form" class="panel" data-unsaved data-open>
     <?= csrf_field() ?>
     <input type="hidden" name="action" value="profile">
     <div class="panel__head">
@@ -178,7 +178,7 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
   </form>
   <?php endif; ?>
 
-  <section class="panel" id="login">
+  <section class="panel" id="login" data-open>
     <div class="panel__head"><h2>Login</h2><p class="hint">Angemeldet als <?= e($user['username'] ?: $user['email']) ?>. Anmelden kannst du mit Benutzername oder E-Mail; «Passwort vergessen» schickt den Link an die E-Mail.</p></div>
 
     <?php if (!$viewer): ?>
@@ -233,7 +233,7 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
 
   <?php if (!$viewer): ?>
   <?php // Weitere Nutzer: «Admin» darf alles, «Nur ansehen» sieht alles und kann nur das eigene Passwort ändern ?>
-  <section class="panel" id="users">
+  <section class="panel" id="users" data-open>
     <div class="panel__head">
       <h2>Nutzer</h2>
       <p class="hint">«Admin» darf alles. «Nur ansehen» sieht das ganze Admin, kann aber nichts ändern, nur das eigene Passwort (z. B. für die Bewertung). Gib das Startpasswort persönlich weiter und lösche den Zugang, wenn er nicht mehr gebraucht wird.</p>
