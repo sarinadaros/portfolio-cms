@@ -107,8 +107,10 @@ function admin_sidebar(string $active): void
     };
     // Gruppe «Seiten» / «Projekte» auf- und zuklappen (Zustand merkt sich admin.js).
     // $open = Standard, solange noch nichts gespeichert ist («Projekte» startet zugeklappt).
-    $toggle = fn (string $key, string $label, bool $open = true) => '<button type="button" class="sidebar__toggle" aria-expanded="' . ($open ? 'true' : 'false') . '" aria-controls="sidebar-' . $key . '" data-group-toggle="' . $key . '">'
-        . '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>' . e($label) . '</button>';
+    // Pfeil = auf- und zuklappen, Name = Link zum passenden Bereich der Übersicht (admin/#seiten, admin/#projekte)
+    $toggle = fn (string $key, string $label, bool $open = true, string $anchor = '') => '<button type="button" class="sidebar__toggle" aria-expanded="' . ($open ? 'true' : 'false') . '" aria-controls="sidebar-' . $key . '" data-group-toggle="' . $key . '" aria-label="' . e($label) . ' auf- oder zuklappen">'
+        . '<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></button>'
+        . '<a class="sidebar__grouplink" href="' . e(url('admin/')) . '#' . e($anchor) . '">' . e($label) . '</a>';
     $link = fn (string $key, string $href, string $label) => '<a href="' . e(url($href)) . '"' . ($active === $key ? ' aria-current="page"' : '') . '>' . e($label) . '</a>';
     ?>
 <aside class="sidebar" data-sidebar>
@@ -132,12 +134,12 @@ function admin_sidebar(string $active): void
     <div id="sidebar-overview" class="sidebar__sub sidebar__sub--overview"<?= $inOverview ? '' : ' hidden' ?>>
 
     <div class="sidebar__group">
-      <div class="sidebar__group-head"><?= $toggle('pages', 'Seiten') ?></div>
+      <div class="sidebar__group-head"><?= $toggle('pages', 'Seiten', true, 'seiten') ?></div>
       <div id="sidebar-pages"><ul><?php foreach ($pages as $p) echo $item($p); ?></ul></div>
     </div>
 
     <div class="sidebar__group">
-      <div class="sidebar__group-head"><?= $toggle('projects', 'Projekte', false) ?></div>
+      <div class="sidebar__group-head"><?= $toggle('projects', 'Projekte', false, 'projekte') ?></div>
       <div id="sidebar-projects" hidden>
         <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
         <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>

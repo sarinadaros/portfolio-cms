@@ -42,7 +42,7 @@ $row = function (array $e) use ($map, $cats, $inMenu): string {
 admin_head('Übersicht', 'overview');
 ?>
 <div class="overview">
-  <section class="panel">
+  <section class="panel" id="seiten">
     <div class="panel__head">
       <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
       <a class="btn btn--small" href="<?= e(url('admin/new.php?type=page')) ?>">+ Neue Seite</a>
@@ -51,7 +51,7 @@ admin_head('Übersicht', 'overview');
     <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
   </section>
 
-  <section class="panel">
+  <section class="panel" id="projekte">
     <div class="panel__head">
       <h2>Projekte <span class="count"><?= count($projects) ?></span></h2>
       <?php // «+ Neues Projekt» klappt die Vorlagen auf; ein Klick legt das Projekt an und öffnet den Editor ?>

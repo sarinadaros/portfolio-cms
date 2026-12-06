@@ -4198,3 +4198,27 @@ select.format-select:hover {
   color: var(--a-muted);
   white-space: nowrap;
 }
+
+/* Sidebar «Seiten» und «Projekte»: Pfeil klappt auf und zu, der Name führt zur Übersicht */
+.sidebar__nav .sidebar__grouplink {
+  display: inline;
+  padding: 0;
+  color: inherit;
+  font-weight: inherit;
+  background: none;
+}
+
+.sidebar__nav .sidebar__grouplink:hover {
+  background: none;
+  color: var(--a-text);
+}
+
+.sidebar__group-head {
+  justify-content: flex-start;
+  gap: 0.4rem;
+}
+
+/* Sprung zu #seiten / #projekte: Titel nicht unter der Kopfzeile verstecken */
+.overview .panel {
+  scroll-margin-top: 5rem;
+}

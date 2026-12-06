@@ -495,6 +495,11 @@
     });
     // Fehlt beim Absenden ein Pflichtfeld in einer zugeklappten Box: Box öffnen, damit man es sieht
     panel.addEventListener('invalid', function () { if (body.hidden) set(true, false); }, true);
+    // Link mit #… auf derselben Seite (z. B. «Projekte» in der Sidebar, während die Übersicht offen ist): Bereich öffnen
+    window.addEventListener('hashchange', function () {
+      var t = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+      if (t && panel.contains(t) && body.hidden) set(true, false);
+    });
   });
 })();
 
