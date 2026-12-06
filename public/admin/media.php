@@ -17,7 +17,7 @@ admin_head('Mediathek', 'media');
   <?php // Werkzeuge: links «Aktionen» (Hochladen zuerst), rechts «Finden» ?>
   <div class="lib-toolbar">
     <div class="lib-toolbar__group" role="group" aria-label="Aktionen">
-      <button type="button" class="btn btn--primary btn--small" data-upload>↑ Hochladen</button>
+      <button type="button" class="btn btn--primary btn--small" data-upload title="Oder Dateien einfach ins Fenster ziehen">↑ Hochladen</button>
       <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
       <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
       <form data-folder-form hidden class="inline-form">
@@ -64,7 +64,8 @@ admin_head('Mediathek', 'media');
     <button type="button" class="btn btn--small btn--danger btn--ghost" data-select-delete>Löschen</button>
   </div>
 
-  <div class="dropzone" data-dropzone>Dateien hierher ziehen oder «Hochladen» klicken · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
+  <?php // Ablagefläche: erscheint nur, während Dateien ins Fenster gezogen werden (media.js, Klasse is-drop) ?>
+  <div class="dropzone" data-dropzone aria-hidden="true">Loslassen zum Hochladen · Bilder (JPG, PNG, WebP, GIF), Videos (MP4, WebM, MOV), Schriften (WOFF2), PDF</div>
 
   <section>
     <?php // Direkt über den Medien: Pfad «Alle Ordner › Name» mit Umbenennen und Löschen (bzw. Anzahl) ?>

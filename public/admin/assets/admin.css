@@ -4340,3 +4340,31 @@ textarea:focus,
 .library .crumbs__link:hover {
   text-decoration: underline;
 }
+
+/* Mediathek: Ablagefläche nur beim Ziehen, als grosse Fläche über den Medien (Klicks gehen durch) */
+.dropzone {
+  display: none;
+}
+
+.dropzone.is-drop {
+  position: fixed;
+  z-index: 80;
+  top: 5.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  left: calc(var(--a-sidebar) + 1.5rem);
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  font-size: 1rem;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--a-accent-soft) 92%, transparent);
+}
+
+@media (max-width: 860px) {
+  .dropzone.is-drop {
+    left: 1rem;
+    right: 1rem;
+  }
+}
