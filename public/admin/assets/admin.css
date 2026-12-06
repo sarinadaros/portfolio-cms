@@ -4368,3 +4368,28 @@ textarea:focus,
     right: 1rem;
   }
 }
+
+/* Mediathek: alles in einer Leiste – Felder kompakt, gleich hoch wie die kleinen Knöpfe */
+.lib-toolbar {
+  gap: 0.6rem 1rem;
+}
+
+.lib-toolbar__group {
+  gap: 0.4rem;
+}
+
+.lib-toolbar input[type="search"],
+.lib-toolbar select {
+  padding: 0.32rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+.lib-toolbar input[type="search"] {
+  width: 10rem;
+}
+
+.lib-toolbar .mode-switch button {
+  padding-top: 0.32rem;
+  padding-bottom: 0.32rem;
+  font-size: 0.85rem;
+}

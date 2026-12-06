@@ -6,19 +6,16 @@ require_login();
 admin_head('Mediathek', 'media');
 ?>
 <div class="library" data-library>
-  <?php // Umschalter: «Ordner» zeigt alle Ordner als Kacheln (ein Klick öffnet), «Alle Medien» alle Dateien ?>
-  <div class="library__head">
-    <span class="mode-switch" role="group" aria-label="Ansicht der Mediathek">
-      <button type="button" data-mode="folders">Ordner</button>
-      <button type="button" data-mode="all">Alle Medien</button>
-    </span>
-  </div>
-
-  <?php // Werkzeuge: links «Aktionen» (Hochladen zuerst), rechts «Finden» ?>
+  <?php // Eine Leiste: links Hochladen, Umschalter «Ordner / Alle Medien» und «+ Ordner», rechts «Finden» und Bilder/Liste ?>
   <div class="lib-toolbar">
     <div class="lib-toolbar__group" role="group" aria-label="Aktionen">
       <button type="button" class="btn btn--primary btn--small" data-upload title="Oder Dateien einfach ins Fenster ziehen">↑ Hochladen</button>
       <input type="file" multiple hidden data-file accept="image/*,video/*,.pdf,.woff2,.woff">
+      <?php // «Ordner» zeigt alle Ordner als Kacheln (ein Klick öffnet), «Alle Medien» alle Dateien ?>
+      <span class="mode-switch" role="group" aria-label="Ansicht der Mediathek">
+        <button type="button" data-mode="folders">Ordner</button>
+        <button type="button" data-mode="all">Alle Medien</button>
+      </span>
       <button type="button" class="btn btn--small btn--ghost" data-folder-new>+ Ordner</button>
       <form data-folder-form hidden class="inline-form">
         <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required aria-label="Name des neuen Ordners">
