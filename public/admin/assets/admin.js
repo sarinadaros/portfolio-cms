@@ -482,13 +482,12 @@
     };
     // Einstellungen: beim Öffnen der Seite immer alles offen, Zuklappen wird nicht gemerkt.
     // Andere Seiten: Start zu, der Browser merkt sich, was offen ist.
-    var alwaysOpen = document.body.classList.contains('in-settings');
+    // data-open am Bereich (z. B. Header-Seite, Header und Footer in der Übersicht): ebenso immer offen beim Öffnen
+    var alwaysOpen = document.body.classList.contains('in-settings') || panel.hasAttribute('data-open');
     var stored = null;
     try { stored = localStorage.getItem(key); } catch (e) { /* Standard: zu */ }
     var target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
-    // data-open am Bereich: startet offen, solange man ihn nicht selbst zugeklappt hat (z. B. Header und Footer in der Übersicht)
-    var openByDefault = stored === null && panel.hasAttribute('data-open');
-    set(alwaysOpen || stored === 'open' || openByDefault || (target !== null && panel.contains(target)), false);
+    set(alwaysOpen || stored === 'open' || (target !== null && panel.contains(target)), false);
 
     button.addEventListener('click', function () { set(body.hidden, !alwaysOpen); });
     // Auch ein Klick auf den freien Bereich des Kopfes klappt auf und zu (nicht auf Links oder Felder darin)

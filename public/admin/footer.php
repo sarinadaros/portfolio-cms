@@ -24,8 +24,6 @@ $jsData = [
     'textStyles' => type_style_options(),
     // Formatierung «Farbe» im Text: Farben aus dem Corporate Design Manual
     'textColors' => text_colors_for_js(),
-    // Footer hat nur wenige Blöcke: beim Öffnen alle aufgeklappt, damit man die Felder gleich sieht
-    'openBlocks' => true,
 ];
 
 // Vorschau: Startseite mit den ungespeicherten Änderungen in neuem Tab

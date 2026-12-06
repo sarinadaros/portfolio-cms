@@ -4212,8 +4212,10 @@ select.format-select:hover {
   justify-self: start;
 }
 
-/* Ruhiges Eingabefeld wie die Suche oben: Hintergrund wie die Seite, erst beim Hineinklicken heller (z. B. Kategorien) */
-input.input-quiet {
+/* Ruhiges Eingabefeld wie die Suche oben: Hintergrund wie die Seite, erst beim Hineinklicken heller (Kategorien, Header-Menü) */
+input.input-quiet,
+.menu-list input[type="text"],
+.menu-list select {
   padding: 0.45rem 0.65rem;
   font-size: 0.85rem;
   border: 1px solid var(--a-line);
@@ -4222,7 +4224,9 @@ input.input-quiet {
   color: var(--a-text);
 }
 
-input.input-quiet:focus {
+input.input-quiet:focus,
+.menu-list input[type="text"]:focus,
+.menu-list select:focus {
   outline: 2px solid var(--a-accent);
   outline-offset: -1px;
   background: var(--a-panel);
