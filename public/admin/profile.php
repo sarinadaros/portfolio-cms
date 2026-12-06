@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $text = fn (string $k, int $max) => mb_substr(trim(strip_tags((string) ($_POST[$k] ?? ''))), 0, $max);
 
     /* ---------- Nutzer verwalten (nur Admins; «Nur ansehen» wird schon in _init.php gesperrt) ---------- */
-    if (in_array($action, ['user_add', 'user_role', 'user_delete'], true)) {
+    if (in_array($action, ['user_add', 'user_name', 'user_role', 'user_delete'], true)) {
         if (is_viewer()) {
             http_response_code(403);
             exit('Kein Zugriff.');
@@ -48,6 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         $target = q('SELECT id, username, role FROM users WHERE id = ?', [(int) ($_POST['user_id'] ?? 0)])->fetch();
+        if ($action === 'user_name' && $target) {
+            // Name eines Nutzers ändern (auch der eigene); leer ist erlaubt
+            q('UPDATE users SET name = ? WHERE id = ?', [$text('name', 80), $target['id']]);
+            flash('Name von «' . $target['username'] . '» gespeichert.');
+        }
         if ($action === 'user_role' && $target) {
             $role = isset($roles[$_POST['role'] ?? '']) ? (string) $_POST['role'] : $target['role'];
             if ((int) $target['id'] === (int) $user['id']) {
@@ -242,7 +247,15 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
       <tbody>
       <?php foreach ($users as $u): $self = (int) $u['id'] === (int) $user['id']; ?>
         <tr>
-          <td><?= e($u['name'] ?: '–') ?></td>
+          <td>
+            <?php // Name direkt in der Liste ändern: Enter oder Klick daneben speichert (admin.js, data-autosubmit) ?>
+            <form method="post">
+              <?= csrf_field() ?>
+              <input type="hidden" name="action" value="user_name">
+              <input type="hidden" name="user_id" value="<?= (int) $u['id'] ?>">
+              <input type="text" class="input-quiet" name="name" value="<?= e($u['name']) ?>" maxlength="80" placeholder="Name ergänzen" aria-label="Name von <?= e($u['username']) ?>" data-autosubmit>
+            </form>
+          </td>
           <td><?= e($u['username']) ?><?= $self ? ' <span class="hint">(du)</span>' : '' ?></td>
           <td><?= e($u['email']) ?></td>
           <td>

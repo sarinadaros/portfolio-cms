@@ -130,9 +130,9 @@
     bar.querySelector('[data-cancel]').focus();
   };
 
-  /* Auswahl mit data-autosubmit (z. B. Rolle eines Nutzers): Ändern speichert sofort */
+  /* Felder mit data-autosubmit (z. B. Rolle oder Name eines Nutzers): Ändern speichert sofort (Textfeld: beim Verlassen) */
   document.addEventListener('change', function (e) {
-    if (e.target.matches('select[data-autosubmit]') && e.target.form) e.target.form.submit();
+    if (e.target.matches('select[data-autosubmit], input[data-autosubmit]') && e.target.form) e.target.form.submit();
   });
 
   /* Knöpfe mit data-confirm (z. B. Papierkorb, Kategorie löschen): erst nach «Löschen» wirklich absenden */
