@@ -12,10 +12,9 @@
    * mode 'all'     = alle Dateien auf einmal
    * status: Filter 'all', 'noalt' (Alt-Text fehlt) oder 'unused' (nicht verwendet)
    */
-  var state = { mode: 'folders', folder: 'root', kind: 'all', status: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
+  var state = { mode: 'all', /* beim Öffnen immer «Alle Medien» */ folder: 'root', kind: 'all', status: 'all', q: '', sort: 'new', items: [], folders: [], total: 0, unfiled: 0, selected: [], last: null };
   try {
     state.sort = localStorage.getItem('cms_media_sort') || 'new';
-    state.mode = localStorage.getItem('cms_media_mode') === 'all' ? 'all' : 'folders';
   } catch (e) { /* Standard */ }
   var view = 'grid';
   try { view = localStorage.getItem('cms_media_view') === 'list' ? 'list' : 'grid'; } catch (e) { /* ohne Speicher: Bilder */ }
@@ -67,7 +66,6 @@
       state.mode = b.getAttribute('data-mode');
       state.folder = 'root';
       state.selected = [];
-      try { localStorage.setItem('cms_media_mode', state.mode); } catch (e) { /* egal */ }
       load();
     });
   });

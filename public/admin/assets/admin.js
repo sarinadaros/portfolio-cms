@@ -490,7 +490,7 @@
     button.addEventListener('click', function () { set(body.hidden, !alwaysOpen); });
     // Auch ein Klick auf den freien Bereich des Kopfes klappt auf und zu (nicht auf Links oder Felder darin)
     head.addEventListener('click', function (e) {
-      if (e.target.closest('a, input, select, textarea, label, form, .panel__toggle, .hint-tip')) return;
+      if (e.target.closest('a, input, select, textarea, label, form, details, .panel__toggle, .hint-tip')) return;
       set(body.hidden, !alwaysOpen);
     });
     // Fehlt beim Absenden ein Pflichtfeld in einer zugeklappten Box: Box öffnen, damit man es sieht

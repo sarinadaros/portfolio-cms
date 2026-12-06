@@ -102,7 +102,8 @@ function admin_sidebar(string $active): void
         $title = tr($e['title'], 'de') ?: '(ohne Titel)';
         return '<li><a href="' . e(url('admin/edit.php?id=' . $e['id'])) . '"' . ($is ? ' aria-current="page"' : '') . '>'
             . '<span class="dot dot--' . e($e['status']) . '" title="' . ($e['status'] === 'published' ? 'Veröffentlicht' : 'Entwurf') . '"></span>'
-            . '<span class="sidebar__label">' . e($title) . '</span></a></li>';
+            . '<span class="sidebar__label">' . e($title) . '</span>'
+            . ($e['status'] === 'published' ? '' : '<span class="sidebar__draft">Entwurf</span>') . '</a></li>';
     };
     // Gruppe «Seiten» / «Projekte» auf- und zuklappen (Zustand merkt sich admin.js).
     // $open = Standard, solange noch nichts gespeichert ist («Projekte» startet zugeklappt).
@@ -116,38 +117,27 @@ function admin_sidebar(string $active): void
   </div>
   <nav class="sidebar__nav">
     <?php
-    // «Inhalte» wie «Einstellungen»: die ganze Zeile klappt auf und zu. Darunter Seiten, Projekte, Header und Footer.
+    // «Inhalte» führt zur Übersicht, der Pfeil klappt auf und zu. Darunter Seiten, Projekte, Header und Footer.
     // Die Übersichtsseite (Reihenfolge der Seiten und Projekte) erreicht man über den Namen der Website ganz oben
     // und nach dem Anmelden. Offen, wenn gerade eine dieser Seiten offen ist (sonst merkt sich admin.js den Zustand).
     $inOverview = in_array($active, ['overview', 'edit', 'menu', 'footer', 'new'], true);
     ?>
-    <button type="button" class="sidebar__navtoggle<?= $inOverview ? ' is-active' : '' ?>" aria-expanded="<?= $inOverview ? 'true' : 'false' ?>" aria-controls="sidebar-overview" data-group-toggle="overview">
-      <span>Inhalte</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
-    </button>
+    <?php // «Inhalte» führt zur Übersicht (wie der Name der Website oben), der Pfeil rechts klappt auf und zu ?>
+    <div class="sidebar__navrow<?= $inOverview ? ' is-active' : '' ?>">
+      <a class="sidebar__navlink" href="<?= e(url('admin/')) ?>"<?= $active === 'overview' ? ' aria-current="page"' : '' ?>>Inhalte</a>
+      <button type="button" class="sidebar__navarrow" aria-expanded="<?= $inOverview ? 'true' : 'false' ?>" aria-controls="sidebar-overview" data-group-toggle="overview" aria-label="Inhalte auf- oder zuklappen">
+        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
+      </button>
+    </div>
     <div id="sidebar-overview" class="sidebar__sub sidebar__sub--overview"<?= $inOverview ? '' : ' hidden' ?>>
 
     <div class="sidebar__group">
-      <div class="sidebar__group-head"><?= $toggle('pages', 'Seiten') ?><a class="sidebar__add" href="<?= e(url('admin/new.php?type=page')) ?>" title="Neue Seite">+ Neu</a></div>
+      <div class="sidebar__group-head"><?= $toggle('pages', 'Seiten') ?></div>
       <div id="sidebar-pages"><ul><?php foreach ($pages as $p) echo $item($p); ?></ul></div>
     </div>
 
     <div class="sidebar__group">
-      <div class="sidebar__group-head">
-        <?= $toggle('projects', 'Projekte', false) ?>
-        <?php // «+ Neu» klappt die Vorlagen auf; ein Klick legt das Projekt an und öffnet den Editor ?>
-        <details class="sidebar__new" data-close-outside>
-          <summary class="sidebar__add" title="Neues Projekt">+ Neu</summary>
-          <form class="sidebar__menu" method="post" action="<?= e(url('admin/new.php?type=project')) ?>">
-            <?= csrf_field() ?>
-            <input type="hidden" name="type" value="project">
-            <input type="hidden" name="quick" value="1">
-            <button type="submit" name="template" value="0">Leer</button>
-            <?php foreach (q("SELECT id, name FROM templates WHERE type = 'project' ORDER BY name")->fetchAll() as $tpl): ?>
-              <button type="submit" name="template" value="<?= (int) $tpl['id'] ?>"><?= e($tpl['name']) ?></button>
-            <?php endforeach; ?>
-          </form>
-        </details>
-      </div>
+      <div class="sidebar__group-head"><?= $toggle('projects', 'Projekte', false) ?></div>
       <div id="sidebar-projects" hidden>
         <ul><?php foreach ($projects as $p) echo $item($p); ?></ul>
         <?php if (!$projects): ?><p class="sidebar__empty">Noch keine Projekte</p><?php endif; ?>

@@ -45,6 +45,7 @@ admin_head('Übersicht', 'overview');
   <section class="panel">
     <div class="panel__head">
       <h2>Seiten <span class="count"><?= count($pages) ?></span></h2>
+      <a class="btn btn--small" href="<?= e(url('admin/new.php?type=page')) ?>">+ Neue Seite</a>
       <p class="hint">Ziehen ändert die Reihenfolge hier in der Übersicht. Menü und Footer stellst du unter «Header» und «Footer» zusammen.</p>
     </div>
     <ul class="list" data-sortable="page"><?php foreach ($pages as $p) echo $row($p); ?></ul>
@@ -53,12 +54,25 @@ admin_head('Übersicht', 'overview');
   <section class="panel">
     <div class="panel__head">
       <h2>Projekte <span class="count"><?= count($projects) ?></span></h2>
+      <?php // «+ Neues Projekt» klappt die Vorlagen auf; ein Klick legt das Projekt an und öffnet den Editor ?>
+      <details class="sidebar__new" data-close-outside>
+        <summary class="btn btn--small">+ Neues Projekt</summary>
+        <form class="sidebar__menu" method="post" action="<?= e(url('admin/new.php?type=project')) ?>">
+          <?= csrf_field() ?>
+          <input type="hidden" name="type" value="project">
+          <input type="hidden" name="quick" value="1">
+          <button type="submit" name="template" value="0">Leer</button>
+          <?php foreach (q("SELECT id, name FROM templates WHERE type = 'project' ORDER BY name")->fetchAll() as $tpl): ?>
+            <button type="submit" name="template" value="<?= (int) $tpl['id'] ?>"><?= e($tpl['name']) ?></button>
+          <?php endforeach; ?>
+        </form>
+      </details>
       <p class="hint">Ziehen ändert die Reihenfolge auf der Website. ✕ verschiebt ein Projekt in den Papierkorb (dort wiederherstellbar).</p>
     </div>
     <?php if ($projects): ?>
       <ul class="list" data-sortable="project"><?php foreach ($projects as $p) echo $row($p); ?></ul>
     <?php else: ?>
-      <p class="empty">Noch keine Projekte. Links bei «Projekte» auf <strong>+ Neu</strong> klicken.</p>
+      <p class="empty">Noch keine Projekte. Oben rechts auf <strong>+ Neues Projekt</strong> klicken.</p>
     <?php endif; ?>
   </section>
 </div>
