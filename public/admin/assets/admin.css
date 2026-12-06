@@ -4326,3 +4326,17 @@ textarea:focus,
 :root {
   --a-field: color-mix(in srgb, var(--a-bg) 45%, var(--a-panel));
 }
+
+/* Mediathek: Links (Dateiname, «Verwendet in», Pfad) schwarz statt in der Akzentfarbe, unterstrichen beim Darüberfahren */
+.library a,
+.library .linkbtn:not(.linkbtn--danger),
+.library .usage summary,
+.library .crumbs__link {
+  color: var(--a-text);
+}
+
+.library a:hover,
+.library .usage summary:hover,
+.library .crumbs__link:hover {
+  text-decoration: underline;
+}

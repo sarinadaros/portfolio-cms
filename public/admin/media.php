@@ -24,10 +24,6 @@ admin_head('Mediathek', 'media');
         <input type="text" name="name" placeholder="Name des Ordners" maxlength="60" required aria-label="Name des neuen Ordners">
         <button class="btn btn--small" type="submit">Anlegen</button>
       </form>
-      <span class="view-switch" role="group" aria-label="Ansicht">
-        <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
-        <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
-      </span>
     </div>
     <div class="lib-toolbar__group" role="group" aria-label="Finden">
       <input type="search" placeholder="Suchen …" aria-label="Suchen" data-search>
@@ -48,6 +44,11 @@ admin_head('Mediathek', 'media');
         <option value="old">Älteste zuerst</option>
         <option value="name">Name A–Z</option>
       </select>
+      <?php // Umschalter Bilder / Liste ganz rechts ?>
+      <span class="view-switch" role="group" aria-label="Ansicht">
+        <button type="button" class="icon-btn" data-view="grid" title="Bilder" aria-label="Bilderansicht"><span class="view-icon view-icon--grid"></span></button>
+        <button type="button" class="icon-btn" data-view="list" title="Liste" aria-label="Listenansicht"><span class="view-icon view-icon--list"></span></button>
+      </span>
     </div>
   </div>
 
