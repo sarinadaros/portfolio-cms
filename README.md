@@ -124,7 +124,17 @@ Dann http://localhost:8000/admin/ öffnen. Beim ersten Aufruf wird der Admin-Zug
 
 > *Was ich in diesem Projekt gelernt habe.*
 
-*(folgt)*
+**Eine Website betreiben, nicht nur gestalten**
+Zu einer Website gehört mehr als das Design: Hosting, Domain, DNS, SSL-Zertifikat, PHP-Version und eine eigene Mailadresse. Dazu kommen SEO mit Seitentiteln, Beschreibungen und Alt-Texten sowie die Google Search Console.
+
+**Datenschutz von Anfang an mitdenken**
+Meine E-Mail-Adresse steht nicht direkt als Link auf der Seite, damit sie nicht so leicht von Spam-Bots gesammelt wird. Die Website setzt keine Cookies, das Hosting ist in der Schweiz und die Datenschutzerklärung habe ich selbst geschrieben.
+
+**Arbeiten mit KI**
+Zeigen ist schneller als beschreiben: Ich habe über 60 Screenshots geschickt. Am besten funktionierte es, Varianten vorschlagen zu lassen und dann selbst zu entscheiden. Vorbilder zu nennen hilft ebenfalls, zum Beispiel «wie beim Bearbeiten von Fotos auf dem iPhone» für das Zuschneiden mit «Auf Original zurücksetzen».
+
+**Benutzerfreundlichkeit entsteht beim Benutzen**
+Viele Verbesserungen im Admin kamen erst, als ich selbst damit gearbeitet habe: weniger Kästen, ?-Hinweise zur Erklärung, eine einzige Leiste in der Mediathek und ein «Bearbeiten»-Zugang direkt nach dem Login usw.
 
 ---
 
@@ -132,7 +142,20 @@ Dann http://localhost:8000/admin/ öffnen. Beim ersten Aufruf wird der Admin-Zug
 
 > *Was schwierig war und wie ich damit umgegangen bin. Ausführlich mit Bildern in der [Prozess-Dokumentation](docs/prozess.md#5-probleme-und-lösungen-mit-bildern).*
 
-*(folgt)*
+**Git und GitHub am Anfang**
+Beim ersten Hochladen lud «Commit & Sync» ewig, danach sah alles leer aus. Ich wunderte mich auch, warum meine Inhalte nicht auf GitHub waren. Die Lösung: Datenbank und Bilder gehören absichtlich nicht dorthin. Auf GitHub liegt nur der Code, die Inhalte bleiben auf dem Server.
+
+**Animationen und Details, die ruhig wirken sollen**
+Bis die Animationen ruhig genug waren, brauchte es viele Runden, allein sechsmal «noch langsamer». Jede Änderung hatte Nebenwirkungen: Das Laufband stoppte, oder ein Block war beim Laden sofort sichtbar und sah aus wie ein Fehler. Gleich war es bei pixelgenauen Details, zum Beispiel bei den Ordnersymbolen in der Mediathek. Ich habe gelernt, in kleinen Schritten zu ändern und nach jedem Schritt zu testen.
+
+**Fehler, deren Ursache man nicht sieht**
+Ein YouTube-Video wurde nicht angezeigt (Fehler 153), und die Schrift sah online anders aus als bei mir. Der Grund: Die Schrift war von Adobe und nur auf meinem Mac installiert. Ich habe sie durch die frei nutzbare TeX Gyre Termes ersetzt, die direkt auf der Website eingebunden ist. Seitdem frage ich bei einem Fehler zuerst, woher er kommt, statt nur das Symptom zu beheben.
+
+**Online stellen**
+GitHub Pages wäre gratis gewesen, unterstützt aber kein PHP, deshalb bin ich zu Infomaniak gewechselt. Beim Hochladen mit FileZilla war ich vorsichtig und habe trotzdem einmal doppelte Ordner (`inc/inc`) erzeugt, die ich danach repariert habe.
+
+**Ordnung und Backups**
+Mit der Zeit hatte ich mehrere Projektordner (Upload, Backup, Arbeitsordner) und wusste nicht mehr genau, welcher wofür ist. Ausserdem dachte ich zuerst, ein Backup sichere alles. Inzwischen gibt es einen klaren Arbeitsordner, und Datenbank und Bilder werden getrennt gesichert.
 
 ---
 
