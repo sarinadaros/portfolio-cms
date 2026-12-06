@@ -352,7 +352,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
           <label><input type="radio" name="status" value="draft" <?= $entry['status'] === 'draft' ? 'checked' : '' ?>><span>Entwurf</span></label>
           <label><input type="radio" name="status" value="published" <?= $entry['status'] === 'published' ? 'checked' : '' ?>><span>Online</span></label>
         </div>
-        <p class="hint">Entwürfe siehst nur du (eingeloggt).</p>
         <p class="hint hint--keep">Zuletzt gespeichert: <?= e(date('d.m.Y, H:i', strtotime($entry['updated_at']))) ?></p>
       </details>
 
@@ -417,8 +416,6 @@ admin_head(($isTemplate ? 'Vorlage: ' : '') . (tr($entry['title'], 'de') ?: '(oh
     <?php if (!$isTemplate && $type === 'page'): ?>
       <details class="side-box">
         <summary><h2>Navigation</h2></summary>
-        <p class="hint">Das Menü stellst du unter <a href="<?= e(url('admin/menu.php')) ?>">Header</a> zusammen.</p>
-        <p class="hint">Links im Footer (z. B. Impressum) setzt du unter <a href="<?= e(url('admin/footer.php')) ?>">Footer</a>.</p>
       </details>
     <?php endif; ?>
 

@@ -41,7 +41,6 @@ admin_head('Footer', 'footer', ['actions' => $actions]);
     <section class="panel footer-intro">
       <div class="panel__head">
         <h2>Inhalt des Footers</h2>
-        <p class="hint">Tipp: Block «Links» für Social Media, E-Mail und Impressum, Block «Copyright» für «© Jahr Name». Breite und Reihenfolge stellst du in jedem Block ein.</p>
       </div>
       <p class="footer-intro__text">Erscheint unten auf allen Seiten und Projekten.</p>
     </section>

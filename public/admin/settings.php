@@ -86,11 +86,10 @@ admin_head('Einstellungen', 'settings', ['actions' => $actions]);
       <input type="url" name="site_url" value="<?= $v('site_url') ?>" placeholder="leer = automatisch (z. B. lokal)">
       <p class="hint">Erst eintragen, wenn die Seite online ist: zuerst z. B. <code>https://neu.sarinadaros.ch</code>, später <code>https://sarinadaros.ch</code>. Wird für Teilen-Vorschauen und die Sitemap gebraucht.</p>
     </label>
-    <p class="hint">E-Mail und Passwort änderst du im <a href="<?= e(url('admin/profile.php')) ?>">Profil</a>.</p>
   </section>
 
   <section class="panel">
-    <div class="panel__head"><h2>Teilen</h2><p class="hint">Logo und Favicon stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein.</p></div>
+    <div class="panel__head"><h2>Teilen</h2></div>
     <div class="settings-grid">
       <?= admin_media_pick('share_image_id', (int) $s['share_image_id'], 'Bild beim Teilen', 'image', 'Wird verwendet, wenn eine Seite kein Titelbild hat. Ideal 1200 × 630 px.') ?>
     </div>

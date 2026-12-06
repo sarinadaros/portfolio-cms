@@ -174,12 +174,11 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
         <input type="text" name="links[<?= $i ?>][url]" value="<?= e($row['url'] ?? '') ?>" placeholder="https://…" aria-label="Adresse des Profils">
       </div>
     <?php endforeach; ?>
-    <p class="hint">Leere Zeilen werden ignoriert. Nach dem Speichern kommt eine neue leere Zeile dazu (höchstens 8).</p>
   </form>
   <?php endif; ?>
 
   <section class="panel" id="login" data-open>
-    <div class="panel__head"><h2>Login</h2><p class="hint">Angemeldet als <?= e($user['username'] ?: $user['email']) ?>. Anmelden kannst du mit Benutzername oder E-Mail; «Passwort vergessen» schickt den Link an die E-Mail.</p></div>
+    <div class="panel__head"><h2>Login</h2></div>
 
     <?php if (!$viewer): ?>
     <form method="post" class="settings-grid">

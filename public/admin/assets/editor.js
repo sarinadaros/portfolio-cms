@@ -692,7 +692,6 @@
     });
     dropUpload(grid, 'image', add);
     render();
-    wrap.appendChild(el('p', { class: 'hint', text: 'Ziehen zum Sortieren. Bilder vom Computer direkt hierher ziehen zum Hochladen. Auf der Website öffnet ein Klick die Lightbox.' }));
     return wrap;
   }
 
@@ -731,8 +730,7 @@
             selectField(d, 'box', 'Farbe der Box', [['accent', 'Akzent'], ['dark', 'Dunkel (Textfarbe)'], ['surface', 'Fläche']]),
             selectField(d, 'side', 'Bild', [['left', 'Links'], ['right', 'Rechts']])
           ]),
-          checkField(d, 'slide', 'Animation: Bild und Box gleiten beim Laden von links und rechts herein, beim Scrollen Parallax (die Box schwebt vor dem Bild)'),
-          el('p', { class: 'hint', text: 'Farben kommen aus dem Corporate Design Manual. Auf dem Handy steht die Box unter dem Bild.' })
+          checkField(d, 'slide', 'Animation: Bild und Box gleiten beim Laden von links und rechts herein, beim Scrollen Parallax (die Box schwebt vor dem Bild)')
         ];
       },
       summary: function (d) { return stripHtml(tr(d.title).de); }
@@ -880,8 +878,6 @@
         if (d.source === 'upload' || d.source === 'link') {
           parts.push(checkField(d, 'loop', 'Automatisch als Loop abspielen (startet ohne Ton, Knopf unten rechts schaltet den Ton ein) – gut für kurze Clips'));
           parts.push(mediaField(d, 'poster_id', 'image', 'Vorschaubild (optional)', { alt: false }));
-        } else {
-          parts.push(el('p', { class: 'hint', text: 'YouTube wird ohne Tracking-Cookies (youtube-nocookie) eingebettet, Vimeo mit «Do not track».' }));
         }
         parts.push(inlineField(d, 'caption', 'Bildunterschrift (optional)', '', false,
           function () { return styleSelect(d, 'caption_style', 'Textstil Bildunterschrift', allStyles('Standard (Caption)')); }));
@@ -929,8 +925,7 @@
             selectField(d, 'titles', 'Projekttitel', [['hover', 'Beim Darüberfahren'], ['below', 'Immer unter dem Bild']])
           ]),
           d.display === 'collage' ? checkField(d, 'filter', ' Filter nach Kategorie zeigen (klein über der Trennlinie)') : null,
-          bleedField(d),
-          el('p', { class: 'hint', text: 'Zeigt jedes veröffentlichte Projekt mit Titelbild (sonst dem ersten Bild darin) und Link zum Projekt. Neue Projekte erscheinen von selbst. Reihenfolge wie in der Übersicht links, bei einer Anzahl also die obersten.' })
+          bleedField(d)
         ];
       },
       summary: function (d) { return (d.limit ? d.limit + ' Projekte, ' : 'alle, ') + (d.per_row || 4) + ' pro Zeile'; }
@@ -972,8 +967,7 @@
       create: function () { return { name: { de: '', en: '' } }; },
       form: function (d) {
         return [
-          trField(d, 'name', 'Name', { placeholder: 'leer = Name der Website' }),
-          el('p', { class: 'hint', text: 'Ergibt z. B. «© ' + new Date().getFullYear() + ' Sarina Daros». Die Jahreszahl passt sich automatisch an.' })
+          trField(d, 'name', 'Name', { placeholder: 'leer = Name der Website' })
         ];
       },
       summary: function (d) { return '© ' + (tr(d.name).de || 'Name der Website'); }
@@ -1330,7 +1324,6 @@
         // Nur neben anderen Blöcken sinnvoll: Ausrichtung in der Höhe und Überlappen des Nachbarn
         opts.appendChild(selectField(s, 'valign', 'Vertikal', [['start', 'Oben'], ['center', 'Mitte'], ['end', 'Unten']], mark));
         opts.appendChild(selectField(s, 'overlap', 'Überlappen', [['none', 'Kein'], ['left', 'Ragt nach links'], ['right', 'Ragt nach rechts']], mark));
-        opts.appendChild(el('p', { class: 'hint style-pop__wide', text: 'Schmale Blöcke nacheinander stehen nebeneinander, auf dem Handy untereinander.' }));
       }
       // Ausrichtung des Inhalts: gilt bei jeder Breite (bei Hälfte/Drittel innerhalb der Spalte)
       opts.appendChild(selectField(s, 'align', 'Ausrichtung', [['left', 'Linksbündig'], ['center', 'Mittig'], ['right', 'Rechtsbündig']], mark));

@@ -318,7 +318,6 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
     </div>
     <button type="button" class="btn btn--small" data-extra-add>+ Farbe</button>
     <template data-extra-template><?= $extraRow(['key' => '', 'hex' => '#c24d2c', 'name' => '', 'role' => '', 'usage' => ''], '__i__') ?></template>
-    <p class="hint">Reihenfolge ändern: am Griff ⋮⋮ ziehen. Die sieben Farben mit fester Rolle steuern feste Stellen der Website (Hintergrund, Fläche, Text, Nebentext, Akzent, Link, Linie). Mit «+ Farbe» kommen weitere dazu: Sie stehen bei den Textstilen und unter «Farbe» im Text zur Auswahl. Rolle und Einsatz sind deine Beschreibung.</p>
   </section>
 
   <section class="panel">

@@ -4393,3 +4393,13 @@ textarea:focus,
   padding-bottom: 0.32rem;
   font-size: 0.85rem;
 }
+
+/* Mediathek-Liste: Ordner-Zeilen nur so hoch wie der Text, Ordner-Symbol klein */
+.media-list td.media-list__foldercell {
+  height: auto;
+}
+
+.media-list__foldercell .folder-icon--small {
+  width: 16px;
+  margin-top: 2px;
+}

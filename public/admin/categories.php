@@ -56,7 +56,6 @@ admin_head('Kategorien', 'categories');
         <button class="btn btn--primary btn--small" type="submit">Anlegen</button>
       </form>
     </details>
-    <p class="hint">Alphabetisch sortiert. Im Projekt wählst du sie per Klick aus.</p>
   </div>
   <?php if (!categories_all()): ?>
     <p class="empty">Noch keine Kategorien.</p>
