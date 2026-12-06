@@ -91,7 +91,7 @@ Texte, die übersetzt werden können, sind als `{"de": "...", "en": "..."}` gesp
 
 ## Git und GitHub
 
-- Das Repository bleibt **privat**, bis das Projekt fertig ist. Nicht öffentlich machen.
+- Das Repository ist **öffentlich** (seit 06.12.2026). Keine Geheimnisse committen: `config.local.php`, `data/`, Passwörter und persönliche Daten nie auf GitHub.
 - **Nicht selbst committen oder pushen.** Ich mache das in VS Code (**Source Control → Commit → Sync Changes**), nachdem ich die Änderung getestet habe.
 - Schlag mir am Ende einer Änderung eine kurze Commit-Nachricht auf Deutsch vor, z. B. «Projektkarten: Titel beim Hover über dem Bild».
 
