@@ -78,7 +78,7 @@ admin_head('Header', 'menu', ['actions' => $actions]);
 <form method="post" id="menu-form" class="settings" data-menu-form>
   <?= csrf_field() ?>
 
-  <section class="panel">
+  <section class="panel" data-open>
     <div class="panel__head">
       <h2>Menü</h2>
       <p class="hint">Gilt für alle Seiten und Projekte. Entwürfe erscheinen erst im Menü, wenn sie online sind. Die Startseite erreicht man über das Logo.</p>
@@ -91,7 +91,7 @@ admin_head('Header', 'menu', ['actions' => $actions]);
     <template data-menu-template><?= $row('__i__', $emptyItem) ?></template>
   </section>
 
-  <section class="panel">
+  <section class="panel" data-open>
     <div class="panel__head"><h2>Kopfzeile</h2></div>
     <label class="check"><input type="checkbox" name="header_sticky" value="1" <?= setting('header_sticky') ? 'checked' : '' ?>> Kopfzeile bleibt oben (verschwindet beim Runterscrollen, erscheint beim Hochscrollen)</label>
     <p class="hint">Das Logo stellst du unter <a href="<?= e(url('admin/brand.php')) ?>">Corporate Design Manual</a> ein. Auf dem Handy wird das Menü automatisch zum Burger-Menü.</p>

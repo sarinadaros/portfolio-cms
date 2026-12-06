@@ -4227,3 +4227,51 @@ input.input-quiet:focus {
   outline-offset: -1px;
   background: var(--a-panel);
 }
+
+/* Corporate Design Manual «Abstände und Breiten»: Liste, Name links, Feld rechts, alles bündig */
+.settings-list {
+  max-width: 40rem;
+}
+
+.settings-list .field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  align-items: center;
+  gap: 1rem;
+  margin: 0;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid var(--a-line);
+}
+
+.settings-list .field__label {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.settings-list input {
+  padding: 0.3rem 0.5rem;
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+/* Logo und Favicon in derselben Liste: Bild und Knöpfe rechts in einer Zeile */
+.settings-list .field[data-media-pick] {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.settings-list .media-pick__img {
+  width: 40px;
+  height: 40px;
+}
+
+.settings-list .media-pick .row {
+  flex-wrap: nowrap;
+}
+
+/* Textstile: Name und Beschreibung einzeilig (zu lang: «…») */
+.type-style__head .type-style__toggle {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

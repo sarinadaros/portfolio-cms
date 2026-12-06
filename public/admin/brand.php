@@ -340,7 +340,8 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 
   <section class="panel">
     <div class="panel__head"><h2>Abstände und Breiten</h2></div>
-    <div class="settings-grid settings-grid--compact">
+    <?php // Als Liste: Name links, Zahlenfeld rechts, alle Felder bündig untereinander ?>
+    <div class="settings-list">
       <?= $spaceField('space_s', 'Abstand klein') ?>
       <?= $spaceField('space_m', 'Abstand mittel') ?>
       <?= $spaceField('space_l', 'Abstand gross (zwischen Blöcken)') ?>
@@ -366,7 +367,7 @@ admin_head('Corporate Design Manual', 'brand', ['actions' => $actions]);
 
   <section class="panel">
     <div class="panel__head"><h2>Logo und Favicon</h2></div>
-    <div class="settings-grid settings-grid--compact">
+    <div class="settings-list">
       <?= admin_media_pick('logo_id', (int) $s['logo_id'], 'Logo (statt Text)', 'image', 'SVG, PNG mit transparentem Hintergrund oder WebP. Ohne Logo erscheint der Name der Website.') ?>
       <?= admin_media_pick('favicon_id', (int) $s['favicon_id'], 'Favicon (Symbol im Browser-Tab)', 'image', 'Quadratisch, mind. 192 × 192 px, z. B. dein Logo-Zeichen ohne Schrift. SVG oder PNG.') ?>
     </div>
