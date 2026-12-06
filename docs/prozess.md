@@ -1,6 +1,6 @@
 # Prozess-Dokumentation
 
-Wie das Portfolio-CMS entstanden ist: Vorgehen, Gestaltung, Entscheide und Reflexion.
+Wie das Portfolio-CMS entstanden ist: Vorgehen, Gestaltung und Entscheide.
 Die [README](../README.md) beschreibt das Ergebnis, diese Datei den Weg dorthin.
 
 **Inhalt**
@@ -13,7 +13,6 @@ Die [README](../README.md) beschreibt das Ergebnis, diese Datei den Weg dorthin.
 5. [Probleme und Lösungen mit Bildern](#5-probleme-und-lösungen-mit-bildern)
 6. [Online stellen](#6-online-stellen)
 7. [Feedback und Tests](#7-feedback-und-tests)
-8. [Reflexion](#8-reflexion)
 
 ---
 
@@ -217,11 +216,3 @@ Vieles ist erst beim Ausprobieren entstanden. Die wichtigsten Entscheide:
 |---|---|
 | Coaching | klar und übersichtlich |
 | Familie und Freunde | haben die Seite auf Handy und Computer ausprobiert |
-
----
-
-## 8. Reflexion
-
-> *Rückblick: was gut lief, was ich anders machen würde.*
-
-*(folgt)*

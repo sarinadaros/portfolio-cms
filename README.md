@@ -6,7 +6,7 @@ Projekt im Modul Interaktive Medien 5 an der FHGR, Sarina Da Ros.
 | | |
 |---|---|
 | **Online** | [sarinadaros.ch](https://sarinadaros.ch) |
-| **Prozess-Dokumentation** | [docs/prozess.md](docs/prozess.md): Vorgehen, Gestaltung, Entscheide, Reflexion |
+| **Prozess-Dokumentation** | [docs/prozess.md](docs/prozess.md): Vorgehen, Gestaltung, Entscheide |
 | **Abgabe** | 08.01.2027 |
 
 **Inhalt:** [1. Kurzbeschreibung](#1-kurzbeschreibung) · [2. Projektidee](#2-projektidee) · [3. Screenshots](#3-screenshots) · [4. Technik](#4-technik) · [5. Setup](#5-setup) · [6. Learnings](#6-learnings) · [7. Schwierigkeiten](#7-schwierigkeiten) · [8. Ressourcen](#8-ressourcen)
@@ -56,12 +56,6 @@ Das CMS hat zwei Teile:
 | ![Werkzeugleiste der Blöcke im Editor](docs/screenshots/navigation%20bauelemente.png) | ![Ordner in der Mediathek](docs/screenshots/ordner%20admin%20sidebar.png) | ![Farben im Corporate Design Manual mit Kontrast-Prüfung](docs/screenshots/manuel%20alt.png) |
 | Einstellungen, verschieben, duplizieren, zuklappen, löschen | Bilder nach Projekt sortiert | jede Farbe mit Kontrast zum Hintergrund |
 
----|---|
-| ![Startseite](docs/screenshots/home.png) | ![Editor mit Blöcken](docs/screenshots/admin-editor.png) |
-| ![Projekte mit Spaltenwechsel](docs/screenshots/projekte.png) | ![Corporate Design Manual](docs/screenshots/admin-manual.png) |
-| ![Projektseite](docs/screenshots/projekt.png) | ![Mediathek](docs/screenshots/admin-mediathek.png) |
-| ![Handy-Ansicht](docs/screenshots/handy.png) | ![Login](docs/screenshots/admin-login.png) |
-
 ---
 
 ## 4. Technik
@@ -71,7 +65,7 @@ Das CMS hat zwei Teile:
 | Bereich | Wahl | Warum |
 |---|---|---|
 | Programmiersprache | PHP 8.4, ohne Framework | läuft auf meinem Hosting, der Code bleibt überschaubar |
-| Datenbank | SQLite (eine einzige Datei) | keine Einrichtung nötig, Backup = Datei kopieren |
+| Datenbank | SQLite (eine Datei, kein eigener Datenbank-Server nötig), Zugriff mit PDO und vorbereiteten Abfragen, Aufbau über nummerierte Migrationen | keine Einrichtung nötig, Backup = Datei kopieren; vorbereitete Abfragen schützen vor SQL-Injection; Migrationen ändern die Struktur Schritt für Schritt, Inhalte bleiben erhalten |
 | Darstellung | HTML, CSS, Vanilla JavaScript | volle Kontrolle über das Design, keine Build-Tools |
 | Schrift | [TeX Gyre Termes](https://www.gust.org.pl/projects/e-foundry/tex-gyre/termes) | frei nutzbar, lokal eingebunden, keine externen Server |
 | Hosting | Infomaniak (Schweiz), SSL von Let's Encrypt | Hosting war vorhanden, Daten bleiben in der Schweiz |
