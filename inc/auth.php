@@ -125,7 +125,8 @@ function clear_attempts(): void
 /** Erlaubter Benutzername: 3–40 Zeichen, Kleinbuchstaben, Ziffern, Punkt, Bindestrich, Unterstrich */
 function valid_username(string $name): bool
 {
-    return (bool) preg_match('/^[a-z0-9._-]{3,40}$/', $name);
+    // Gross- und Kleinbuchstaben erlaubt; gespeichert wird so, wie man es tippt
+    return (bool) preg_match('/^[A-Za-z0-9._-]{3,40}$/', $name);
 }
 
 /** Konto zum Anmelden suchen: Benutzername oder E-Mail (Gross-/Kleinschreibung egal) */
@@ -135,7 +136,8 @@ function find_login_user(string $login): ?array
     if ($login === '') {
         return null;
     }
-    $row = q('SELECT * FROM users WHERE lower(email) = lower(?) OR username = ?', [$login, strtolower($login)])->fetch();
+    // Benutzername und E-Mail: Gross-/Kleinschreibung egal («Sarina» = «sarina»)
+    $row = q('SELECT * FROM users WHERE lower(email) = lower(?) OR lower(username) = lower(?)', [$login, $login])->fetch();
     return $row ?: null;
 }
 

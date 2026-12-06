@@ -26,19 +26,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'user_add') {
             // Neuen Zugang anlegen: mit dem eigenen Passwort bestätigen
             $name = $text('name', 80);
-            $username = strtolower(trim((string) ($_POST['username'] ?? '')));
+            $username = trim((string) ($_POST['username'] ?? ''));
             $email = trim((string) ($_POST['email'] ?? ''));
             $role = isset($roles[$_POST['role'] ?? '']) ? (string) $_POST['role'] : 'viewer';
             $password = (string) ($_POST['password'] ?? '');
             if (!password_verify((string) ($_POST['current_password'] ?? ''), $user['password_hash'])) {
                 flash('Dein aktuelles Passwort stimmt nicht.', 'error');
             } elseif (!valid_username($username)) {
-                flash('Benutzername: 3 bis 40 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
+                flash('Benutzername: 3 bis 40 Zeichen, nur Buchstaben (gross oder klein), Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 flash('Bitte eine gültige E-Mail-Adresse eingeben.', 'error');
             } elseif (mb_strlen($password) < 10) {
                 flash('Das Startpasswort braucht mindestens 10 Zeichen.', 'error');
-            } elseif ((int) q('SELECT COUNT(*) FROM users WHERE username = ? OR lower(email) = lower(?)', [$username, $email])->fetchColumn() > 0) {
+            } elseif ((int) q('SELECT COUNT(*) FROM users WHERE lower(username) = lower(?) OR lower(email) = lower(?)', [$username, $email])->fetchColumn() > 0) {
                 flash('Benutzername oder E-Mail wird schon verwendet.', 'error');
             } else {
                 q('INSERT INTO users (email, name, username, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?, ?)',
@@ -102,10 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'username') {
-        $name = strtolower(trim((string) ($_POST['username'] ?? '')));
+        $name = trim((string) ($_POST['username'] ?? ''));
         if (!valid_username($name)) {
-            flash('Benutzername: 3 bis 40 Zeichen, nur Kleinbuchstaben, Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
-        } elseif ((int) q('SELECT COUNT(*) FROM users WHERE username = ? AND id != ?', [$name, $user['id']])->fetchColumn() > 0) {
+            flash('Benutzername: 3 bis 40 Zeichen, nur Buchstaben (gross oder klein), Ziffern, Punkt, Bindestrich oder Unterstrich.', 'error');
+        } elseif ((int) q('SELECT COUNT(*) FROM users WHERE lower(username) = lower(?) AND id != ?', [$name, $user['id']])->fetchColumn() > 0) {
             flash('Dieser Benutzername wird schon verwendet.', 'error');
         } else {
             q('UPDATE users SET username = ? WHERE id = ?', [$name, $user['id']]);
@@ -205,7 +205,7 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
             <input type="hidden" name="action" value="username">
             <label class="field">
               <span class="field__label">Neuer Benutzername</span>
-              <input type="text" name="username" value="<?= e($user['username']) ?>" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="username">
+              <input type="text" name="username" value="<?= e($user['username']) ?>" required pattern="[A-Za-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="username">
             </label>
             <?= $pwField ?>
             <?= $buttons('Benutzername speichern') ?>
@@ -312,7 +312,7 @@ admin_head('Profil', 'profile', ['actions' => $actions]);
       </label>
       <label class="field">
         <span class="field__label">Benutzername</span>
-        <input type="text" name="username" required pattern="[a-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="z. B. bewertung">
+        <input type="text" name="username" required pattern="[A-Za-z0-9._\-]{3,40}" autocapitalize="none" spellcheck="false" autocomplete="off" placeholder="z. B. bewertung">
       </label>
       <label class="field">
         <span class="field__label">E-Mail (für «Passwort vergessen»)</span>
